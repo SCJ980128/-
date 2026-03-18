@@ -2,6 +2,8 @@ import streamlit as st
 import sqlite3
 import os
 import base64
+import csv
+import io
 from datetime import datetime
 from typing import Optional
 import plotly.graph_objects as go
@@ -80,6 +82,37 @@ def init_db():
         ON tasks (created_at)
     """)  # 按创建时间排序时使用
 
+    # ── 建表：task_history（任务完成历史记录）────────────────
+    # 每当任务状态变更为"已完成"时，自动写入一条历史记录
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS task_history (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,  -- 历史记录主键
+            task_id      INTEGER NOT NULL,                   -- 关联的任务 ID
+            task_title   TEXT    NOT NULL,                   -- 任务标题（冗余存储，删除任务后仍可查阅）
+            category     TEXT    NOT NULL,                   -- 任务分类
+            quadrant     INTEGER NOT NULL,                   -- 任务象限
+            old_status   TEXT    NOT NULL,                   -- 变更前的状态
+            new_status   TEXT    NOT NULL,                   -- 变更后的状态
+            changed_at   TIMESTAMP DEFAULT (datetime('now','localtime'))  -- 状态变更时间
+        )
+    """)
+
+    # 历史记录常用查询索引
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_history_task_id
+        ON task_history (task_id)
+    """)  # 按任务 ID 查询历史
+
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_history_changed_at
+        ON task_history (changed_at)
+    """)  # 按时间倒序查询历史
+
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_history_new_status
+        ON task_history (new_status)
+    """)  # 快速筛选"已完成"记录
+
     # ── 插入默认示例任务（仅在表为空时执行）──────────────────
     cursor.execute("SELECT COUNT(*) FROM tasks")
     count = cursor.fetchone()[0]
@@ -141,12 +174,34 @@ def update_task(task_id: int, **kwargs):
     更新指定 ID 任务的字段。
     kwargs 示例：update_task(1, title="新标题", status="已完成")
     动态构建 SET 子句，只更新传入的字段，同时自动更新 updated_at 时间戳。
+    若 status 字段发生变更，自动向 task_history 写入一条历史记录。
     """
     if not kwargs:
         return
 
     conn = get_connection()
     cursor = conn.cursor()
+
+    # ── 如果包含状态变更，先查询变更前的状态，准备写历史 ──
+    if "status" in kwargs:
+        cursor.execute(
+            "SELECT title, category, quadrant, status FROM tasks WHERE id = ?",
+            (task_id,)
+        )
+        row = cursor.fetchone()
+        if row and row["status"] != kwargs["status"]:
+            # 状态确实发生了变化 → 写入历史记录
+            cursor.execute("""
+                INSERT INTO task_history (task_id, task_title, category, quadrant, old_status, new_status)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                task_id,
+                row["title"],
+                row["category"],
+                row["quadrant"],
+                row["status"],
+                kwargs["status"],
+            ))
 
     # 动态拼接 SET 子句，每个字段用占位符 ?
     set_clauses = ", ".join(f"{key} = ?" for key in kwargs.keys())
@@ -292,6 +347,132 @@ def get_tasks_grouped(group_by: str, filter_status: str, filter_category: str, f
         groups[key].append(task)
 
     return groups
+
+
+# ══════════════════════════════════════════════════════════════════
+#  搜索函数
+# ══════════════════════════════════════════════════════════════════
+
+def search_tasks(keyword: str) -> list[dict]:
+    """
+    在 tasks 表中按关键词模糊搜索，同时匹配 title 和 description 字段。
+    使用 LIKE 占位符 ? 防止 SQL 注入，% 通配符在 Python 侧拼接后作为参数传入。
+    返回按创建时间升序排列的任务列表。
+    """
+    if not keyword.strip():
+        return []
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    pattern = f"%{keyword.strip()}%"  # 模糊匹配前后缀通配符
+    cursor.execute("""
+        SELECT id, title, description, category, quadrant, status,
+               strftime('%Y-%m-%d %H:%M', created_at) AS created_at
+        FROM tasks
+        WHERE title LIKE ? OR description LIKE ?
+        ORDER BY created_at ASC
+    """, (pattern, pattern))  # 两个占位符都用同一个 pattern
+    rows = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    return rows
+
+
+# ══════════════════════════════════════════════════════════════════
+#  导出函数
+# ══════════════════════════════════════════════════════════════════
+
+def export_tasks_csv(filter_status: str = "全部",
+                     filter_category: str = "全部",
+                     filter_quadrant: Optional[int] = None) -> bytes:
+    """
+    将当前筛选条件下的任务导出为 UTF-8 BOM 编码的 CSV 字节流。
+    UTF-8 BOM 保证在 Excel 中直接打开不乱码。
+    返回 bytes，供 st.download_button 的 data 参数使用。
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # 动态构建筛选条件（复用 get_tasks_grouped 的逻辑）
+    conditions = []
+    params = []
+    if filter_status != "全部":
+        conditions.append("status = ?")
+        params.append(filter_status)
+    if filter_category != "全部":
+        conditions.append("category = ?")
+        params.append(filter_category)
+    if filter_quadrant is not None:
+        conditions.append("quadrant = ?")
+        params.append(filter_quadrant)
+    where_clause = ("WHERE " + " AND ".join(conditions)) if conditions else ""
+
+    cursor.execute(f"""
+        SELECT id, title, description, category,
+               quadrant,
+               status,
+               strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
+               strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
+        FROM tasks
+        {where_clause}
+        ORDER BY quadrant ASC, created_at ASC
+    """, params)
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+
+    # 将象限数字转换为可读标签，便于 CSV 阅读
+    quadrant_label_map = {
+        1: "重要且紧急",
+        2: "重要不紧急",
+        3: "紧急不重要",
+        4: "不重要不紧急",
+    }
+    for row in rows:
+        row["quadrant"] = quadrant_label_map.get(row["quadrant"], str(row["quadrant"]))
+
+    # 使用 io.StringIO 在内存中构建 CSV 文本，再编码为 bytes
+    output = io.StringIO()
+    fieldnames = ["id", "title", "description", "category", "quadrant",
+                  "status", "created_at", "updated_at"]
+    # 中文表头映射
+    header_cn = {
+        "id": "编号", "title": "任务标题", "description": "任务描述",
+        "category": "分类", "quadrant": "象限", "status": "状态",
+        "created_at": "创建时间", "updated_at": "更新时间",
+    }
+    writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
+    writer.writerow(header_cn)   # 写中文表头
+    writer.writerows(rows)       # 写数据行
+
+    # UTF-8 BOM 编码（\ufeff 前缀），Excel 识别中文不乱码
+    return ("\ufeff" + output.getvalue()).encode("utf-8")
+
+
+# ══════════════════════════════════════════════════════════════════
+#  历史记录查询函数
+# ══════════════════════════════════════════════════════════════════
+
+def get_task_history(only_completed: bool = False, limit: int = 200) -> list[dict]:
+    """
+    查询 task_history 表，返回任务状态变更历史。
+    only_completed=True 时只返回变更为"已完成"的记录。
+    limit 控制最大返回条数（默认200），按变更时间倒序排列（最新的在前）。
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    where = "WHERE new_status = '已完成'" if only_completed else ""
+    cursor.execute(f"""
+        SELECT id, task_id, task_title, category, quadrant,
+               old_status, new_status,
+               strftime('%Y-%m-%d %H:%M', changed_at) AS changed_at
+        FROM task_history
+        {where}
+        ORDER BY changed_at DESC
+        LIMIT ?
+    """, (limit,))
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return rows
 
 
 # ── 任务标题验证函数 ─────────────────────────────────────────────
@@ -486,8 +667,41 @@ with stat_col3:
 st.divider()
 
 
-# ── 侧边栏：添加任务 ────────────────────────────────────────────
+# ── 侧边栏：搜索 + 添加任务 ────────────────────────────────────
 with st.sidebar:
+    # ── 搜索框 ──────────────────────────────────────────────────
+    st.header("🔍 任务搜索")
+    search_kw = st.text_input(
+        "关键词搜索",
+        placeholder="输入标题或描述关键词…",
+        key="search_kw",
+        label_visibility="collapsed",
+    )
+    if search_kw.strip():
+        search_results = search_tasks(search_kw)
+        if search_results:
+            st.caption(f"找到 **{len(search_results)}** 条匹配任务")
+            for r in search_results:
+                q_color = QUADRANT_COLORS[r["quadrant"]]
+                # 高亮关键词：在标题中用 <mark> 标签包裹匹配部分
+                hi_title = r["title"].replace(
+                    search_kw.strip(),
+                    f'<mark style="background:#fff176;border-radius:3px;padding:0 2px">'
+                    f'{search_kw.strip()}</mark>'
+                )
+                st.markdown(
+                    f'<div style="border-left:4px solid {q_color};padding:6px 10px;'
+                    f'margin-bottom:6px;background:#fafafa;border-radius:6px;font-size:.85rem">'
+                    f'<b>{hi_title}</b><br>'
+                    f'<span style="color:#888;font-size:.75rem">'
+                    f'{r["category"]} · {r["status"]} · {r["created_at"]}</span>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.info("未找到匹配任务", icon="🔎")
+
+    st.divider()
     st.header("➕ 添加新任务")
     with st.form("add_task_form", clear_on_submit=True):
         new_title = st.text_input("任务标题 *", placeholder="输入任务名称（2~50字符）…")
@@ -553,104 +767,201 @@ with col_group:
 
 st.divider()
 
-# 从数据库查询筛选后的任务，并按所选字段分组
-groups = get_tasks_grouped(group_by_field, f_status, f_category, f_quadrant)
+# ══════════════════════════════════════════════════════════════════
+#  Tab 布局：任务列表 / 导出 CSV / 完成历史
+# ══════════════════════════════════════════════════════════════════
+tab_tasks, tab_export, tab_history = st.tabs(["📋 任务列表", "📥 导出 CSV", "🏆 完成历史"])
 
-if not groups:
-    st.info("暂无任务，请在左侧添加任务 👈", icon="📋")
-else:
-    # 分组标题显示名称映射
-    GROUP_DISPLAY = {
-        **{qid: label for qid, label in QUADRANT_LABELS.items()},  # 象限：整数→中文标签
-        **{s: s for s in STATUS_OPTIONS},
-        **{c: c for c in DEFAULT_CATEGORIES},
-    }
+# ── Tab 2：导出 CSV ──────────────────────────────────────────────
+with tab_export:
+    st.subheader("📥 导出任务数据")
+    st.caption("导出范围与当前筛选条件联动，可按需筛选后再导出。")
 
-    for group_key, task_list in groups.items():
-        display_name = GROUP_DISPLAY.get(group_key, str(group_key))
-        with st.expander(f"**{display_name}**  ·  {len(task_list)} 条", expanded=True):
-            for task in task_list:
-                quad_color = QUADRANT_COLORS[task["quadrant"]]
-                quad_label = QUADRANT_LABELS[task["quadrant"]]
+    exp_col1, exp_col2 = st.columns([3, 1])
+    with exp_col1:
+        st.markdown(f"""
+        **当前导出范围：**
+        - 状态筛选：`{f_status}`
+        - 分类筛选：`{f_category}`
+        - 象限筛选：`{f_quad_label}`
+        """)
+    with exp_col2:
+        # 生成 CSV 字节流（与当前筛选条件保持一致）
+        csv_bytes = export_tasks_csv(f_status, f_category, f_quadrant)
+        export_filename = f"诸葛菜任务_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
+        st.download_button(
+            label="⬇️ 下载 CSV",
+            data=csv_bytes,
+            file_name=export_filename,
+            mime="text/csv",
+            use_container_width=True,
+            type="primary",
+        )
 
-                card_cols = st.columns([5, 1, 1, 1])
-                with card_cols[0]:
-                    st.markdown(
-                        f'<div class="task-card" style="border-left-color:{quad_color}">'
-                        f'<b>{task["title"]}</b><br>'
-                        f'<span class="tag cat-tag">{task["category"]}</span>'
-                        f'<span class="tag status-tag">{task["status"]}</span>'
-                        f'<span style="font-size:.75rem;color:#aaa;margin-left:4px">{quad_label}</span>'
-                        + (f'<p style="margin:.4rem 0 0;font-size:.85rem;color:#555">{task["description"]}</p>'
-                           if task["description"] else "")
-                        + f'<p style="margin:.4rem 0 0;font-size:.72rem;color:#bbb">创建于 {task["created_at"]}</p>'
-                        f'</div>',
-                        unsafe_allow_html=True,
-                    )
+    # 预览导出内容
+    preview_tasks = get_tasks_grouped(group_by_field, f_status, f_category, f_quadrant)
+    all_preview = [t for tlist in preview_tasks.values() for t in tlist]
+    if all_preview:
+        st.markdown(f"**预览（共 {len(all_preview)} 条）**")
+        # 用简洁表格展示
+        preview_rows = []
+        for t in all_preview:
+            preview_rows.append({
+                "标题": t["title"],
+                "分类": t["category"],
+                "象限": QUADRANT_LABELS[t["quadrant"]],
+                "状态": t["status"],
+                "创建时间": t["created_at"],
+            })
+        st.dataframe(preview_rows, use_container_width=True, hide_index=True)
+    else:
+        st.info("当前筛选条件下暂无任务", icon="📭")
 
-                with card_cols[1]:
-                    st.write("")
-                    st.write("")
-                    new_status = st.selectbox(
-                        "状态",
-                        STATUS_OPTIONS,
-                        index=STATUS_OPTIONS.index(task["status"]),
-                        key=f"status_{task['id']}",
-                        label_visibility="collapsed",
-                    )
-                    if new_status != task["status"]:
-                        # 更新数据库中的状态字段
-                        update_task(task["id"], status=new_status)
-                        st.rerun()
+# ── Tab 3：完成历史 ──────────────────────────────────────────────
+with tab_history:
+    st.subheader("🏆 任务完成历史")
 
-                with card_cols[2]:
-                    st.write("")
-                    st.write("")
-                    if st.button("✏️ 编辑", key=f"edit_{task['id']}", use_container_width=True):
-                        st.session_state[f"editing_{task['id']}"] = True
+    hist_col1, hist_col2 = st.columns([2, 1])
+    with hist_col1:
+        only_done = st.toggle("仅显示「已完成」记录", value=True, key="hist_filter")
+    with hist_col2:
+        hist_limit = st.selectbox("显示条数", [50, 100, 200], index=0, key="hist_limit")
 
-                with card_cols[3]:
-                    st.write("")
-                    st.write("")
-                    if st.button("🗑️ 删除", key=f"del_{task['id']}", use_container_width=True):
-                        # 从数据库中删除任务
-                        delete_task(task["id"])
-                        st.rerun()
+    history = get_task_history(only_completed=only_done, limit=hist_limit)
 
-                # 内联编辑面板
-                if st.session_state.get(f"editing_{task['id']}"):
-                    with st.form(key=f"edit_form_{task['id']}"):
-                        e_title = st.text_input("标题", value=task["title"])
-                        e_desc  = st.text_area("描述", value=task["description"], height=70)
-                        e_cat   = st.selectbox(
-                            "分类", DEFAULT_CATEGORIES,
-                            index=DEFAULT_CATEGORIES.index(task["category"])
+    if not history:
+        st.info("暂无历史记录。修改任务状态后会自动记录在此。", icon="📝")
+    else:
+        st.caption(f"共 **{len(history)}** 条记录（最新在前）")
+        # 状态变更箭头颜色
+        STATUS_COLOR = {"待办": "#aaa", "进行中": "#ffa500", "已完成": "#21c354"}
+
+        for h in history:
+            old_c = STATUS_COLOR.get(h["old_status"], "#aaa")
+            new_c = STATUS_COLOR.get(h["new_status"], "#aaa")
+            quad_label = QUADRANT_LABELS.get(h["quadrant"], f"象限{h['quadrant']}")
+            st.markdown(
+                f'<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;'
+                f'margin-bottom:6px;background:#fff;border-radius:8px;'
+                f'box-shadow:0 1px 4px rgba(0,0,0,.06)">'
+                f'<div style="flex:1">'
+                f'  <b style="font-size:.9rem">{h["task_title"]}</b>'
+                f'  <span style="font-size:.75rem;color:#888;margin-left:8px">'
+                f'    {h["category"]} · {quad_label}'
+                f'  </span>'
+                f'</div>'
+                f'<div style="display:flex;align-items:center;gap:6px;white-space:nowrap">'
+                f'  <span style="background:{old_c}22;color:{old_c};border-radius:10px;'
+                f'        padding:2px 10px;font-size:.78rem;font-weight:600">{h["old_status"]}</span>'
+                f'  <span style="color:#bbb">→</span>'
+                f'  <span style="background:{new_c}22;color:{new_c};border-radius:10px;'
+                f'        padding:2px 10px;font-size:.78rem;font-weight:600">{h["new_status"]}</span>'
+                f'</div>'
+                f'<div style="font-size:.72rem;color:#bbb;white-space:nowrap">{h["changed_at"]}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+# ── Tab 1：任务列表（原有逻辑移入此 Tab）───────────────────────
+with tab_tasks:
+    # 从数据库查询筛选后的任务，并按所选字段分组
+    groups = get_tasks_grouped(group_by_field, f_status, f_category, f_quadrant)
+
+    if not groups:
+        st.info("暂无任务，请在左侧添加任务 👈", icon="📋")
+    else:
+        # 分组标题显示名称映射
+        GROUP_DISPLAY = {
+            **{qid: label for qid, label in QUADRANT_LABELS.items()},  # 象限：整数→中文标签
+            **{s: s for s in STATUS_OPTIONS},
+            **{c: c for c in DEFAULT_CATEGORIES},
+        }
+
+        for group_key, task_list in groups.items():
+            display_name = GROUP_DISPLAY.get(group_key, str(group_key))
+            with st.expander(f"**{display_name}**  ·  {len(task_list)} 条", expanded=True):
+                for task in task_list:
+                    quad_color = QUADRANT_COLORS[task["quadrant"]]
+                    quad_label = QUADRANT_LABELS[task["quadrant"]]
+
+                    card_cols = st.columns([5, 1, 1, 1])
+                    with card_cols[0]:
+                        st.markdown(
+                            f'<div class="task-card" style="border-left-color:{quad_color}">'
+                            f'<b>{task["title"]}</b><br>'
+                            f'<span class="tag cat-tag">{task["category"]}</span>'
+                            f'<span class="tag status-tag">{task["status"]}</span>'
+                            f'<span style="font-size:.75rem;color:#aaa;margin-left:4px">{quad_label}</span>'
+                            + (f'<p style="margin:.4rem 0 0;font-size:.85rem;color:#555">{task["description"]}</p>'
+                               if task["description"] else "")
+                            + f'<p style="margin:.4rem 0 0;font-size:.72rem;color:#bbb">创建于 {task["created_at"]}</p>'
+                            f'</div>',
+                            unsafe_allow_html=True,
                         )
-                        e_quad  = st.radio(
-                            "所属象限",
-                            options=[1, 2, 3, 4],
-                            format_func=lambda x: QUADRANT_LABELS[x],
-                            index=task["quadrant"] - 1,
-                            horizontal=False,
+
+                    with card_cols[1]:
+                        st.write("")
+                        st.write("")
+                        new_status = st.selectbox(
+                            "状态",
+                            STATUS_OPTIONS,
+                            index=STATUS_OPTIONS.index(task["status"]),
+                            key=f"status_{task['id']}",
+                            label_visibility="collapsed",
                         )
-                        save_col, cancel_col = st.columns(2)
-                        with save_col:
-                            if st.form_submit_button("保存", use_container_width=True, type="primary"):
-                                is_valid_e, msg_e, level_e = validate_title(e_title)
-                                if not is_valid_e:
-                                    st.error(f"❌ {msg_e}")
-                                else:
-                                    # 将修改写入数据库
-                                    update_task(
-                                        task["id"],
-                                        title=e_title.strip(),
-                                        description=e_desc.strip(),
-                                        category=e_cat,
-                                        quadrant=e_quad,
-                                    )
+                        if new_status != task["status"]:
+                            # 更新数据库中的状态字段，同时触发历史记录写入
+                            update_task(task["id"], status=new_status)
+                            st.rerun()
+
+                    with card_cols[2]:
+                        st.write("")
+                        st.write("")
+                        if st.button("✏️ 编辑", key=f"edit_{task['id']}", use_container_width=True):
+                            st.session_state[f"editing_{task['id']}"] = True
+
+                    with card_cols[3]:
+                        st.write("")
+                        st.write("")
+                        if st.button("🗑️ 删除", key=f"del_{task['id']}", use_container_width=True):
+                            # 从数据库中删除任务
+                            delete_task(task["id"])
+                            st.rerun()
+
+                    # 内联编辑面板
+                    if st.session_state.get(f"editing_{task['id']}"):
+                        with st.form(key=f"edit_form_{task['id']}"):
+                            e_title = st.text_input("标题", value=task["title"])
+                            e_desc  = st.text_area("描述", value=task["description"], height=70)
+                            e_cat   = st.selectbox(
+                                "分类", DEFAULT_CATEGORIES,
+                                index=DEFAULT_CATEGORIES.index(task["category"])
+                            )
+                            e_quad  = st.radio(
+                                "所属象限",
+                                options=[1, 2, 3, 4],
+                                format_func=lambda x: QUADRANT_LABELS[x],
+                                index=task["quadrant"] - 1,
+                                horizontal=False,
+                            )
+                            save_col, cancel_col = st.columns(2)
+                            with save_col:
+                                if st.form_submit_button("保存", use_container_width=True, type="primary"):
+                                    is_valid_e, msg_e, level_e = validate_title(e_title)
+                                    if not is_valid_e:
+                                        st.error(f"❌ {msg_e}")
+                                    else:
+                                        # 将修改写入数据库（标题/分类/象限变更也会触发 updated_at 刷新）
+                                        update_task(
+                                            task["id"],
+                                            title=e_title.strip(),
+                                            description=e_desc.strip(),
+                                            category=e_cat,
+                                            quadrant=e_quad,
+                                        )
+                                        st.session_state[f"editing_{task['id']}"] = False
+                                        st.rerun()
+                            with cancel_col:
+                                if st.form_submit_button("取消", use_container_width=True):
                                     st.session_state[f"editing_{task['id']}"] = False
                                     st.rerun()
-                        with cancel_col:
-                            if st.form_submit_button("取消", use_container_width=True):
-                                st.session_state[f"editing_{task['id']}"] = False
-                                st.rerun()
