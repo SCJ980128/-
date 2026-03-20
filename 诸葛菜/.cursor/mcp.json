@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+      "sqlite": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-sqlite",
+          "C:/Users/admin/Desktop/code/vibe-codding/诸葛菜/productivity_manager.db"
+        ]
+      }
+    }
+  }
