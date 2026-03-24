@@ -115,73 +115,122 @@
             </div>
         </div>
 
-        <!-- 统计卡片 -->
-        <div class="stats-row">
-            <div class="stat-card">
-                <div class="stat-card-label">📋 总任务数</div>
-                <div class="stat-card-total" id="stat-total">0</div>
-                <div class="stat-card-sub">所有任务合计</div>
-            </div>
-            <div class="chart-card">
-                <canvas id="chart-category"></canvas>
-            </div>
-            <div class="chart-card">
-                <canvas id="chart-quadrant"></canvas>
-            </div>
-        </div>
-
-        <!-- 筛选栏 -->
-        <div class="filter-bar">
-            <div class="form-group">
-                <label>状态筛选</label>
-                <select id="filter-status">
-                    <option value="">全部</option>
-                    <option value="待办">待办</option>
-                    <option value="进行中">进行中</option>
-                    <option value="已完成">已完成</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>分类筛选</label>
-                <select id="filter-category">
-                    <option value="">全部</option>
-                    <option value="工作">工作</option>
-                    <option value="学习">学习</option>
-                    <option value="生活">生活</option>
-                    <option value="健康">健康</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>象限筛选</label>
-                <select id="filter-quadrant">
-                    <option value="">全部</option>
-                    <option value="1">🔴 重要且紧急</option>
-                    <option value="2">🟡 重要不紧急</option>
-                    <option value="3">🟢 紧急不重要</option>
-                    <option value="4">⚪ 不重要不紧急</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>分组方式</label>
-                <select id="group-by">
-                    <option value="quadrant">按象限</option>
-                    <option value="category">按分类</option>
-                    <option value="status">按状态</option>
-                </select>
-            </div>
-        </div>
-
         <!-- Tab 导航 -->
         <div class="tab-nav">
-            <button class="tab-btn active" data-tab="tab-tasks">📋 任务列表</button>
+            <button class="tab-btn active" data-tab="tab-home">🏠 首页</button>
+            <button class="tab-btn" data-tab="tab-tasks">📋 任务列表</button>
             <button class="tab-btn" data-tab="tab-quadrant">🎯 四象限视图</button>
             <button class="tab-btn" data-tab="tab-add">➕ 添加任务</button>
             <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
             <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
         </div>
 
+        <!-- Tab: 首页仪表盘 -->
+        <div id="tab-home" class="tab-content active">
+            <!-- 欢迎区 -->
+            <div class="dashboard-welcome">
+                <div>
+                    <h2 id="dashboard-greeting">您好</h2>
+                    <p class="dashboard-welcome-sub">以下是您的任务概览</p>
+                </div>
+                <div class="dashboard-date" id="dashboard-date"></div>
+            </div>
+
+            <!-- 数字概览 -->
+            <div class="dashboard-numbers">
+                <div class="dash-num-card dash-total">
+                    <div class="dash-num-icon">📋</div>
+                    <div class="dash-num-value" id="dash-total">0</div>
+                    <div class="dash-num-label">总任务</div>
+                </div>
+                <div class="dash-num-card dash-todo">
+                    <div class="dash-num-icon">📝</div>
+                    <div class="dash-num-value" id="dash-todo">0</div>
+                    <div class="dash-num-label">待办</div>
+                </div>
+                <div class="dash-num-card dash-doing">
+                    <div class="dash-num-icon">🔄</div>
+                    <div class="dash-num-value" id="dash-doing">0</div>
+                    <div class="dash-num-label">进行中</div>
+                </div>
+                <div class="dash-num-card dash-done">
+                    <div class="dash-num-icon">✅</div>
+                    <div class="dash-num-value" id="dash-done">0</div>
+                    <div class="dash-num-label">已完成</div>
+                </div>
+            </div>
+
+            <!-- 完成率进度条 -->
+            <div class="dashboard-progress-card">
+                <div class="dashboard-progress-header">
+                    <span class="dashboard-progress-title">📊 任务完成率</span>
+                    <span class="dashboard-progress-pct" id="dash-pct">0%</span>
+                </div>
+                <div class="dashboard-progress-bar">
+                    <div class="dashboard-progress-fill" id="dash-pct-fill" style="width:0%"></div>
+                </div>
+                <div class="dashboard-progress-detail" id="dash-progress-detail"></div>
+            </div>
+
+            <!-- 图表区 -->
+            <div class="dashboard-charts">
+                <div class="dashboard-chart-card">
+                    <h3>📂 按分类统计</h3>
+                    <canvas id="chart-category"></canvas>
+                </div>
+                <div class="dashboard-chart-card">
+                    <h3>🎯 按象限统计</h3>
+                    <canvas id="chart-quadrant"></canvas>
+                </div>
+                <div class="dashboard-chart-card">
+                    <h3>📈 按状态统计</h3>
+                    <canvas id="chart-status"></canvas>
+                </div>
+            </div>
+        </div>
+
         <!-- Tab: 任务列表 -->
-        <div id="tab-tasks" class="tab-content active">
+        <div id="tab-tasks" class="tab-content">
+            <!-- 筛选栏 -->
+            <div class="filter-bar">
+                <div class="form-group">
+                    <label>状态筛选</label>
+                    <select id="filter-status">
+                        <option value="">全部</option>
+                        <option value="待办">待办</option>
+                        <option value="进行中">进行中</option>
+                        <option value="已完成">已完成</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>分类筛选</label>
+                    <select id="filter-category">
+                        <option value="">全部</option>
+                        <option value="工作">工作</option>
+                        <option value="学习">学习</option>
+                        <option value="生活">生活</option>
+                        <option value="健康">健康</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>象限筛选</label>
+                    <select id="filter-quadrant">
+                        <option value="">全部</option>
+                        <option value="1">🔴 重要且紧急</option>
+                        <option value="2">🟡 重要不紧急</option>
+                        <option value="3">🟢 紧急不重要</option>
+                        <option value="4">⚪ 不重要不紧急</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>分组方式</label>
+                    <select id="group-by">
+                        <option value="quadrant">按象限</option>
+                        <option value="category">按分类</option>
+                        <option value="status">按状态</option>
+                    </select>
+                </div>
+            </div>
             <div id="task-list"><div class="spinner"></div></div>
         </div>
 

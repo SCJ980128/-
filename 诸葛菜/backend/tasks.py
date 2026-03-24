@@ -245,7 +245,7 @@ def search_tasks(
 
 # ── 统计 ─────────────────────────────────────────────────────────
 
-@router.get("/stats", response_model=StatsResponse)
+@router.get("/stats", response_model=dict)
 def get_statistics(user_id: int = Depends(get_current_user_id)):
     """获取任务统计数据。"""
     with db_connection() as conn:
@@ -271,7 +271,20 @@ def get_statistics(user_id: int = Depends(get_current_user_id)):
             label = QUADRANT_LABELS.get(row["quadrant"], f"象限{row['quadrant']}")
             quadrant_stats[label] = row["cnt"]
 
-    return StatsResponse(total=total, by_category=category_stats, by_quadrant=quadrant_stats)
+        cursor.execute("""
+            SELECT status, COUNT(*) AS cnt FROM tasks
+            WHERE user_id = ? GROUP BY status
+        """, (user_id,))
+        status_stats = {s: 0 for s in STATUS_OPTIONS}
+        for row in cursor.fetchall():
+            status_stats[row["status"]] = row["cnt"]
+
+    return {
+        "total": total,
+        "by_category": category_stats,
+        "by_quadrant": quadrant_stats,
+        "by_status": status_stats,
+    }
 
 
 # ── 导出 CSV ─────────────────────────────────────────────────────

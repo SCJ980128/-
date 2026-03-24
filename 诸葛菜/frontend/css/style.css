@@ -845,6 +845,162 @@ html, body {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   首页仪表盘
+   ═══════════════════════════════════════════════════════════════════ */
+
+.dashboard-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 24px 28px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    border-radius: var(--radius-lg);
+    color: white;
+    box-shadow: var(--shadow-primary);
+}
+
+.dashboard-welcome h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.dashboard-welcome-sub {
+    font-size: 0.88rem;
+    opacity: 0.85;
+}
+
+.dashboard-date {
+    font-size: 0.88rem;
+    text-align: right;
+    opacity: 0.8;
+}
+
+/* 数字概览 */
+.dashboard-numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.dash-num-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    border-top: 4px solid transparent;
+}
+
+.dash-num-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.dash-total  { border-top-color: var(--primary); }
+.dash-todo   { border-top-color: #9ca3af; }
+.dash-doing  { border-top-color: #ffa500; }
+.dash-done   { border-top-color: #21c354; }
+
+.dash-num-icon { font-size: 1.6rem; margin-bottom: 6px; }
+
+.dash-num-value {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.dash-num-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* 完成率进度条 */
+.dashboard-progress-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+}
+
+.dashboard-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.dashboard-progress-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.dashboard-progress-pct {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.dashboard-progress-bar {
+    height: 14px;
+    background: var(--bg);
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.dashboard-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 7px;
+    transition: width 0.8s ease;
+}
+
+.dashboard-progress-detail {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* 图表区 */
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.dashboard-chart-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+}
+
+.dashboard-chart-card h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+}
+
+.dashboard-chart-card canvas {
+    max-height: 220px;
+}
+
+@media (max-width: 900px) {
+    .dashboard-numbers { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-charts { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
    添加任务独立页面
    ═══════════════════════════════════════════════════════════════════ */
 

@@ -155,18 +155,57 @@ window.app = {
 
     async loadStats() {
         const stats = await api.getStats();
-        document.getElementById('stat-total').textContent = stats.total;
+        const byStatus = stats.by_status || {};
+        const todo  = byStatus['待办'] || 0;
+        const doing = byStatus['进行中'] || 0;
+        const done  = byStatus['已完成'] || 0;
+        const total = stats.total || 0;
+        const pct   = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        // 欢迎区
+        const hour = new Date().getHours();
+        const greeting = hour < 6 ? '🌙 夜深了' : hour < 12 ? '☀️ 上午好' : hour < 18 ? '🌤️ 下午好' : '🌙 晚上好';
+        const user = api.getUser();
+        const name = user ? (user.nickname || user.username) : '';
+        const greetEl = document.getElementById('dashboard-greeting');
+        if (greetEl) greetEl.textContent = `${greeting}，${name}`;
+
+        const dateEl = document.getElementById('dashboard-date');
+        if (dateEl) {
+            const now = new Date();
+            const weekDay = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+            dateEl.textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${weekDay}`;
+        }
+
+        // 数字卡
+        const setNum = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setNum('dash-total', total);
+        setNum('dash-todo', todo);
+        setNum('dash-doing', doing);
+        setNum('dash-done', done);
+
+        // 完成率
+        const pctEl = document.getElementById('dash-pct');
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        const fillEl = document.getElementById('dash-pct-fill');
+        if (fillEl) setTimeout(() => { fillEl.style.width = `${pct}%`; }, 100);
+        const detailEl = document.getElementById('dash-progress-detail');
+        if (detailEl) detailEl.textContent = `已完成 ${done} / ${total} 项任务，待办 ${todo} 项，进行中 ${doing} 项`;
 
         // 分类甜甜圈图
-        this._renderDonut('chart-category', '按分类统计', stats.by_category,
-            ['#667eea', '#f7971e', '#21c354', '#ff4b4b'], stats.total);
+        this._renderDonut('chart-category', '按分类', stats.by_category,
+            ['#667eea', '#f7971e', '#21c354', '#ff4b4b']);
 
-        // 象限甜甜圈图
-        this._renderDonut('chart-quadrant', '按象限统计', stats.by_quadrant,
-            ['#ff4b4b', '#ffa500', '#21c354', '#aaaaaa'], stats.total);
+        // 象限柱状图
+        this._renderBar('chart-quadrant', '按优先级统计', stats.by_quadrant,
+            ['#ff4b4b', '#ffa500', '#21c354', '#aaaaaa']);
+
+        // 状态甜甜圈图
+        this._renderDonut('chart-status', '按状态', byStatus,
+            ['#9ca3af', '#ffa500', '#21c354']);
 
         // 侧边栏摘要
-        document.getElementById('sidebar-total').textContent = `共 ${stats.total} 条任务`;
+        document.getElementById('sidebar-total').textContent = `共 ${total} 条任务`;
         let catHtml = '';
         for (const [cat, cnt] of Object.entries(stats.by_category)) {
             if (cnt > 0) catHtml += `<div class="sidebar-stat-item">${CAT_ICONS[cat] || '📌'} ${esc(cat)}：${cnt} 条</div>`;
@@ -174,8 +213,9 @@ window.app = {
         document.getElementById('sidebar-cat-stats').innerHTML = catHtml;
     },
 
-    _renderDonut(canvasId, title, data, colors, total) {
+    _renderDonut(canvasId, title, data, colors) {
         const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
         if (this.charts[canvasId]) this.charts[canvasId].destroy();
 
         this.charts[canvasId] = new Chart(canvas, {
@@ -196,6 +236,45 @@ window.app = {
                 plugins: {
                     legend: { position: 'right', labels: { font: { size: 11 }, padding: 10 } },
                     title: { display: true, text: title, font: { size: 13, weight: '600' }, color: '#555' },
+                },
+            },
+        });
+    },
+
+    _renderBar(canvasId, title, data, colors) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (this.charts[canvasId]) this.charts[canvasId].destroy();
+
+        this.charts[canvasId] = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    data: Object.values(data),
+                    backgroundColor: colors,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    maxBarThickness: 50,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: title, font: { size: 13, weight: '600' }, color: '#555' },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { size: 11 } },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                    },
+                    x: {
+                        ticks: { font: { size: 10 } },
+                        grid: { display: false },
+                    },
                 },
             },
         });
