@@ -845,6 +845,65 @@ html, body {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   添加任务独立页面
+   ═══════════════════════════════════════════════════════════════════ */
+
+.add-task-page {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.add-task-card {
+    width: 100%;
+    max-width: 720px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 36px 40px;
+}
+
+.add-task-header {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--bg);
+}
+
+.add-task-header h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.add-task-header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.add-form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.add-form-row .form-group {
+    flex: 1;
+}
+
+#add-task-result {
+    margin-top: 16px;
+}
+
+#add-task-result .task-card {
+    animation: fadeInUp 0.3s ease;
+}
+
+@media (max-width: 600px) {
+    .add-form-row { flex-direction: column; gap: 0; }
+    .add-task-card { padding: 24px 20px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
    四象限拖拽视图（参考图风格）
    ═══════════════════════════════════════════════════════════════════ */
 

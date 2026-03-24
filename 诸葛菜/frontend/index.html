@@ -97,39 +97,6 @@
             <div id="search-results"></div>
         </div>
 
-        <!-- 添加任务 -->
-        <div class="sidebar-section">
-            <div class="sidebar-section-title">➕ 添加新任务</div>
-            <form id="add-task-form">
-                <div class="form-group">
-                    <label>任务标题 *</label>
-                    <input type="text" id="new-title" placeholder="输入任务名称（2~50字符）…" required>
-                </div>
-                <div class="form-group">
-                    <label>任务描述</label>
-                    <textarea id="new-desc" placeholder="可选，补充说明…" rows="2"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>分类</label>
-                    <select id="new-cat">
-                        <option value="工作">💼 工作</option>
-                        <option value="学习">📚 学习</option>
-                        <option value="生活">🏠 生活</option>
-                        <option value="健康">❤️ 健康</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>所属象限</label>
-                    <select id="new-quad">
-                        <option value="1">🔴 重要且紧急</option>
-                        <option value="2" selected>🟡 重要不紧急</option>
-                        <option value="3">🟢 紧急不重要</option>
-                        <option value="4">⚪ 不重要不紧急</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary">添加任务</button>
-            </form>
-        </div>
 
         <!-- 侧边栏统计 -->
         <div class="sidebar-stats">
@@ -208,6 +175,7 @@
         <div class="tab-nav">
             <button class="tab-btn active" data-tab="tab-tasks">📋 任务列表</button>
             <button class="tab-btn" data-tab="tab-quadrant">🎯 四象限视图</button>
+            <button class="tab-btn" data-tab="tab-add">➕ 添加任务</button>
             <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
             <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
         </div>
@@ -215,6 +183,55 @@
         <!-- Tab: 任务列表 -->
         <div id="tab-tasks" class="tab-content active">
             <div id="task-list"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Tab: 添加任务 -->
+        <div id="tab-add" class="tab-content">
+            <div class="add-task-page">
+                <div class="add-task-card">
+                    <div class="add-task-header">
+                        <h2>➕ 添加新任务</h2>
+                        <p>填写以下信息创建一个新任务</p>
+                    </div>
+                    <form id="add-task-form">
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:2">
+                                <label>任务标题 *</label>
+                                <input type="text" id="new-title" placeholder="输入任务名称（2~50字符）…" required>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>分类</label>
+                                <select id="new-cat">
+                                    <option value="工作">💼 工作</option>
+                                    <option value="学习">📚 学习</option>
+                                    <option value="生活">🏠 生活</option>
+                                    <option value="健康">❤️ 健康</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>任务描述</label>
+                            <textarea id="new-desc" placeholder="可选，补充任务说明…" rows="3"></textarea>
+                        </div>
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>所属象限</label>
+                                <select id="new-quad">
+                                    <option value="1">🔴 A象限 · 重要且紧急</option>
+                                    <option value="2" selected>🟡 B象限 · 重要不紧急</option>
+                                    <option value="3">🟢 C象限 · 紧急不重要</option>
+                                    <option value="4">⚪ D象限 · 不重要不紧急</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-primary">✅ 添加任务</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="add-task-result"></div>
+                </div>
+            </div>
         </div>
 
         <!-- Tab: 四象限视图 -->

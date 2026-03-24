@@ -374,6 +374,18 @@ window.app = {
             if (res.warning) toast.warning(res.warning);
             toast.success('任务已添加 ✅');
             document.getElementById('add-task-form').reset();
+
+            // 显示刚创建的任务预览
+            const resultEl = document.getElementById('add-task-result');
+            if (resultEl) {
+                const qLabel = QUADRANT_LABELS[data.quadrant] || '';
+                resultEl.innerHTML = `<div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px 18px;border-left:4px solid var(--primary);animation:fadeInUp 0.3s ease">
+                    <div style="font-weight:700;margin-bottom:4px">✅ 已成功添加任务</div>
+                    <div style="font-size:.85rem;color:var(--text-secondary)">${esc(data.title)} · ${esc(data.category)} · ${qLabel}</div>
+                </div>`;
+                setTimeout(() => { resultEl.innerHTML = ''; }, 4000);
+            }
+
             await this.refresh();
         } catch (err) { toast.error(err.message); }
     },
