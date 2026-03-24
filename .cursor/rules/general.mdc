@@ -1,0 +1,9 @@
+---
+description: 通用规则：语言、编码规范
+alwaysApply: true
+---
+
+# 通用规则
+
+- Always respond in Chinese-simplified
+- Always obey DRY, KISS, SOLID, PROD-READY, SHIP when programming

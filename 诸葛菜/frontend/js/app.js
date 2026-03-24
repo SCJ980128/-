@@ -1,0 +1,547 @@
+// ═══════════════════════════════════════════════════════════════════
+//  app.js — 主应用逻辑
+// ═══════════════════════════════════════════════════════════════════
+
+/* 常量 */
+const QUADRANT_LABELS = {
+    1: '🔴 重要且紧急', 2: '🟡 重要不紧急',
+    3: '🟢 紧急不重要', 4: '⚪ 不重要不紧急',
+};
+const QUADRANT_COLORS = { 1: '#ff4b4b', 2: '#ffa500', 3: '#21c354', 4: '#aaaaaa' };
+const CATEGORIES = ['工作', '学习', '生活', '健康'];
+const CAT_ICONS = { '工作': '💼', '学习': '📚', '生活': '🏠', '健康': '❤️' };
+const STATUS_OPTIONS = ['待办', '进行中', '已完成'];
+const STATUS_COLORS = { '待办': '#9ca3af', '进行中': '#ffa500', '已完成': '#21c354' };
+
+/* Toast 工具 */
+const toast = {
+    _container: null,
+    _getContainer() {
+        if (!this._container) {
+            this._container = document.createElement('div');
+            this._container.className = 'toast-container';
+            document.body.appendChild(this._container);
+        }
+        return this._container;
+    },
+    show(msg, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `toast toast-${type}`;
+        el.textContent = msg;
+        this._getContainer().appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    },
+    success(msg) { this.show(msg, 'success'); },
+    error(msg)   { this.show(msg, 'error'); },
+    warning(msg) { this.show(msg, 'warning'); },
+    info(msg)    { this.show(msg, 'info'); },
+};
+
+/* 转义 HTML */
+function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   主应用对象
+   ═══════════════════════════════════════════════════════════════════ */
+window.app = {
+    charts: {},
+    editingTaskId: null,
+
+    /** 入口 */
+    init() {
+        auth.init();
+        // 检查登录状态
+        if (api.getToken() && api.getUser()) {
+            this.showApp();
+        } else {
+            this.showAuth();
+        }
+    },
+
+    showAuth() {
+        document.getElementById('auth-section').classList.remove('hidden');
+        document.getElementById('app-section').classList.add('hidden');
+    },
+
+    async showApp() {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('app-section').classList.remove('hidden');
+        this._bindEvents();
+        await this.refresh();
+    },
+
+    /** 全量刷新数据 */
+    async refresh() {
+        try {
+            await Promise.all([
+                this.loadUserInfo(),
+                this.loadStats(),
+                this.loadTasks(),
+                this.loadHistory(),
+            ]);
+        } catch (err) {
+            console.error('刷新失败:', err);
+        }
+    },
+
+    // ── 事件绑定 ─────────────────────────────────────────────────
+
+    _bound: false,
+    _bindEvents() {
+        if (this._bound) return;
+        this._bound = true;
+
+        // 退出登录
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            api.clearAuth();
+            this.showAuth();
+            toast.info('已退出登录');
+        });
+
+        // 个人设置
+        document.getElementById('btn-profile').addEventListener('click', () => this.openProfileModal());
+
+        // 添加任务
+        document.getElementById('add-task-form').addEventListener('submit', (e) => this.handleAddTask(e));
+
+        // 搜索
+        let searchTimer;
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => this.handleSearch(e.target.value), 300);
+        });
+
+        // 筛选
+        ['filter-status', 'filter-category', 'filter-quadrant', 'group-by'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => this.loadTasks());
+        });
+
+        // Tab 切换
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // 导出 CSV
+        document.getElementById('btn-export-csv').addEventListener('click', () => this.handleExport());
+
+        // 历史 - 仅已完成 toggle
+        document.getElementById('hist-only-done').addEventListener('change', () => this.loadHistory());
+        document.getElementById('hist-limit').addEventListener('change', () => this.loadHistory());
+    },
+
+    // ── 用户信息 ─────────────────────────────────────────────────
+
+    async loadUserInfo() {
+        const user = api.getUser();
+        if (!user) return;
+        const display = user.nickname || user.username;
+        document.getElementById('user-display-name').textContent = display;
+        document.getElementById('user-handle').textContent = '@' + user.username;
+    },
+
+    // ── 统计仪表盘 ───────────────────────────────────────────────
+
+    async loadStats() {
+        const stats = await api.getStats();
+        document.getElementById('stat-total').textContent = stats.total;
+
+        // 分类甜甜圈图
+        this._renderDonut('chart-category', '按分类统计', stats.by_category,
+            ['#667eea', '#f7971e', '#21c354', '#ff4b4b'], stats.total);
+
+        // 象限甜甜圈图
+        this._renderDonut('chart-quadrant', '按象限统计', stats.by_quadrant,
+            ['#ff4b4b', '#ffa500', '#21c354', '#aaaaaa'], stats.total);
+
+        // 侧边栏摘要
+        document.getElementById('sidebar-total').textContent = `共 ${stats.total} 条任务`;
+        let catHtml = '';
+        for (const [cat, cnt] of Object.entries(stats.by_category)) {
+            if (cnt > 0) catHtml += `<div class="sidebar-stat-item">${CAT_ICONS[cat] || '📌'} ${esc(cat)}：${cnt} 条</div>`;
+        }
+        document.getElementById('sidebar-cat-stats').innerHTML = catHtml;
+    },
+
+    _renderDonut(canvasId, title, data, colors, total) {
+        const canvas = document.getElementById(canvasId);
+        if (this.charts[canvasId]) this.charts[canvasId].destroy();
+
+        this.charts[canvasId] = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    data: Object.values(data),
+                    backgroundColor: colors,
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '55%',
+                plugins: {
+                    legend: { position: 'right', labels: { font: { size: 11 }, padding: 10 } },
+                    title: { display: true, text: title, font: { size: 13, weight: '600' }, color: '#555' },
+                },
+            },
+        });
+    },
+
+    // ── 任务列表 ─────────────────────────────────────────────────
+
+    _getFilters() {
+        const s = document.getElementById('filter-status').value;
+        const c = document.getElementById('filter-category').value;
+        const q = document.getElementById('filter-quadrant').value;
+        const g = document.getElementById('group-by').value;
+        const params = {};
+        if (s) params.status = s;
+        if (c) params.category = c;
+        if (q) params.quadrant = q;
+        params.group_by = g || 'quadrant';
+        return params;
+    },
+
+    async loadTasks() {
+        const params = this._getFilters();
+        const groups = await api.getTasksGrouped(params);
+        const container = document.getElementById('task-list');
+
+        if (!groups || Object.keys(groups).length === 0) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>暂无任务，请在左侧添加任务 👈</p></div>`;
+            return;
+        }
+
+        let html = '';
+        for (const [groupKey, tasks] of Object.entries(groups)) {
+            const displayName = this._groupDisplayName(groupKey, params.group_by);
+            html += `<div class="group-header">${esc(displayName)} <span class="badge">${tasks.length} 条</span></div>`;
+            for (const t of tasks) {
+                html += this._renderTaskCard(t);
+            }
+        }
+        container.innerHTML = html;
+        this._bindTaskEvents(container);
+
+        // 更新导出预览
+        this._updateExportPreview(groups);
+    },
+
+    _groupDisplayName(key, groupBy) {
+        if (groupBy === 'quadrant') return QUADRANT_LABELS[parseInt(key)] || key;
+        return key;
+    },
+
+    _renderTaskCard(t) {
+        const qClass = `q${t.quadrant}`;
+        const qLabel = QUADRANT_LABELS[t.quadrant] || '';
+        const statusClass = t.status === '已完成' ? 'done' : t.status === '进行中' ? 'doing' : '';
+
+        const statusOptions = STATUS_OPTIONS.map(s =>
+            `<option value="${esc(s)}" ${s === t.status ? 'selected' : ''}>${esc(s)}</option>`
+        ).join('');
+
+        return `
+        <div class="task-card ${qClass}" data-id="${t.id}">
+            <div class="task-body">
+                <div class="task-title">${esc(t.title)}</div>
+                ${t.description ? `<div class="task-desc">${esc(t.description)}</div>` : ''}
+                <div class="task-meta">
+                    <span class="tag tag-cat">${esc(t.category)}</span>
+                    <span class="tag tag-status ${statusClass}">${esc(t.status)}</span>
+                    <span class="tag-quad">${qLabel}</span>
+                    <span class="tag-time">创建于 ${t.created_at || ''}</span>
+                </div>
+            </div>
+            <div class="task-actions">
+                <select class="task-status-select" data-id="${t.id}">${statusOptions}</select>
+                <button class="btn btn-icon btn-edit" data-id="${t.id}" title="编辑">✏️</button>
+                <button class="btn btn-icon btn-delete" data-id="${t.id}" title="删除">🗑️</button>
+            </div>
+        </div>`;
+    },
+
+    _bindTaskEvents(container) {
+        // 状态下拉
+        container.querySelectorAll('.task-status-select').forEach(sel => {
+            sel.addEventListener('change', async (e) => {
+                try {
+                    await api.updateTask(e.target.dataset.id, { status: e.target.value });
+                    toast.success('状态已更新');
+                    await this.refresh();
+                } catch (err) { toast.error(err.message); }
+            });
+        });
+
+        // 编辑
+        container.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => this.openEditPanel(btn.dataset.id, container));
+        });
+
+        // 删除
+        container.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (!confirm('确定要删除此任务吗？')) return;
+                try {
+                    await api.deleteTask(btn.dataset.id);
+                    toast.success('任务已删除');
+                    await this.refresh();
+                } catch (err) { toast.error(err.message); }
+            });
+        });
+    },
+
+    // ── 编辑面板 ─────────────────────────────────────────────────
+
+    async openEditPanel(taskId, container) {
+        // 关闭之前的编辑面板
+        container.querySelectorAll('.edit-panel').forEach(p => p.remove());
+
+        const card = container.querySelector(`.task-card[data-id="${taskId}"]`);
+        if (!card) return;
+
+        // 从当前卡片信息解析任务数据
+        const tasks = await api.getTasks();
+        const task = tasks.find(t => t.id === parseInt(taskId));
+        if (!task) return;
+
+        const catOptions = CATEGORIES.map(c =>
+            `<option value="${c}" ${c === task.category ? 'selected' : ''}>${c}</option>`
+        ).join('');
+
+        const quadOptions = Object.entries(QUADRANT_LABELS).map(([k, v]) =>
+            `<option value="${k}" ${parseInt(k) === task.quadrant ? 'selected' : ''}>${v}</option>`
+        ).join('');
+
+        const panel = document.createElement('div');
+        panel.className = 'edit-panel';
+        panel.innerHTML = `
+            <div class="form-group"><label>标题</label><input id="edit-title" value="${esc(task.title)}"></div>
+            <div class="form-group"><label>描述</label><textarea id="edit-desc" rows="2">${esc(task.description)}</textarea></div>
+            <div class="form-group"><label>分类</label><select id="edit-cat">${catOptions}</select></div>
+            <div class="form-group"><label>象限</label><select id="edit-quad">${quadOptions}</select></div>
+            <div class="edit-actions">
+                <button class="btn btn-secondary btn-sm btn-cancel-edit">取消</button>
+                <button class="btn btn-primary btn-sm btn-save-edit" style="width:auto">保存</button>
+            </div>
+        `;
+        card.after(panel);
+
+        panel.querySelector('.btn-cancel-edit').addEventListener('click', () => panel.remove());
+        panel.querySelector('.btn-save-edit').addEventListener('click', async () => {
+            try {
+                await api.updateTask(taskId, {
+                    title: document.getElementById('edit-title').value,
+                    description: document.getElementById('edit-desc').value,
+                    category: document.getElementById('edit-cat').value,
+                    quadrant: parseInt(document.getElementById('edit-quad').value),
+                });
+                toast.success('任务已更新');
+                panel.remove();
+                await this.refresh();
+            } catch (err) { toast.error(err.message); }
+        });
+    },
+
+    // ── 添加任务 ─────────────────────────────────────────────────
+
+    async handleAddTask(e) {
+        e.preventDefault();
+        const data = {
+            title:       document.getElementById('new-title').value.trim(),
+            description: document.getElementById('new-desc').value.trim(),
+            category:    document.getElementById('new-cat').value,
+            quadrant:    parseInt(document.getElementById('new-quad').value),
+        };
+        if (!data.title) return toast.error('请输入任务标题');
+
+        try {
+            const res = await api.addTask(data);
+            if (res.warning) toast.warning(res.warning);
+            toast.success('任务已添加 ✅');
+            document.getElementById('add-task-form').reset();
+            await this.refresh();
+        } catch (err) { toast.error(err.message); }
+    },
+
+    // ── 搜索 ─────────────────────────────────────────────────────
+
+    async handleSearch(keyword) {
+        const container = document.getElementById('search-results');
+        if (!keyword.trim()) {
+            container.innerHTML = '';
+            return;
+        }
+        try {
+            const results = await api.searchTasks(keyword);
+            if (results.length === 0) {
+                container.innerHTML = '<div style="font-size:.82rem;color:#888;padding:8px">🔎 未找到匹配任务</div>';
+                return;
+            }
+            container.innerHTML = `<div style="font-size:.78rem;color:#888;margin-bottom:4px">找到 <b>${results.length}</b> 条匹配任务</div>` +
+                results.map(r => {
+                    const safeTitle = esc(r.title);
+                    const safeKw = esc(keyword.trim());
+                    const hiTitle = safeTitle.replace(new RegExp(safeKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
+                        match => `<mark>${match}</mark>`);
+                    const qColor = QUADRANT_COLORS[r.quadrant] || '#ddd';
+                    return `<div class="search-result" style="border-left-color:${qColor}">
+                        <b>${hiTitle}</b>
+                        <div class="search-meta">${esc(r.category)} · ${esc(r.status)} · ${r.created_at || ''}</div>
+                    </div>`;
+                }).join('');
+        } catch (err) { console.error(err); }
+    },
+
+    // ── 导出 CSV ─────────────────────────────────────────────────
+
+    async handleExport() {
+        const filters = this._getFilters();
+        delete filters.group_by;
+        try {
+            const blob = await api.exportCSV(filters);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const now = new Date();
+            a.href = url;
+            a.download = `诸葛菜任务_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast.success('导出成功');
+        } catch (err) { toast.error(err.message); }
+    },
+
+    _updateExportPreview(groups) {
+        const allTasks = [];
+        for (const tasks of Object.values(groups)) allTasks.push(...tasks);
+        const el = document.getElementById('export-preview');
+        if (allTasks.length === 0) {
+            el.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>当前筛选条件下暂无任务</p></div>';
+            return;
+        }
+        let html = `<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">预览（共 ${allTasks.length} 条）</p>`;
+        html += '<table style="width:100%;border-collapse:collapse;font-size:.82rem">';
+        html += '<thead><tr style="background:var(--bg);text-align:left"><th style="padding:8px">标题</th><th style="padding:8px">分类</th><th style="padding:8px">象限</th><th style="padding:8px">状态</th><th style="padding:8px">创建时间</th></tr></thead><tbody>';
+        for (const t of allTasks) {
+            html += `<tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px">${esc(t.title)}</td>
+                <td style="padding:8px">${esc(t.category)}</td>
+                <td style="padding:8px">${QUADRANT_LABELS[t.quadrant] || ''}</td>
+                <td style="padding:8px">${esc(t.status)}</td>
+                <td style="padding:8px">${t.created_at || ''}</td>
+            </tr>`;
+        }
+        html += '</tbody></table>';
+        el.innerHTML = html;
+    },
+
+    // ── 完成历史 ─────────────────────────────────────────────────
+
+    async loadHistory() {
+        const onlyDone = document.getElementById('hist-only-done')?.checked ?? true;
+        const limit = parseInt(document.getElementById('hist-limit')?.value || '50');
+        try {
+            const history = await api.getHistory({ only_completed: onlyDone, limit });
+            const container = document.getElementById('history-list');
+            if (!history || history.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>暂无历史记录。修改任务状态后会自动记录在此。</p></div>';
+                return;
+            }
+            document.getElementById('history-count').textContent = `共 ${history.length} 条记录`;
+            container.innerHTML = history.map(h => {
+                const oldC = STATUS_COLORS[h.old_status] || '#aaa';
+                const newC = STATUS_COLORS[h.new_status] || '#aaa';
+                const qLabel = QUADRANT_LABELS[h.quadrant] || '';
+                return `<div class="history-item">
+                    <div class="history-body">
+                        <div class="history-title">${esc(h.task_title)}</div>
+                        <div class="history-meta">${esc(h.category)} · ${qLabel}</div>
+                    </div>
+                    <div class="history-status">
+                        <span class="status-badge" style="background:${oldC}22;color:${oldC}">${esc(h.old_status)}</span>
+                        <span style="color:#bbb">→</span>
+                        <span class="status-badge" style="background:${newC}22;color:${newC}">${esc(h.new_status)}</span>
+                    </div>
+                    <div class="history-time">${h.changed_at || ''}</div>
+                </div>`;
+            }).join('');
+        } catch (err) { console.error(err); }
+    },
+
+    // ── 个人设置 ─────────────────────────────────────────────────
+
+    openProfileModal() {
+        const user = api.getUser();
+        if (!user) return;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.innerHTML = `
+        <div class="modal-card">
+            <div class="modal-title">👤 个人设置</div>
+            <form id="profile-form">
+                <div class="form-group"><label>昵称</label><input id="pf-nickname" value="${esc(user.nickname || '')}"></div>
+                <div class="form-group"><label>邮箱</label><input id="pf-email" value="${esc(user.email || '')}"></div>
+                <button type="submit" class="btn btn-primary" style="margin-bottom:16px">保存资料</button>
+            </form>
+            <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+            <form id="pwd-form">
+                <div class="form-group"><label>原密码</label><input type="password" id="pf-old-pwd"></div>
+                <div class="form-group"><label>新密码</label><input type="password" id="pf-new-pwd" placeholder="至少 6 位"></div>
+                <div class="form-group"><label>确认新密码</label><input type="password" id="pf-new-pwd2"></div>
+                <button type="submit" class="btn btn-secondary" style="width:100%;margin-bottom:12px">修改密码</button>
+            </form>
+            <button class="btn btn-secondary btn-close-modal" style="width:100%">关闭</button>
+        </div>`;
+
+        document.body.appendChild(overlay);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+        overlay.querySelector('.btn-close-modal').addEventListener('click', () => overlay.remove());
+
+        overlay.querySelector('#profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await api.updateProfile({
+                    nickname: document.getElementById('pf-nickname').value.trim(),
+                    email: document.getElementById('pf-email').value.trim(),
+                });
+                const u = api.getUser();
+                u.nickname = document.getElementById('pf-nickname').value.trim();
+                u.email = document.getElementById('pf-email').value.trim();
+                api.setUser(u);
+                toast.success('资料已更新');
+                this.loadUserInfo();
+                overlay.remove();
+            } catch (err) { toast.error(err.message); }
+        });
+
+        overlay.querySelector('#pwd-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const np = document.getElementById('pf-new-pwd').value;
+            const np2 = document.getElementById('pf-new-pwd2').value;
+            if (np !== np2) return toast.error('两次密码不一致');
+            try {
+                await api.changePassword({
+                    old_password: document.getElementById('pf-old-pwd').value,
+                    new_password: np,
+                    new_password2: np2,
+                });
+                toast.success('密码修改成功');
+            } catch (err) { toast.error(err.message); }
+        });
+    },
+};
+
+/* ── 启动 ────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => window.app.init());

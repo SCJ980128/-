@@ -1,0 +1,10 @@
+---
+description: Markdown 文件生成规则
+globs: "**/*.md"
+alwaysApply: false
+---
+
+# Markdown 文件生成
+
+- Filename of generated `.md` should start with date str (`yyyy-MM-dd HH-mm-ss`)
+- All generated `.md` goes to root dir `cursor_docs`

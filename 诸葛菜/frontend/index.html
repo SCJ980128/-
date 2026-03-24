@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="诸葛菜 — 个人能效管理工具，基于艾森豪威尔四象限法管理任务优先级">
+    <title>诸葛菜 · 个人能效管理</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     登录 / 注册
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">🥬</div>
+            <div class="auth-title">诸葛菜</div>
+            <div class="auth-subtitle">个人能效管理 · 专注当下，掌控全局</div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">🔑 登录</button>
+                <button class="auth-tab" data-tab="register">📝 注册</button>
+            </div>
+
+            <!-- 登录表单 -->
+            <div id="login-form-wrap">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">登 录</button>
+                </form>
+            </div>
+
+            <!-- 注册表单 -->
+            <div id="register-form-wrap" class="hidden">
+                <form id="register-form">
+                    <div class="form-group">
+                        <label>用户名 *</label>
+                        <input type="text" id="reg-username" placeholder="3~20 个字符，支持中文/字母/数字/下划线" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label>密码 *</label>
+                        <input type="password" id="reg-password" placeholder="至少 6 位" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label>确认密码 *</label>
+                        <input type="password" id="reg-password2" placeholder="再次输入密码" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label>昵称（可选）</label>
+                        <input type="text" id="reg-nickname" placeholder="设置一个昵称">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱（可选）</label>
+                        <input type="email" id="reg-email" placeholder="example@mail.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary">注 册</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     主应用
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="app-section" class="hidden">
+    <!-- ── 侧边栏 ──────────────────────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user-label">当前用户</div>
+            <div class="sidebar-user-name" id="user-display-name"></div>
+            <div class="sidebar-user-handle" id="user-handle"></div>
+        </div>
+
+        <div class="sidebar-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-profile">👤 个人设置</button>
+            <button class="btn btn-secondary btn-sm" id="btn-logout">🚪 退出登录</button>
+        </div>
+
+        <!-- 搜索 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">🔍 任务搜索</div>
+            <div class="form-group">
+                <input type="text" id="search-input" placeholder="输入标题或描述关键词…">
+            </div>
+            <div id="search-results"></div>
+        </div>
+
+        <!-- 添加任务 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">➕ 添加新任务</div>
+            <form id="add-task-form">
+                <div class="form-group">
+                    <label>任务标题 *</label>
+                    <input type="text" id="new-title" placeholder="输入任务名称（2~50字符）…" required>
+                </div>
+                <div class="form-group">
+                    <label>任务描述</label>
+                    <textarea id="new-desc" placeholder="可选，补充说明…" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="new-cat">
+                        <option value="工作">💼 工作</option>
+                        <option value="学习">📚 学习</option>
+                        <option value="生活">🏠 生活</option>
+                        <option value="健康">❤️ 健康</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>所属象限</label>
+                    <select id="new-quad">
+                        <option value="1">🔴 重要且紧急</option>
+                        <option value="2" selected>🟡 重要不紧急</option>
+                        <option value="3">🟢 紧急不重要</option>
+                        <option value="4">⚪ 不重要不紧急</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">添加任务</button>
+            </form>
+        </div>
+
+        <!-- 侧边栏统计 -->
+        <div class="sidebar-stats">
+            <div style="font-size:.82rem;font-weight:600;margin-bottom:6px" id="sidebar-total">共 0 条任务</div>
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:4px">分类概览</div>
+            <div id="sidebar-cat-stats"></div>
+        </div>
+    </aside>
+
+    <!-- ── 主内容区 ────────────────────────────────────────────── -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🥬 诸葛菜</h1>
+                <div class="page-subtitle">个人能效管理 · 专注当下，掌控全局</div>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-card-label">📋 总任务数</div>
+                <div class="stat-card-total" id="stat-total">0</div>
+                <div class="stat-card-sub">所有任务合计</div>
+            </div>
+            <div class="chart-card">
+                <canvas id="chart-category"></canvas>
+            </div>
+            <div class="chart-card">
+                <canvas id="chart-quadrant"></canvas>
+            </div>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <div class="form-group">
+                <label>状态筛选</label>
+                <select id="filter-status">
+                    <option value="">全部</option>
+                    <option value="待办">待办</option>
+                    <option value="进行中">进行中</option>
+                    <option value="已完成">已完成</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>分类筛选</label>
+                <select id="filter-category">
+                    <option value="">全部</option>
+                    <option value="工作">工作</option>
+                    <option value="学习">学习</option>
+                    <option value="生活">生活</option>
+                    <option value="健康">健康</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>象限筛选</label>
+                <select id="filter-quadrant">
+                    <option value="">全部</option>
+                    <option value="1">🔴 重要且紧急</option>
+                    <option value="2">🟡 重要不紧急</option>
+                    <option value="3">🟢 紧急不重要</option>
+                    <option value="4">⚪ 不重要不紧急</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>分组方式</label>
+                <select id="group-by">
+                    <option value="quadrant">按象限</option>
+                    <option value="category">按分类</option>
+                    <option value="status">按状态</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tab 导航 -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="tab-tasks">📋 任务列表</button>
+            <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
+            <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
+        </div>
+
+        <!-- Tab: 任务列表 -->
+        <div id="tab-tasks" class="tab-content active">
+            <div id="task-list"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Tab: 导出 CSV -->
+        <div id="tab-export" class="tab-content">
+            <div class="export-card">
+                <div class="export-info">
+                    <div>
+                        <h3 style="margin-bottom:8px">📥 导出任务数据</h3>
+                        <p style="font-size:.82rem;color:var(--text-secondary)">导出范围与当前筛选条件联动，可按需筛选后再导出。</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-export-csv" style="width:auto;white-space:nowrap">⬇️ 下载 CSV</button>
+                </div>
+                <div id="export-preview"></div>
+            </div>
+        </div>
+
+        <!-- Tab: 完成历史 -->
+        <div id="tab-history" class="tab-content">
+            <h3 style="margin-bottom:12px">🏆 任务完成历史</h3>
+            <div class="history-controls">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="hist-only-done" checked>
+                    <span class="toggle-slider"></span>
+                    仅显示「已完成」记录
+                </label>
+                <div class="form-group" style="margin-bottom:0">
+                    <select id="hist-limit" style="padding:6px 10px;font-size:.8rem">
+                        <option value="50">50 条</option>
+                        <option value="100">100 条</option>
+                        <option value="200">200 条</option>
+                    </select>
+                </div>
+                <span style="font-size:.78rem;color:var(--text-muted)" id="history-count"></span>
+            </div>
+            <div id="history-list"><div class="spinner"></div></div>
+        </div>
+    </main>
+</section>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
