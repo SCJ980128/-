@@ -81,6 +81,7 @@ window.app = {
                 this.loadUserInfo(),
                 this.loadStats(),
                 this.loadTasks(),
+                this.loadQuadrantView(),
                 this.loadHistory(),
             ]);
         } catch (err) {
@@ -127,6 +128,8 @@ window.app = {
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 btn.classList.add('active');
                 document.getElementById(btn.dataset.tab).classList.add('active');
+                // 切换到四象限时刷新
+                if (btn.dataset.tab === 'tab-quadrant') this.loadQuadrantView();
             });
         });
 
@@ -477,6 +480,123 @@ window.app = {
                 </div>`;
             }).join('');
         } catch (err) { console.error(err); }
+    },
+
+    // ── 四象限拖拽视图 ───────────────────────────────────────────
+
+    async loadQuadrantView() {
+        try {
+            const tasks = await api.getTasks();
+            const grouped = { 1: [], 2: [], 3: [], 4: [] };
+            for (const t of tasks) {
+                const q = t.quadrant >= 1 && t.quadrant <= 4 ? t.quadrant : 4;
+                grouped[q].push(t);
+            }
+            for (let q = 1; q <= 4; q++) {
+                const container = document.getElementById(`quad-tasks-${q}`);
+                if (!container) continue;
+                if (grouped[q].length === 0) {
+                    container.innerHTML = '<div class="quadrant-empty">暂无任务</div>';
+                } else {
+                    container.innerHTML = grouped[q].map(t => this._renderQuadCard(t)).join('');
+                }
+            }
+            this._bindQuadDragEvents();
+        } catch (err) {
+            console.error('四象限加载失败:', err);
+        }
+    },
+
+    _renderQuadCard(t) {
+        const statusClass = t.status === '已完成' ? 'done' : t.status === '进行中' ? 'doing' : '';
+        const catColor = { '工作': '#667eea', '学习': '#f7971e', '生活': '#21c354', '健康': '#ff4b4b' };
+        return `<div class="quad-card" draggable="true" data-task-id="${t.id}" data-quadrant="${t.quadrant}"
+                     style="border-left-color: ${catColor[t.category] || '#ddd'}">
+            <div class="quad-card-title">${esc(t.title)}</div>
+            ${t.description ? `<div class="quad-card-desc">${esc(t.description)}</div>` : ''}
+            <div class="quad-card-footer">
+                <div class="quad-card-meta">
+                    <span class="tag tag-status ${statusClass}">${esc(t.status)}</span>
+                    <span class="tag tag-cat">${esc(t.category)}</span>
+                </div>
+                <div class="quad-card-time">${t.created_at || ''}</div>
+            </div>
+            <div class="quad-card-actions">
+                <button class="btn-edit-quad" data-id="${t.id}">编辑</button>
+                <button class="btn-del btn-del-quad" data-id="${t.id}">删除</button>
+            </div>
+        </div>`;
+    },
+
+    _bindQuadDragEvents() {
+        // 卡片 dragstart
+        document.querySelectorAll('.quad-card').forEach(card => {
+            card.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', card.dataset.taskId);
+                e.dataTransfer.effectAllowed = 'move';
+                card.classList.add('dragging');
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+                document.querySelectorAll('.quadrant-cell').forEach(c => c.classList.remove('drag-over'));
+            });
+        });
+
+        // 象限 drop zone
+        document.querySelectorAll('.quadrant-cell').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                zone.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+            zone.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const taskId = e.dataTransfer.getData('text/plain');
+                const newQuadrant = parseInt(zone.dataset.quadrant);
+                if (!taskId || !newQuadrant) return;
+
+                const card = document.querySelector(`.quad-card[data-task-id="${taskId}"]`);
+                if (card && parseInt(card.dataset.quadrant) === newQuadrant) return;
+
+                try {
+                    await api.updateTask(taskId, { quadrant: newQuadrant });
+                    toast.success(`已移至「${QUADRANT_LABELS[newQuadrant]}」`);
+                    await this.refresh();
+                } catch (err) {
+                    toast.error(err.message);
+                }
+            });
+        });
+
+        // 编辑按钮
+        document.querySelectorAll('.btn-edit-quad').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // 切换到任务列表 Tab 并打开编辑
+                document.querySelector('[data-tab="tab-tasks"]').click();
+                setTimeout(() => {
+                    const container = document.getElementById('task-list');
+                    this.openEditPanel(btn.dataset.id, container);
+                }, 200);
+            });
+        });
+
+        // 删除按钮
+        document.querySelectorAll('.btn-del-quad').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                if (!confirm('确定要删除此任务吗？')) return;
+                try {
+                    await api.deleteTask(btn.dataset.id);
+                    toast.success('任务已删除');
+                    await this.refresh();
+                } catch (err) { toast.error(err.message); }
+            });
+        });
     },
 
     // ── 个人设置 ─────────────────────────────────────────────────

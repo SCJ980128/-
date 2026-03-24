@@ -207,6 +207,7 @@
         <!-- Tab 导航 -->
         <div class="tab-nav">
             <button class="tab-btn active" data-tab="tab-tasks">📋 任务列表</button>
+            <button class="tab-btn" data-tab="tab-quadrant">🎯 四象限视图</button>
             <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
             <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
         </div>
@@ -214,6 +215,59 @@
         <!-- Tab: 任务列表 -->
         <div id="tab-tasks" class="tab-content active">
             <div id="task-list"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Tab: 四象限视图 -->
+        <div id="tab-quadrant" class="tab-content">
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📋 任务矩阵（四象限）</h2>
+            <div class="quadrant-wrapper">
+                <!-- 上方轴标签 -->
+                <div class="axis-label axis-top">↑ 重要</div>
+                <!-- 左方轴标签 -->
+                <div class="axis-label axis-left">← 不紧急</div>
+                <!-- 右方轴标签 -->
+                <div class="axis-label axis-right">紧急 →</div>
+                <!-- 2×2 网格 -->
+                <div class="quadrant-grid">
+                    <!-- 左上: B象限 = Q2 重要不紧急 -->
+                    <div class="quadrant-cell quad-b" data-quadrant="2" id="quad-zone-2">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">B象限</div>
+                            <div class="quadrant-hint">重要但不紧急的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-2"></div>
+                    </div>
+                    <!-- 右上: A象限 = Q1 重要且紧急 -->
+                    <div class="quadrant-cell quad-a" data-quadrant="1" id="quad-zone-1">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">A象限</div>
+                            <div class="quadrant-hint">重要且紧急的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-1"></div>
+                    </div>
+                    <!-- 左下: D象限 = Q4 不重要不紧急 -->
+                    <div class="quadrant-cell quad-d" data-quadrant="4" id="quad-zone-4">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">D象限</div>
+                            <div class="quadrant-hint">不重要且不紧急的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-4"></div>
+                    </div>
+                    <!-- 右下: C象限 = Q3 紧急不重要 -->
+                    <div class="quadrant-cell quad-c" data-quadrant="3" id="quad-zone-3">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">C象限</div>
+                            <div class="quadrant-hint">紧急不重要的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-3"></div>
+                    </div>
+                </div>
+                <!-- 下方轴标签 -->
+                <div class="axis-label axis-bottom">↓ 不重要</div>
+            </div>
+            <div class="quadrant-legend">
+                💡 拖拽任务卡片到其他象限即可修改优先级
+            </div>
         </div>
 
         <!-- Tab: 导出 CSV -->

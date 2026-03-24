@@ -844,6 +844,217 @@ html, body {
     to { transform: rotate(360deg); }
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   四象限拖拽视图（参考图风格）
+   ═══════════════════════════════════════════════════════════════════ */
+
+.quadrant-wrapper {
+    position: relative;
+    padding: 28px 50px 28px 60px;
+}
+
+/* 坐标轴标签 */
+.axis-label {
+    position: absolute;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+.axis-top {
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.axis-bottom {
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.axis-left {
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.axis-right {
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* 2×2 网格 */
+.quadrant-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0;
+    border: 2px solid var(--primary-light);
+    border-radius: var(--radius);
+    overflow: hidden;
+    min-height: 540px;
+}
+
+.quadrant-cell {
+    padding: 16px;
+    position: relative;
+    min-height: 270px;
+    transition: box-shadow 0.2s ease;
+    overflow-y: auto;
+}
+
+/* 象限独特背景色 */
+.quadrant-cell.quad-a { background: #f8e8d4; }   /* A: 右上 重要且紧急 - 淡橙 */
+.quadrant-cell.quad-b { background: #f5efca; }   /* B: 左上 重要不紧急 - 淡黄 */
+.quadrant-cell.quad-c { background: #e8daf0; }   /* C: 右下 紧急不重要 - 淡紫 */
+.quadrant-cell.quad-d { background: #d8dff8; }   /* D: 左下 不重要不紧急 - 淡蓝 */
+
+/* 中心十字线 */
+.quadrant-cell.quad-b { border-right: 2px solid var(--primary-light); border-bottom: 2px solid var(--primary-light); }
+.quadrant-cell.quad-a { border-bottom: 2px solid var(--primary-light); }
+.quadrant-cell.quad-d { border-right: 2px solid var(--primary-light); }
+
+/* 拖拽悬停效果 */
+.quadrant-cell.drag-over {
+    box-shadow: inset 0 0 0 4px var(--primary);
+    filter: brightness(0.96);
+}
+
+.quadrant-header {
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.quadrant-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.quadrant-hint {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* 象限内任务卡片 - 白色卡片风格 */
+.quad-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: grab;
+    transition: var(--transition);
+    border-left: 4px solid transparent;
+    user-select: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.quad-card:active { cursor: grabbing; }
+
+.quad-card:hover {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+.quad-card.dragging {
+    opacity: 0.35;
+    transform: scale(0.95);
+}
+
+.quad-card .quad-card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.quad-card .quad-card-desc {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+
+.quad-card .quad-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.quad-card .quad-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.quad-card .quad-card-meta .tag {
+    font-size: 0.68rem;
+    padding: 1px 8px;
+}
+
+.quad-card .quad-card-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.quad-card .quad-card-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.quad-card:hover .quad-card-actions {
+    opacity: 1;
+}
+
+.quad-card .quad-card-actions button {
+    padding: 3px 6px;
+    font-size: 0.72rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.quad-card .quad-card-actions button.btn-del {
+    background: #dc2626;
+}
+
+.quad-card .quad-card-actions button:hover {
+    filter: brightness(0.9);
+}
+
+.quadrant-legend {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 10px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+}
+
+.quadrant-empty {
+    text-align: center;
+    padding: 24px 10px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    opacity: 0.5;
+    font-style: italic;
+}
+
 /* ── 响应式 ──────────────────────────────────────────────────────── */
 
 @media (max-width: 900px) {
