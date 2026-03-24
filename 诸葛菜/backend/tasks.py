@@ -343,10 +343,12 @@ def export_csv(
     csv_bytes = ("\ufeff" + output.getvalue()).encode("utf-8")
     filename = f"诸葛菜任务_{datetime.now().strftime('%Y%m%d_%H%M')}.csv"
 
+    from urllib.parse import quote
+    encoded_filename = quote(filename)
     return StreamingResponse(
         io.BytesIO(csv_bytes),
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"},
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"},
     )
 
 
