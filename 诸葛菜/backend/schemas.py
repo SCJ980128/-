@@ -93,3 +93,21 @@ class HistoryResponse(BaseModel):
     old_status: str
     new_status: str
     changed_at: Optional[str] = None
+
+
+# ── 分类相关 ─────────────────────────────────────────────────────
+
+class CategoryCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=20)
+    color: str = Field("#667eea", pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class CategoryUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=20)
+    color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class CategoryResponse(BaseModel):
+    id: int
+    name: str
+    color: str

@@ -8,10 +8,13 @@ const QUADRANT_LABELS = {
     3: '🟢 紧急不重要', 4: '⚪ 不重要不紧急',
 };
 const QUADRANT_COLORS = { 1: '#ff4b4b', 2: '#ffa500', 3: '#21c354', 4: '#aaaaaa' };
-const CATEGORIES = ['工作', '学习', '生活', '健康'];
-const CAT_ICONS = { '工作': '💼', '学习': '📚', '生活': '🏠', '健康': '❤️' };
 const STATUS_OPTIONS = ['待办', '进行中', '已完成'];
 const STATUS_COLORS = { '待办': '#9ca3af', '进行中': '#ffa500', '已完成': '#21c354' };
+const PRESET_COLORS = [
+    '#667eea', '#f7971e', '#21c354', '#ff4b4b',
+    '#764ba2', '#00b4d8', '#e91e63', '#ff9800',
+    '#4caf50', '#9c27b0', '#00bcd4', '#795548',
+];
 
 /* Toast 工具 */
 const toast = {
@@ -50,6 +53,7 @@ function esc(str) {
 window.app = {
     charts: {},
     editingTaskId: null,
+    categories: [], // 缓存用户分类
 
     /** 入口 */
     init() {
@@ -77,6 +81,7 @@ window.app = {
     /** 全量刷新数据 */
     async refresh() {
         try {
+            await this.loadCategories();
             await Promise.all([
                 this.loadUserInfo(),
                 this.loadStats(),
@@ -86,6 +91,41 @@ window.app = {
             ]);
         } catch (err) {
             console.error('刷新失败:', err);
+        }
+    },
+
+    // ── 分类管理 ─────────────────────────────────────────────
+
+    async loadCategories() {
+        try {
+            this.categories = await api.getCategories();
+        } catch (err) {
+            console.error('加载分类失败:', err);
+            this.categories = [];
+        }
+        this._renderCategorySelects();
+    },
+
+    _getCatColor(name) {
+        const cat = this.categories.find(c => c.name === name);
+        return cat ? cat.color : '#667eea';
+    },
+
+    _renderCategorySelects() {
+        const opts = this.categories.map(c =>
+            `<option value="${esc(c.name)}">${esc(c.name)}</option>`
+        ).join('');
+
+        // 添加任务 分类下拉
+        const newCat = document.getElementById('new-cat');
+        if (newCat) newCat.innerHTML = opts;
+
+        // 筛选栏 分类下拉
+        const filterCat = document.getElementById('filter-category');
+        if (filterCat) {
+            const current = filterCat.value;
+            filterCat.innerHTML = `<option value="">全部</option>` + opts;
+            filterCat.value = current;
         }
     },
 
@@ -102,6 +142,9 @@ window.app = {
             this.showAuth();
             toast.info('已退出登录');
         });
+
+        // 分类管理
+        document.getElementById('btn-categories').addEventListener('click', () => this.openCategoryModal());
 
         // 个人设置
         document.getElementById('btn-profile').addEventListener('click', () => this.openProfileModal());
@@ -207,8 +250,9 @@ window.app = {
         // 侧边栏摘要
         document.getElementById('sidebar-total').textContent = `共 ${total} 条任务`;
         let catHtml = '';
-        for (const [cat, cnt] of Object.entries(stats.by_category)) {
-            if (cnt > 0) catHtml += `<div class="sidebar-stat-item">${CAT_ICONS[cat] || '📌'} ${esc(cat)}：${cnt} 条</div>`;
+        for (const cat of this.categories) {
+            const cnt = stats.by_category[cat.name] || 0;
+            if (cnt > 0) catHtml += `<div class="sidebar-stat-item"><span class="cat-dot" style="background:${cat.color}"></span> ${esc(cat.name)}：${cnt} 条</div>`;
         }
         document.getElementById('sidebar-cat-stats').innerHTML = catHtml;
     },
@@ -288,7 +332,8 @@ window.app = {
         const q = document.getElementById('filter-quadrant').value;
         const g = document.getElementById('group-by').value;
         const params = {};
-        if (s) params.status = s;
+        // 'uncompleted' 是前端特殊值，不传 status 参数，由前端过滤
+        if (s && s !== 'uncompleted') params.status = s;
         if (c) params.category = c;
         if (q) params.quadrant = q;
         params.group_by = g || 'quadrant';
@@ -297,6 +342,7 @@ window.app = {
 
     async loadTasks() {
         const params = this._getFilters();
+        const statusFilter = document.getElementById('filter-status').value;
         const groups = await api.getTasksGrouped(params);
         const container = document.getElementById('task-list');
 
@@ -307,11 +353,21 @@ window.app = {
 
         let html = '';
         for (const [groupKey, tasks] of Object.entries(groups)) {
+            // 「未完成」筛选时前端过滤掉已完成任务
+            const filtered = statusFilter === 'uncompleted'
+                ? tasks.filter(t => t.status !== '已完成')
+                : tasks;
+            if (filtered.length === 0) continue;
+
             const displayName = this._groupDisplayName(groupKey, params.group_by);
-            html += `<div class="group-header">${esc(displayName)} <span class="badge">${tasks.length} 条</span></div>`;
-            for (const t of tasks) {
+            html += `<div class="group-header">${esc(displayName)} <span class="badge">${filtered.length} 条</span></div>`;
+            for (const t of filtered) {
                 html += this._renderTaskCard(t);
             }
+        }
+        if (!html) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>全部任务已完成！</p></div>`;
+            return;
         }
         container.innerHTML = html;
         this._bindTaskEvents(container);
@@ -329,18 +385,22 @@ window.app = {
         const qClass = `q${t.quadrant}`;
         const qLabel = QUADRANT_LABELS[t.quadrant] || '';
         const statusClass = t.status === '已完成' ? 'done' : t.status === '进行中' ? 'doing' : '';
+        const completedClass = t.status === '已完成' ? ' completed' : '';
+        const catColor = this._getCatColor(t.category);
 
         const statusOptions = STATUS_OPTIONS.map(s =>
             `<option value="${esc(s)}" ${s === t.status ? 'selected' : ''}>${esc(s)}</option>`
         ).join('');
 
         return `
-        <div class="task-card ${qClass}" data-id="${t.id}">
+        <div class="task-card ${qClass}${completedClass}" data-id="${t.id}">
             <div class="task-body">
                 <div class="task-title">${esc(t.title)}</div>
                 ${t.description ? `<div class="task-desc">${esc(t.description)}</div>` : ''}
                 <div class="task-meta">
-                    <span class="tag tag-cat">${esc(t.category)}</span>
+                    <span class="tag tag-cat" style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}44">
+                        <span class="cat-dot" style="background:${catColor}"></span>${esc(t.category)}
+                    </span>
                     <span class="tag tag-status ${statusClass}">${esc(t.status)}</span>
                     <span class="tag-quad">${qLabel}</span>
                     <span class="tag-time">创建于 ${t.created_at || ''}</span>
@@ -398,8 +458,8 @@ window.app = {
         const task = tasks.find(t => t.id === parseInt(taskId));
         if (!task) return;
 
-        const catOptions = CATEGORIES.map(c =>
-            `<option value="${c}" ${c === task.category ? 'selected' : ''}>${c}</option>`
+        const catOptions = this.categories.map(c =>
+            `<option value="${esc(c.name)}" ${c.name === task.category ? 'selected' : ''}>${esc(c.name)}</option>`
         ).join('');
 
         const quadOptions = Object.entries(QUADRANT_LABELS).map(([k, v]) =>
@@ -600,9 +660,10 @@ window.app = {
 
     _renderQuadCard(t) {
         const statusClass = t.status === '已完成' ? 'done' : t.status === '进行中' ? 'doing' : '';
-        const catColor = { '工作': '#667eea', '学习': '#f7971e', '生活': '#21c354', '健康': '#ff4b4b' };
-        return `<div class="quad-card" draggable="true" data-task-id="${t.id}" data-quadrant="${t.quadrant}"
-                     style="border-left-color: ${catColor[t.category] || '#ddd'}">
+        const completedClass = t.status === '已完成' ? ' quad-completed' : '';
+        const catColor = this._getCatColor(t.category);
+        return `<div class="quad-card${completedClass}" draggable="true" data-task-id="${t.id}" data-quadrant="${t.quadrant}"
+                     style="border-left-color: ${catColor}">
             <div class="quad-card-title">${esc(t.title)}</div>
             ${t.description ? `<div class="quad-card-desc">${esc(t.description)}</div>` : ''}
             <div class="quad-card-footer">
@@ -688,6 +749,156 @@ window.app = {
                 } catch (err) { toast.error(err.message); }
             });
         });
+    },
+
+    // ── 分类管理弹窗 ───────────────────────────────────────────────
+
+    openCategoryModal() {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+
+        const renderList = () => {
+            const listHtml = this.categories.map(c => `
+                <div class="cat-item" data-id="${c.id}">
+                    <span class="cat-dot" style="background:${c.color}"></span>
+                    <span class="cat-name">${esc(c.name)}</span>
+                    <div class="cat-item-actions">
+                        <button class="btn btn-icon btn-edit-cat" data-id="${c.id}" title="编辑">✏️</button>
+                        <button class="btn btn-icon btn-del-cat" data-id="${c.id}" title="删除">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const colorPicker = PRESET_COLORS.map(c =>
+                `<div class="color-option" data-color="${c}" style="background:${c}" title="${c}"></div>`
+            ).join('');
+
+            return `
+            <div class="modal-card cat-modal-card">
+                <div class="modal-title">📁 分类管理</div>
+                <div class="cat-list">${listHtml || '<div style="color:var(--text-muted);text-align:center;padding:16px">暂无分类</div>'}</div>
+                <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+                <div class="cat-add-section">
+                    <div class="form-group">
+                        <label>新增分类</label>
+                        <input id="cat-new-name" placeholder="输入分类名称（1~20字符）" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label>选择颜色</label>
+                        <div class="color-picker" id="cat-color-picker">${colorPicker}</div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-cat" style="margin-bottom:12px">➕ 添加分类</button>
+                </div>
+                <button class="btn btn-secondary btn-close-modal" style="width:100%">关闭</button>
+            </div>`;
+        };
+
+        const bindModalEvents = () => {
+            let selectedColor = PRESET_COLORS[0];
+
+            // 颜色选择
+            overlay.querySelectorAll('.color-option').forEach(el => {
+                if (el.dataset.color === selectedColor) el.classList.add('selected');
+                el.addEventListener('click', () => {
+                    overlay.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                    el.classList.add('selected');
+                    selectedColor = el.dataset.color;
+                });
+            });
+
+            // 添加分类
+            overlay.querySelector('#btn-add-cat')?.addEventListener('click', async () => {
+                const name = document.getElementById('cat-new-name')?.value.trim();
+                if (!name) return toast.error('请输入分类名称');
+                try {
+                    await api.addCategory({ name, color: selectedColor });
+                    toast.success(`分类「${name}」已创建`);
+                    await this.loadCategories();
+                    overlay.querySelector('.modal-card').outerHTML = renderList().trim();
+                    // 需要重新查询 modal-card
+                    const newCard = overlay.querySelector('.modal-card');
+                    if (newCard) {
+                        // 重新绑定关闭
+                        overlay.querySelector('.btn-close-modal')?.addEventListener('click', () => overlay.remove());
+                        bindModalEvents();
+                    }
+                } catch (err) { toast.error(err.message); }
+            });
+
+            // 删除分类
+            overlay.querySelectorAll('.btn-del-cat').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const cat = this.categories.find(c => c.id === parseInt(id));
+                    if (!confirm(`确定删除分类「${cat?.name || ''}」？`)) return;
+                    try {
+                        await api.deleteCategory(id);
+                        toast.success('分类已删除');
+                        await this.loadCategories();
+                        overlay.querySelector('.modal-card').outerHTML = renderList().trim();
+                        overlay.querySelector('.btn-close-modal')?.addEventListener('click', () => overlay.remove());
+                        bindModalEvents();
+                    } catch (err) { toast.error(err.message); }
+                });
+            });
+
+            // 编辑分类
+            overlay.querySelectorAll('.btn-edit-cat').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.dataset.id);
+                    const cat = this.categories.find(c => c.id === id);
+                    if (!cat) return;
+                    const item = btn.closest('.cat-item');
+                    if (!item || item.querySelector('.cat-edit-form')) return;
+
+                    const editColorPicker = PRESET_COLORS.map(c =>
+                        `<div class="color-option${c === cat.color ? ' selected' : ''}" data-color="${c}" style="background:${c}"></div>`
+                    ).join('');
+
+                    const editForm = document.createElement('div');
+                    editForm.className = 'cat-edit-form';
+                    editForm.innerHTML = `
+                        <input class="cat-edit-input" value="${esc(cat.name)}" maxlength="20">
+                        <div class="color-picker cat-edit-colors">${editColorPicker}</div>
+                        <div class="edit-actions" style="margin-top:8px">
+                            <button class="btn btn-secondary btn-sm btn-cancel-edit-cat">取消</button>
+                            <button class="btn btn-primary btn-sm btn-save-edit-cat" style="width:auto">保存</button>
+                        </div>
+                    `;
+                    item.appendChild(editForm);
+
+                    let editColor = cat.color;
+                    editForm.querySelectorAll('.color-option').forEach(el => {
+                        el.addEventListener('click', () => {
+                            editForm.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                            el.classList.add('selected');
+                            editColor = el.dataset.color;
+                        });
+                    });
+
+                    editForm.querySelector('.btn-cancel-edit-cat').addEventListener('click', () => editForm.remove());
+                    editForm.querySelector('.btn-save-edit-cat').addEventListener('click', async () => {
+                        const newName = editForm.querySelector('.cat-edit-input').value.trim();
+                        if (!newName) return toast.error('名称不能为空');
+                        try {
+                            await api.updateCategory(id, { name: newName, color: editColor });
+                            toast.success('分类已更新');
+                            await this.loadCategories();
+                            overlay.querySelector('.modal-card').outerHTML = renderList().trim();
+                            overlay.querySelector('.btn-close-modal')?.addEventListener('click', () => overlay.remove());
+                            bindModalEvents();
+                        } catch (err) { toast.error(err.message); }
+                    });
+                });
+            });
+        };
+
+        overlay.innerHTML = renderList();
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+        overlay.querySelector('.btn-close-modal').addEventListener('click', () => overlay.remove());
+        bindModalEvents();
     },
 
     // ── 个人设置 ─────────────────────────────────────────────────

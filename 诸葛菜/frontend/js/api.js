@@ -152,4 +152,25 @@ const api = {
         }
         return this.request(`/history?${qs}`);
     },
+
+    // ── 分类相关 ─────────────────────────────────────────────────
+    getCategories() {
+        return this.request('/categories');
+    },
+
+    addCategory(data) {
+        return this.request('/categories', {
+            method: 'POST', body: JSON.stringify(data),
+        });
+    },
+
+    updateCategory(id, data) {
+        return this.request(`/categories/${id}`, {
+            method: 'PUT', body: JSON.stringify(data),
+        });
+    },
+
+    deleteCategory(id) {
+        return this.request(`/categories/${id}`, { method: 'DELETE' });
+    },
 };

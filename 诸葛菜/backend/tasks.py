@@ -17,6 +17,9 @@ from .db import (
     TASK_UPDATABLE_FIELDS,
 )
 from .schemas import TaskCreate, TaskUpdate, TaskResponse, StatsResponse, HistoryResponse
+from .logger import get_logger
+
+logger = get_logger("tasks")
 
 router = APIRouter(prefix="/api", tags=["tasks"])
 
@@ -45,14 +48,23 @@ def validate_title(title: str) -> tuple:
 @router.post("/tasks", response_model=dict)
 def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
     """添加新任务。"""
+    logger.info("添加任务: user_id=%d, title='%s', category='%s', quadrant=%d",
+                user_id, data.title.strip(), data.category, data.quadrant)
     is_valid, msg, level = validate_title(data.title)
     if not is_valid:
+        logger.warning("任务标题验证失败: %s", msg)
         raise HTTPException(400, msg)
-    if data.category not in DEFAULT_CATEGORIES:
-        raise HTTPException(400, f"分类必须是以下之一：{DEFAULT_CATEGORIES}")
 
     with db_connection() as conn:
         cursor = conn.cursor()
+        # 验证分类是否属于用户的自定义分类
+        cursor.execute(
+            "SELECT id FROM categories WHERE user_id = ? AND name = ?",
+            (user_id, data.category),
+        )
+        if not cursor.fetchone():
+            logger.warning("无效分类: '%s'", data.category)
+            raise HTTPException(400, f"分类「{data.category}」不存在，请先创建分类")
         cursor.execute("""
             INSERT INTO tasks (user_id, title, description, category, quadrant, status)
             VALUES (?, ?, ?, ?, ?, '待办')
@@ -60,6 +72,7 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
               data.category, data.quadrant))
         conn.commit()
         task_id = cursor.lastrowid
+        logger.info("任务添加成功: task_id=%d, user_id=%d", task_id, user_id)
 
     warning = msg if level == "warning" else None
     result = {"message": "任务已添加", "id": task_id}
@@ -77,6 +90,8 @@ def get_tasks(
     user_id: int = Depends(get_current_user_id),
 ):
     """获取任务列表，支持筛选。"""
+    logger.info("查询任务列表: user_id=%d, status=%s, category=%s, quadrant=%s",
+                user_id, status, category, quadrant)
     with db_connection() as conn:
         cursor = conn.cursor()
         conditions = ["user_id = ?"]
@@ -102,6 +117,7 @@ def get_tasks(
             ORDER BY quadrant ASC, created_at ASC
         """, params)
         tasks = [dict(row) for row in cursor.fetchall()]
+        logger.info("查询到 %d 条任务", len(tasks))
 
     return tasks
 
@@ -115,6 +131,7 @@ def get_tasks_grouped(
     user_id: int = Depends(get_current_user_id),
 ):
     """获取分组后的任务列表。"""
+    logger.info("查询分组任务: user_id=%d, group_by=%s", user_id, group_by)
     with db_connection() as conn:
         cursor = conn.cursor()
         conditions = ["user_id = ?"]
@@ -144,33 +161,45 @@ def get_tasks_grouped(
     groups: dict = {}
     for task in tasks:
         key = task.get(group_by, "未分类")
-        # 将 key 转为字符串以便 JSON 序列化
         key_str = str(key)
         if key_str not in groups:
             groups[key_str] = []
         groups[key_str].append(task)
 
+    logger.info("分组查询完成: %d 个分组, 共 %d 条任务", len(groups), len(tasks))
     return groups
 
 
 @router.put("/tasks/{task_id}", response_model=dict)
 def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_current_user_id)):
     """更新任务。"""
+    logger.info("更新任务: task_id=%d, user_id=%d", task_id, user_id)
     fields = {k: v for k, v in data.model_dump(exclude_unset=True).items()
               if k in TASK_UPDATABLE_FIELDS and v is not None}
     if not fields:
+        logger.warning("任务更新无内容: task_id=%d", task_id)
         raise HTTPException(400, "无更新内容")
 
     if "title" in fields:
         is_valid, msg, _ = validate_title(fields["title"])
         if not is_valid:
+            logger.warning("任务标题验证失败: %s", msg)
             raise HTTPException(400, msg)
         fields["title"] = fields["title"].strip()
 
-    if "category" in fields and fields["category"] not in DEFAULT_CATEGORIES:
-        raise HTTPException(400, f"分类必须是以下之一：{DEFAULT_CATEGORIES}")
+    if "category" in fields:
+        with db_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id FROM categories WHERE user_id = ? AND name = ?",
+                (user_id, fields["category"]),
+            )
+            if not cursor.fetchone():
+                logger.warning("无效分类: '%s'", fields["category"])
+                raise HTTPException(400, f"分类「{fields['category']}」不存在")
 
     if "status" in fields and fields["status"] not in STATUS_OPTIONS:
+        logger.warning("无效状态: '%s'", fields["status"])
         raise HTTPException(400, f"状态必须是以下之一：{STATUS_OPTIONS}")
 
     with db_connection() as conn:
@@ -184,8 +213,11 @@ def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_curre
             )
             row = cursor.fetchone()
             if not row:
+                logger.warning("任务不存在: task_id=%d, user_id=%d", task_id, user_id)
                 raise HTTPException(404, "任务不存在")
             if row["status"] != fields["status"]:
+                logger.info("任务状态变更: task_id=%d, '%s' -> '%s'",
+                            task_id, row["status"], fields["status"])
                 cursor.execute("""
                     INSERT INTO task_history (user_id, task_id, task_title, category, quadrant, old_status, new_status)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -201,8 +233,10 @@ def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_curre
         """, values)
 
         if cursor.rowcount == 0:
+            logger.warning("任务不存在或无权更新: task_id=%d, user_id=%d", task_id, user_id)
             raise HTTPException(404, "任务不存在")
         conn.commit()
+        logger.info("任务更新成功: task_id=%d, fields=%s", task_id, list(fields.keys()))
 
     return {"message": "任务已更新"}
 
@@ -210,12 +244,15 @@ def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_curre
 @router.delete("/tasks/{task_id}", response_model=dict)
 def delete_task(task_id: int, user_id: int = Depends(get_current_user_id)):
     """删除任务。"""
+    logger.info("删除任务: task_id=%d, user_id=%d", task_id, user_id)
     with db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("DELETE FROM tasks WHERE id = ? AND user_id = ?", (task_id, user_id))
         if cursor.rowcount == 0:
+            logger.warning("删除失败: 任务不存在, task_id=%d, user_id=%d", task_id, user_id)
             raise HTTPException(404, "任务不存在")
         conn.commit()
+        logger.info("任务删除成功: task_id=%d", task_id)
     return {"message": "任务已删除"}
 
 
@@ -227,6 +264,7 @@ def search_tasks(
     user_id: int = Depends(get_current_user_id),
 ):
     """按关键词模糊搜索任务。"""
+    logger.info("搜索任务: user_id=%d, keyword='%s'", user_id, q.strip())
     with db_connection() as conn:
         cursor = conn.cursor()
         escaped_kw = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -240,6 +278,7 @@ def search_tasks(
             ORDER BY created_at ASC
         """, (user_id, pattern, pattern))
         rows = [dict(row) for row in cursor.fetchall()]
+        logger.info("搜索完成: 找到 %d 条匹配任务", len(rows))
     return rows
 
 
@@ -248,6 +287,7 @@ def search_tasks(
 @router.get("/stats", response_model=dict)
 def get_statistics(user_id: int = Depends(get_current_user_id)):
     """获取任务统计数据。"""
+    logger.info("查询统计数据: user_id=%d", user_id)
     with db_connection() as conn:
         cursor = conn.cursor()
 
@@ -279,6 +319,7 @@ def get_statistics(user_id: int = Depends(get_current_user_id)):
         for row in cursor.fetchall():
             status_stats[row["status"]] = row["cnt"]
 
+    logger.info("统计查询完成: user_id=%d, total=%d", user_id, total)
     return {
         "total": total,
         "by_category": category_stats,
@@ -297,6 +338,8 @@ def export_csv(
     user_id: int = Depends(get_current_user_id),
 ):
     """导出任务为 CSV 文件。"""
+    logger.info("CSV 导出: user_id=%d, status=%s, category=%s, quadrant=%s",
+                user_id, status, category, quadrant)
     with db_connection() as conn:
         cursor = conn.cursor()
         conditions = ["user_id = ?"]
@@ -345,6 +388,7 @@ def export_csv(
 
     from urllib.parse import quote
     encoded_filename = quote(filename)
+    logger.info("CSV 导出完成: %d 条任务, 文件=%s", len(rows), filename)
     return StreamingResponse(
         io.BytesIO(csv_bytes),
         media_type="text/csv",
@@ -361,6 +405,8 @@ def get_history(
     user_id: int = Depends(get_current_user_id),
 ):
     """查询任务状态变更历史。"""
+    logger.info("查询历史记录: user_id=%d, only_completed=%s, limit=%d",
+                user_id, only_completed, limit)
     with db_connection() as conn:
         cursor = conn.cursor()
         conditions = ["user_id = ?"]
@@ -379,4 +425,5 @@ def get_history(
             LIMIT ?
         """, params + [limit])
         rows = [dict(r) for r in cursor.fetchall()]
+        logger.info("查询到 %d 条历史记录", len(rows))
     return rows

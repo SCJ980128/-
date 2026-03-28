@@ -15,11 +15,14 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
-from .db import db_connection
+from .db import db_connection, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS
 from .schemas import (
     UserRegister, UserLogin, TokenResponse,
     UserProfile, UserResponse, ChangePassword,
 )
+from .logger import get_logger
+
+logger = get_logger("auth")
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -67,11 +70,15 @@ def get_current_user_id(credentials: HTTPAuthorizationCredentials = Depends(_sec
         payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         user_id = payload.get("sub")
         if user_id is None:
+            logger.warning("Token 解析失败: payload 中缺少 sub 字段")
             raise HTTPException(status_code=401, detail="无效的认证令牌")
+        logger.info("Token 验证成功, user_id=%s", user_id)
         return user_id
     except jwt.ExpiredSignatureError:
+        logger.warning("Token 已过期")
         raise HTTPException(status_code=401, detail="认证令牌已过期，请重新登录")
     except jwt.InvalidTokenError:
+        logger.warning("无效的 Token")
         raise HTTPException(status_code=401, detail="无效的认证令牌")
 
 
@@ -96,23 +103,39 @@ def _insert_default_tasks(user_id: int, conn):
     """, [(t, d, c, q, s, user_id) for t, d, c, q, s in default_tasks])
 
 
+def _insert_default_categories(user_id: int, conn):
+    """为新注册用户插入默认分类。"""
+    cursor = conn.cursor()
+    for cat_name in DEFAULT_CATEGORIES:
+        color = DEFAULT_CATEGORY_COLORS.get(cat_name, "#667eea")
+        cursor.execute(
+            "INSERT INTO categories (user_id, name, color) VALUES (?, ?, ?)",
+            (user_id, cat_name, color),
+        )
+
+
 # ── 路由 ─────────────────────────────────────────────────────────
 
 @router.post("/register", response_model=dict)
 def register(data: UserRegister):
     """用户注册。"""
     username = data.username.strip()
+    logger.info("收到用户注册请求: username=%s", username)
     if len(username) < 3 or len(username) > 20:
+        logger.warning("注册失败: 用户名长度不合法 (%d 字符)", len(username))
         raise HTTPException(400, "用户名长度需要在 3~20 个字符之间")
     if not re.match(r'^[\w\u4e00-\u9fff]+$', username):
+        logger.warning("注册失败: 用户名包含非法字符, username=%s", username)
         raise HTTPException(400, "用户名只允许中文、字母、数字和下划线")
     if data.password != data.password2:
+        logger.warning("注册失败: 两次密码不一致, username=%s", username)
         raise HTTPException(400, "两次输入的密码不一致")
 
     with db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
         if cursor.fetchone():
+            logger.warning("注册失败: 用户名已存在, username=%s", username)
             raise HTTPException(400, "该用户名已被注册")
         pwd_hash = hash_password(data.password)
         cursor.execute("""
@@ -121,7 +144,9 @@ def register(data: UserRegister):
         """, (username, pwd_hash, data.nickname.strip(), data.email.strip()))
         user_id = cursor.lastrowid
         _insert_default_tasks(user_id, conn)
+        _insert_default_categories(user_id, conn)
         conn.commit()
+        logger.info("用户注册成功: username=%s, user_id=%d", username, user_id)
 
     return {"message": "注册成功，请登录"}
 
@@ -129,6 +154,7 @@ def register(data: UserRegister):
 @router.post("/login", response_model=TokenResponse)
 def login(data: UserLogin):
     """用户登录，返回 JWT Token。"""
+    logger.info("收到用户登录请求: username=%s", data.username.strip())
     with db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -138,9 +164,11 @@ def login(data: UserLogin):
         row = cursor.fetchone()
 
     if not row or not verify_password(data.password, row["password_hash"]):
+        logger.warning("登录失败: 用户名或密码错误, username=%s", data.username.strip())
         raise HTTPException(401, "用户名或密码错误")
 
     token = create_token(row["id"], row["username"])
+    logger.info("用户登录成功: username=%s, user_id=%d", row["username"], row["id"])
     return TokenResponse(
         access_token=token,
         user={"id": row["id"], "username": row["username"],
@@ -151,6 +179,7 @@ def login(data: UserLogin):
 @router.get("/me", response_model=UserResponse)
 def get_me(user_id: int = Depends(get_current_user_id)):
     """获取当前用户信息。"""
+    logger.info("查询用户信息: user_id=%d", user_id)
     with db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -158,6 +187,7 @@ def get_me(user_id: int = Depends(get_current_user_id)):
         )
         row = cursor.fetchone()
     if not row:
+        logger.warning("用户不存在: user_id=%d", user_id)
         raise HTTPException(404, "用户不存在")
     return UserResponse(**dict(row))
 
@@ -171,6 +201,7 @@ def update_profile(data: UserProfile, user_id: int = Depends(get_current_user_id
     if data.email is not None:
         fields["email"] = data.email.strip()
     if not fields:
+        logger.info("用户资料无更新内容: user_id=%d", user_id)
         return {"message": "无更新内容"}
 
     with db_connection() as conn:
@@ -182,13 +213,16 @@ def update_profile(data: UserProfile, user_id: int = Depends(get_current_user_id
             values,
         )
         conn.commit()
+        logger.info("用户资料已更新: user_id=%d, fields=%s", user_id, list(fields.keys()))
     return {"message": "资料已更新"}
 
 
 @router.put("/password", response_model=dict)
 def change_password(data: ChangePassword, user_id: int = Depends(get_current_user_id)):
     """修改密码。"""
+    logger.info("收到修改密码请求: user_id=%d", user_id)
     if data.new_password != data.new_password2:
+        logger.warning("修改密码失败: 两次新密码不一致, user_id=%d", user_id)
         raise HTTPException(400, "两次输入的新密码不一致")
 
     with db_connection() as conn:
@@ -196,8 +230,10 @@ def change_password(data: ChangePassword, user_id: int = Depends(get_current_use
         cursor.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,))
         row = cursor.fetchone()
         if not row:
+            logger.error("修改密码失败: 用户不存在, user_id=%d", user_id)
             raise HTTPException(404, "用户不存在")
         if not verify_password(data.old_password, row["password_hash"]):
+            logger.warning("修改密码失败: 原密码错误, user_id=%d", user_id)
             raise HTTPException(400, "原密码错误")
         new_hash = hash_password(data.new_password)
         cursor.execute(
@@ -205,4 +241,5 @@ def change_password(data: ChangePassword, user_id: int = Depends(get_current_use
             (new_hash, user_id),
         )
         conn.commit()
+        logger.info("密码修改成功: user_id=%d", user_id)
     return {"message": "密码修改成功"}

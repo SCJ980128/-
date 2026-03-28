@@ -1270,7 +1270,157 @@ html, body {
     font-style: italic;
 }
 
-/* ── 响应式 ──────────────────────────────────────────────────────── */
+/* ── 已完成任务删除线样式 ──────────────────────────────────────── */
+
+.task-card.completed {
+    opacity: 0.65;
+}
+
+.task-card.completed .task-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-card.completed .task-desc {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* 四象限视图中已完成任务 */
+.quad-card.quad-completed .quad-card-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.quad-card.quad-completed {
+    opacity: 0.6;
+}
+
+/* ── 分类颜色圆点 ────────────────────────────────────────────── */
+
+.cat-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* 更新 tag-cat 基础样式 */
+.tag-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* ── 分类管理弹窗 ────────────────────────────────────────────── */
+
+.cat-modal-card {
+    max-width: 520px;
+}
+
+.cat-list {
+    max-height: 280px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+}
+
+.cat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 4px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.cat-item:hover {
+    background: var(--border);
+}
+
+.cat-name {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.cat-item-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.cat-item:hover .cat-item-actions {
+    opacity: 1;
+}
+
+/* 颜色选择器 */
+.color-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.color-option {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 3px solid transparent;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.color-option:hover {
+    transform: scale(1.15);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.color-option.selected {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text);
+}
+
+/* 分类编辑表单 */
+.cat-edit-form {
+    padding: 10px 0 4px;
+    animation: fadeInUp 0.2s ease;
+}
+
+.cat-edit-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg-card);
+    outline: none;
+    margin-bottom: 8px;
+}
+
+.cat-edit-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.cat-edit-colors {
+    gap: 6px;
+}
+
+.cat-edit-colors .color-option {
+    width: 22px;
+    height: 22px;
+}
+
+/* ── 响应式 ──────────────────────────────────────────────────── */
 
 @media (max-width: 900px) {
     #app-section { flex-direction: column; }
