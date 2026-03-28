@@ -188,3 +188,122 @@ class TestHistory:
         assert resp.status_code == 200
         for h in resp.json():
             assert h["new_status"] == "已完成"
+
+
+class TestTaskUpdateEdgeCases:
+    """任务更新边界场景测试。"""
+
+    def test_update_task_invalid_title(self, client, auth_headers):
+        """更新任务时标题验证失败（单字符标题）应 400。"""
+        tasks = client.get("/api/tasks", headers=auth_headers).json()
+        task_id = tasks[0]["id"]
+
+        resp = client.put(f"/api/tasks/{task_id}", headers=auth_headers, json={
+            "title": "x",
+        })
+        # Pydantic min_length=2 会先拦截
+        assert resp.status_code in (400, 422)
+
+    def test_update_task_invalid_category(self, client, auth_headers):
+        """更新任务使用不存在的分类应 400。"""
+        tasks = client.get("/api/tasks", headers=auth_headers).json()
+        task_id = tasks[0]["id"]
+
+        resp = client.put(f"/api/tasks/{task_id}", headers=auth_headers, json={
+            "category": "不存在的分类XYZ",
+        })
+        assert resp.status_code == 400
+        assert "不存在" in resp.json()["detail"]
+
+    def test_update_task_invalid_status(self, client, auth_headers):
+        """更新任务使用无效状态应 400。"""
+        tasks = client.get("/api/tasks", headers=auth_headers).json()
+        task_id = tasks[0]["id"]
+
+        resp = client.put(f"/api/tasks/{task_id}", headers=auth_headers, json={
+            "status": "无效状态",
+        })
+        assert resp.status_code == 400
+        assert "状态必须" in resp.json()["detail"]
+
+    def test_update_task_empty_body(self, client, auth_headers):
+        """更新任务无有效字段应 400。"""
+        tasks = client.get("/api/tasks", headers=auth_headers).json()
+        task_id = tasks[0]["id"]
+
+        resp = client.put(f"/api/tasks/{task_id}", headers=auth_headers, json={})
+        assert resp.status_code == 400
+        assert "无更新内容" in resp.json()["detail"]
+
+    def test_update_task_title_long_warning(self, client, auth_headers):
+        """更新任务标题较长应成功但有相关验证通过。"""
+        tasks = client.get("/api/tasks", headers=auth_headers).json()
+        task_id = tasks[0]["id"]
+
+        long_title = "这是一个比较长的任务标题用来测试验证逻辑是否正确处理超过三十个字符的情况"[:35]
+        resp = client.put(f"/api/tasks/{task_id}", headers=auth_headers, json={
+            "title": long_title,
+        })
+        assert resp.status_code == 200
+
+
+class TestGroupedTasksFilters:
+    """分组查询带筛选参数测试。"""
+
+    def test_grouped_with_status_filter(self, client, auth_headers):
+        """分组查询 + 状态筛选。"""
+        resp = client.get(
+            "/api/tasks/grouped?group_by=category&status=待办",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        groups = resp.json()
+        for key, tasks in groups.items():
+            for t in tasks:
+                assert t["status"] == "待办"
+
+    def test_grouped_with_category_filter(self, client, auth_headers):
+        """分组查询 + 分类筛选。"""
+        resp = client.get(
+            "/api/tasks/grouped?group_by=quadrant&category=工作",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        groups = resp.json()
+        for key, tasks in groups.items():
+            for t in tasks:
+                assert t["category"] == "工作"
+
+    def test_grouped_with_quadrant_filter(self, client, auth_headers):
+        """分组查询 + 象限筛选。"""
+        resp = client.get(
+            "/api/tasks/grouped?group_by=status&quadrant=2",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        groups = resp.json()
+        for key, tasks in groups.items():
+            for t in tasks:
+                assert t["quadrant"] == 2
+
+
+class TestExportFilters:
+    """CSV 导出带筛选参数测试。"""
+
+    def test_export_csv_with_status_filter(self, client, auth_headers):
+        """按状态筛选导出。"""
+        resp = client.get("/api/export/csv?status=待办", headers=auth_headers)
+        assert resp.status_code == 200
+        assert "text/csv" in resp.headers["content-type"]
+
+    def test_export_csv_with_category_filter(self, client, auth_headers):
+        """按分类筛选导出。"""
+        resp = client.get("/api/export/csv?category=工作", headers=auth_headers)
+        assert resp.status_code == 200
+        assert "text/csv" in resp.headers["content-type"]
+
+    def test_export_csv_with_quadrant_filter(self, client, auth_headers):
+        """按象限筛选导出。"""
+        resp = client.get("/api/export/csv?quadrant=1", headers=auth_headers)
+        assert resp.status_code == 200
+        assert "text/csv" in resp.headers["content-type"]

@@ -1,0 +1,324 @@
+﻿python : 2026-03-28 12:15:53 | INFO     | logger.py:7
+2 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-c
+odding\诸葛菜\backend\..\logs\zhugecai.log)
+所在位置 行:1 字符: 1
++ python -m pytest -m unit --co -q 2>&1 | Out-File -F
+ilePath test_outpu ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-03 
+   -28 12:1...s\zhugecai.log):String) [], RemoteExc  
+  eption
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.6.0
+rootdir: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.2.0, langsmith-0.7.22, cov-7.1.0
+collected 222 items / 8 deselected / 214 selected
+
+<Package unit>
+  <Module test_auth.py>
+    <Class TestRegister>
+      <Function test_register_success>
+      <Function test_register_duplicate_username>
+      <Function test_register_password_mismatch>
+      <Function test_register_short_username>
+      <Function test_register_short_password>
+    <Class TestLogin>
+      <Function test_login_success>
+      <Function test_login_wrong_password>
+      <Function test_login_nonexist_user>
+    <Class TestProfile>
+      <Function test_get_me>
+      <Function test_update_profile>
+      <Function test_unauthorized_access>
+      <Function test_update_profile_empty>
+    <Class TestChangePassword>
+      <Function test_change_password_success>
+      <Function test_change_password_mismatch>
+      <Function test_change_password_wrong_old>
+    <Class TestTokenEdgeCases>
+      <Function test_expired_token>
+      <Function test_invalid_token>
+      <Function test_token_missing_sub>
+    <Class TestRegisterValidation>
+      <Function test_register_special_chars_username>
+      <Function test_register_username_too_long_internal>
+  <Module test_categories.py>
+    <Class TestGetCategories>
+      <Function test_new_user_has_default_categories>
+      <Function test_categories_have_color>
+    <Class TestAddCategory>
+      <Function test_add_category>
+      <Function test_add_category_default_color>
+      <Function test_add_duplicate_name>
+      <Function test_add_empty_name>
+      <Function test_add_invalid_color>
+      <Function test_add_category_limit>
+    <Class TestUpdateCategory>
+      <Function test_update_name>
+      <Function test_update_color>
+      <Function test_update_nonexistent>
+      <Function test_update_name_conflict>
+    <Class TestDeleteCategory>
+      <Function test_delete_empty_category>
+      <Function test_delete_nonexistent>
+      <Function test_delete_with_tasks_blocked>
+    <Class TestCategoryIsolation>
+      <Function test_cross_user_invisible>
+      <Function test_cross_user_delete_blocked>
+  <Module test_db.py>
+    <Class TestGetConnection>
+      <Function test_returns_connection>
+      <Function test_row_factory_set>
+    <Class TestDbConnection>
+      <Function test_context_manager_normal_flow>
+      <Function test_connection_closed_after_exit>
+      <Function test_rollback_on_exception>
+    <Class TestColumnExists>
+      <Function test_existing_column_returns_true>
+      <Function test_nonexistent_column_returns_false>
+      <Function test_invalid_table_raises_assertion>
+      <Function test_all_valid_tables_accepted>
+    <Class TestInitDb>
+      <Function test_tables_created>
+      <Function test_indexes_created>
+      <Function test_idempotent_no_error>
+      <Function test_users_table_has_expected_columns>
+  <Module test_export.py>
+    <Class TestExportCSV>
+      <Function test_export_contains_bom>
+      <Function test_export_has_chinese_headers>
+      <Function test_export_empty_only_header>
+      <Function test_export_data_present>
+      <Function test_export_quadrant_readable_label>
+      <Function test_export_category_filter>
+      <Function test_export_status_filter>
+      <Function test_export_quadrant_filter>
+      <Function test_export_isolation>
+  <Module test_history.py>
+    <Class TestTaskHistory>
+      <Function test_status_change_creates_history>
+      <Function test_same_status_no_history>
+      <Function test_non_status_update_no_history>
+      <Function test_multiple_status_changes>
+      <Function test_only_completed_filter>
+      <Function test_history_limit>
+      <Function test_history_returns_multiple_records>
+      <Function test_history_isolation>
+      <Function test_cross_user_update_no_history>
+  <Module test_logger.py>
+    <Class TestSetupLogging>
+      <Function test_returns_logger_named_zhugecai>
+      <Function test_creates_log_directory>
+      <Function test_creates_log_file_on_first_write>
+      <Function test_idempotent>
+    <Class TestGetLogger>
+      <Function test_child_logger_name>
+      <Function test_child_inherits_handlers>
+    <Class TestResetLogging>
+      <Function test_clears_all_handlers>
+    <Class TestLogFormat>
+      <Function test_log_format_contains_required_fields>
+      <Function test_utf8_encoding>
+    <Class TestLogLevels>
+      <Function test_info_level>
+      <Function test_warning_level>
+      <Function test_error_level>
+    <Class TestDualOutput>
+      <Function test_has_both_handlers>
+      <Function test_console_output>
+    <Class TestApiLogging>
+      <Function test_register_logs>
+      <Function test_login_logs>
+      <Function test_login_failure_logs_warning>
+      <Function test_add_task_logs>
+      <Function test_get_tasks_logs>
+      <Function test_delete_nonexist_task_logs_warning>
+  <Module test_logger_loguru.py>
+    <Class TestSetupLogging>
+      <Function test_returns_loguru_logger>
+      <Function test_creates_log_directory>
+      <Function test_creates_log_file_on_first_write>
+      <Function test_idempotent>
+    <Class TestGetLogger>
+      <Function test_logger_has_module_bind>
+      <Function test_module_name_in_log_output>
+    <Class TestResetLogging>
+      <Function test_clears_all_handlers>
+    <Class TestLogFormat>
+      <Function test_log_format_contains_required_fields>
+      <Function test_utf8_encoding>
+    <Class TestLogLevels>
+      <Function test_info_level>
+      <Function test_warning_level>
+      <Function test_error_level>
+    <Class TestDualOutput>
+      <Function test_has_two_handlers>
+      <Function test_file_output_exists>
+    <Class TestLoguruFeatures>
+      <Function test_structured_logging_with_format>
+      <Function test_exception_logging>
+      <Function test_bind_extra_context>
+  <Module test_password.py>
+    <Class TestHashPassword>
+      <Function test_returns_base64_string>
+      <Function test_different_salts_produce_different_hashes>
+    <Class TestVerifyPassword>
+      <Function test_correct_password_passes>
+      <Function test_wrong_password_rejected>
+      <Function test_empty_password>
+      <Function test_unicode_password>
+      <Function test_uses_hmac_compare_digest>
+  <Module test_search.py>
+    <Class TestSearch>
+      <Function test_search_by_title>
+      <Function test_search_by_description>
+      <Function test_search_empty_keyword>
+      <Function test_search_no_match>
+      <Function test_search_case_sensitive>
+      <Function test_search_isolation>
+      <Function test_percent_not_wildcard>
+      <Function test_underscore_not_wildcard>
+      <Function test_backslash_literal>
+  <Module test_security.py>
+    <Class TestUpdateTaskWhitelist>
+      <Function test_valid_fields_applied>
+      <Function test_invalid_fields_silently_ignored>
+      <Function test_only_invalid_fields_is_noop>
+      <Function test_mixed_valid_and_invalid_fields>
+    <Class TestLikeWildcardEscape>
+      <Function test_percent_not_wildcard>
+      <Function test_underscore_not_wildcard>
+      <Function test_backslash_literal>
+      <Function test_combined_wildcards>
+    <Class TestColumnExistsSafety>
+      <Function test_valid_tables_accepted>
+      <Function test_sql_injection_table_rejected>
+      <Function test_arbitrary_table_rejected>
+    <Class TestRegisterUserAtomicity>
+      <Function test_successful_register_has_default_tasks>
+      <Function test_duplicate_register_no_side_effects>
+    <Class TestTaskUpdatableFieldsConstant>
+      <Function test_contains_expected_fields>
+      <Function test_is_frozenset>
+      <Function test_immutable>
+    <Class TestValidTablesConstant>
+      <Function test_contains_expected_tables>
+  <Module test_statistics.py>
+    <Class TestStatistics>
+      <Function test_empty_statistics>
+      <Function test_total_count>
+      <Function test_category_stats>
+      <Function test_quadrant_stats>
+      <Function test_isolation>
+    <Class TestGroupedTasks>
+      <Function test_group_by_category>
+      <Function test_group_by_quadrant>
+      <Function test_filter_by_status>
+      <Function test_filter_by_category>
+      <Function test_filter_by_quadrant>
+      <Function test_combined_filters>
+      <Function test_empty_result>
+      <Function test_isolation>
+  <Module test_tasks.py>
+    <Class TestTaskCRUD>
+      <Function test_add_task>
+      <Function test_add_task_short_title_warning>
+      <Function test_add_task_invalid_category>
+      <Function test_get_tasks>
+      <Function test_get_tasks_filter_status>
+      <Function test_get_tasks_grouped>
+      <Function test_update_task_status>
+      <Function test_update_task_quadrant>
+      <Function test_update_task_not_found>
+      <Function test_delete_task>
+      <Function test_delete_task_not_found>
+    <Class TestSearch>
+      <Function test_search_tasks>
+      <Function test_search_no_results>
+    <Class TestStats>
+      <Function test_get_stats>
+      <Function test_stats_status_sum>
+    <Class TestExport>
+      <Function test_export_csv>
+    <Class TestHistory>
+      <Function test_get_history>
+      <Function test_history_only_completed>
+    <Class TestTaskUpdateEdgeCases>
+      <Function test_update_task_invalid_title>
+      <Function test_update_task_invalid_category>
+      <Function test_update_task_invalid_status>
+      <Function test_update_task_empty_body>
+      <Function test_update_task_title_long_warning>
+    <Class TestGroupedTasksFilters>
+      <Function test_grouped_with_status_filter>
+      <Function test_grouped_with_category_filter>
+      <Function test_grouped_with_quadrant_filter>
+    <Class TestExportFilters>
+      <Function test_export_csv_with_status_filter>
+      <Function test_export_csv_with_category_filter>
+      <Function test_export_csv_with_quadrant_filter>
+  <Module test_validation.py>
+    <Class TestValidateTitle>
+      <Function test_empty_returns_error>
+      <Function test_whitespace_only_returns_error>
+      <Function test_one_char_returns_error>
+      <Function test_two_chars_warning>
+      <Function test_three_chars_warning>
+      <Function test_four_chars_ok>
+      <Function test_normal_title_ok>
+      <Function test_30_chars_ok>
+      <Function test_31_chars_long_warning>
+      <Function test_50_chars_allowed>
+      <Function test_51_chars_error>
+      <Function test_leading_trailing_spaces_stripped>
+      <Function test_special_chars_pass_length_validation[<script>alert(1)</script>]>
+      <Function test_special_chars_pass_length_validation["><img src=x onerror=alert(1)>]>
+      <Function test_special_chars_pass_length_validation[Robert'); DROP TABLE tasks;--]>
+    <Class TestValidateRegisterInput>
+      <Function test_empty_username>
+      <Function test_username_too_short>
+      <Function test_username_too_long>
+      <Function test_special_chars_rejected>
+      <Function test_password_too_short>
+      <Function test_password_mismatch>
+      <Function test_valid_ascii>
+      <Function test_valid_chinese>
+      <Function test_boundary_3_chars>
+      <Function test_boundary_20_chars>
+      <Function test_boundary_6_char_password>
+  <Module test_zhugecai_crud.py>
+    <Class TestZhugecaiCRUD>
+      <Function test_add_task>
+      <Function test_get_tasks>
+      <Function test_update_task>
+      <Function test_delete_task>
+      <Function test_delete_nonexistent_task>
+      <Function test_add_task_with_empty_title>
+      <Function test_filter_by_category>
+      <Function test_filter_by_quadrant>
+
+============================== warnings summary ===============================
+backend\main.py:39
+  C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\main.py:39: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\..\..\..\APP\Anaconda\Lib\site-packages\fastapi\applications.py:4598
+  C:\APP\Anaconda\Lib\site-packages\fastapi\applications.py:4598: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============== 214/222 tests collected (8 deselected) in 0.46s ===============
