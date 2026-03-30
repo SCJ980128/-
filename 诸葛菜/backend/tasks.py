@@ -1,11 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-tasks.py — 任务管理路由 (CRUD / 搜索 / 统计 / 导出 / 历史)
+tasks.py — 任务管理路由 (CRUD / 搜索 / 统计 / 导出 / 历史 / 日程概览)
+
+新增功能（v2.1）：
+  - 任务截止日期 (due_date) 和截止时间 (due_time) 字段支持
+  - 提醒设置 (reminders) — JSON 数组字符串，如 '["15m","30m","2h","1d"]'
+  - 自动升级紧急时限 (auto_urgent_minutes) — 单选分钟数
+  - GET /api/tasks/schedule — 日程概览（今日/本周/逾期）
+  - POST /api/tasks/check-urgent — 批量检查并自动升级紧急任务
 """
 
+import calendar
 import csv
 import io
-from datetime import datetime
+import uuid
+from datetime import datetime, date, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,39 +52,198 @@ def validate_title(title: str) -> tuple:
         return True, "", "ok"
 
 
+# ── 日期/时间辅助函数 ────────────────────────────────────────────
+
+def _get_today_str() -> str:
+    """返回今天的日期字符串 YYYY-MM-DD（本地时间）。"""
+    return date.today().isoformat()
+
+
+def _get_week_range() -> tuple[str, str]:
+    """返回本周的开始和结束日期字符串 (YYYY-MM-DD, YYYY-MM-DD)。"""
+    today = date.today()
+    # Python weekday(): 0=周一, 6=周日；本周从周一开始
+    week_start = today - timedelta(days=today.weekday())
+    week_end   = week_start + timedelta(days=6)
+    return week_start.isoformat(), week_end.isoformat()
+
+
+def _calc_remaining(due_date: str, due_time: Optional[str] = None) -> Optional[str]:
+    """
+    计算距截止时间的剩余时间描述，用于前端展示。
+
+    Args:
+        due_date: 截止日期字符串 YYYY-MM-DD
+        due_time: 截止时间字符串 HH:MM（可为空）
+
+    Returns:
+        剩余时间描述，如 "还剩2小时"、"已逾期1天"，若无法计算则返回 None
+    """
+    try:
+        now = datetime.now()
+        if due_time:
+            due_dt = datetime.strptime(f"{due_date} {due_time}", "%Y-%m-%d %H:%M")
+        else:
+            # 无截止时间时，截止到当天 23:59
+            due_dt = datetime.strptime(f"{due_date} 23:59", "%Y-%m-%d %H:%M")
+
+        diff = due_dt - now
+        total_seconds = int(diff.total_seconds())
+
+        if total_seconds < 0:
+            # 已逾期
+            abs_seconds = abs(total_seconds)
+            if abs_seconds < 3600:
+                return f"已逾期{abs_seconds // 60}分钟"
+            elif abs_seconds < 86400:
+                return f"已逾期{abs_seconds // 3600}小时"
+            else:
+                return f"已逾期{abs_seconds // 86400}天"
+        else:
+            # 剩余时间
+            if total_seconds < 3600:
+                return f"还剩{total_seconds // 60}分钟"
+            elif total_seconds < 86400:
+                return f"还剩{total_seconds // 3600}小时"
+            else:
+                return f"还剩{total_seconds // 86400}天"
+    except Exception:
+        return None
+
+
+# ── SELECT 字段列表（统一管理） ───────────────────────────────────
+
+# 任务查询时 SELECT 的字段（包含新增的四个字段）
+_TASK_SELECT = """
+    id, title, description, category, quadrant, status,
+    due_date, due_time, reminders, auto_urgent_minutes,
+    recurrence_rule, recurrence_end_date, recurrence_id,
+    strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
+    strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
+"""
+
+
 # ── 任务 CRUD ────────────────────────────────────────────────────
+
+def _get_next_date(current_date: date, rule: str, original_day: int = None) -> date:
+    """根据重复规则计算下一个日期。如果是月重复，利用 original_day 保持月末对齐。"""
+    if rule == 'daily':
+        return current_date + timedelta(days=1)
+    elif rule == 'weekly':
+        return current_date + timedelta(days=7)
+    elif rule == 'monthly':
+        new_year = current_date.year
+        new_month = current_date.month + 1
+        if new_month > 12:
+            new_month = 1
+            new_year += 1
+        # 如果提供了 original_day，使用它作为期望日期，否则使用当前日
+        target_day = original_day if original_day else current_date.day
+        # 遇月末进行裁剪
+        last_day_of_new_month = calendar.monthrange(new_year, new_month)[1]
+        new_day = min(target_day, last_day_of_new_month)
+        return date(new_year, new_month, new_day)
+    return current_date + timedelta(days=1)
+
 
 @router.post("/tasks", response_model=dict)
 def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
-    """添加新任务。"""
-    logger.info("添加任务: user_id=%d, title='%s', category='%s', quadrant=%d",
-                user_id, data.title.strip(), data.category, data.quadrant)
+    """
+    添加新任务。
+    若设置了重复规则(recurrence_rule)，则预先生成未来直至 recurrence_end_date 
+    或最多 365 天的所有任务实例。
+    """
+    logger.info("添加任务: user_id=%d, title='%s', rule='%s'",
+                user_id, data.title.strip(), data.recurrence_rule)
     is_valid, msg, level = validate_title(data.title)
     if not is_valid:
-        logger.warning("任务标题验证失败: %s", msg)
         raise HTTPException(400, msg)
 
     with db_connection() as conn:
         cursor = conn.cursor()
-        # 验证分类是否属于用户的自定义分类
         cursor.execute(
             "SELECT id FROM categories WHERE user_id = ? AND name = ?",
             (user_id, data.category),
         )
         if not cursor.fetchone():
-            logger.warning("无效分类: '%s'", data.category)
-            raise HTTPException(400, f"分类「{data.category}」不存在，请先创建分类")
-        cursor.execute("""
-            INSERT INTO tasks (user_id, title, description, category, quadrant, status)
-            VALUES (?, ?, ?, ?, ?, '待办')
-        """, (user_id, data.title.strip(), data.description.strip(),
-              data.category, data.quadrant))
+            raise HTTPException(400, f"分类「{data.category}」不存在")
+
+        # 处理起始日期
+        if data.due_date:
+            try:
+                start_date = datetime.strptime(data.due_date, "%Y-%m-%d").date()
+            except ValueError:
+                raise HTTPException(400, "无效的截止日期格式")
+        else:
+            # 重复任务如无指定日期，默认从今天开始
+            start_date = date.today() if data.recurrence_rule else None
+
+        # 如果没有重复规则，仅插入一条
+        if not data.recurrence_rule or data.recurrence_rule not in ('daily', 'weekly', 'monthly'):
+            cursor.execute("""
+                INSERT INTO tasks
+                    (user_id, title, description, category, quadrant, status,
+                     due_date, due_time, reminders, auto_urgent_minutes)
+                VALUES (?, ?, ?, ?, ?, '待办', ?, ?, ?, ?)
+            """, (
+                user_id, data.title.strip(), data.description.strip(),
+                data.category, data.quadrant, data.due_date or None,
+                data.due_time or None, data.reminders or None, data.auto_urgent_minutes,
+            ))
+            conn.commit()
+            task_id = cursor.lastrowid
+            result = {"message": "任务已添加", "id": task_id}
+            if level == "warning":
+                result["warning"] = msg
+            return result
+
+        # ── 预生成重复的诸多实例 ───────────────────────────
+        rec_id = str(uuid.uuid4())
+        end_date = None
+        if data.recurrence_end_date:
+            try:
+                end_date = datetime.strptime(data.recurrence_end_date, "%Y-%m-%d").date()
+            except ValueError:
+                raise HTTPException(400, "无效的重复结束日期格式")
+        
+        # 默认最多生成 365 天
+        max_end_date = date.today() + timedelta(days=365)
+        if not end_date or end_date > max_end_date:
+            end_date = max_end_date
+
+        current_d = start_date
+        records = []
+        original_day = start_date.day if data.recurrence_rule == 'monthly' else None
+        max_instances = 366
+        
+        while current_d <= end_date and len(records) < max_instances:
+            records.append((
+                user_id, data.title.strip(), data.description.strip(),
+                data.category, data.quadrant, '待办',
+                current_d.isoformat(), data.due_time or None,
+                data.reminders or None, data.auto_urgent_minutes,
+                data.recurrence_rule, data.recurrence_end_date or None, rec_id
+            ))
+            current_d = _get_next_date(current_d, data.recurrence_rule, original_day)
+
+        if not records:
+            raise HTTPException(400, "重复结束日期必须大于起始日期")
+
+        cursor.executemany("""
+            INSERT INTO tasks
+                (user_id, title, description, category, quadrant, status,
+                 due_date, due_time, reminders, auto_urgent_minutes,
+                 recurrence_rule, recurrence_end_date, recurrence_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, records)
         conn.commit()
-        task_id = cursor.lastrowid
-        logger.info("任务添加成功: task_id=%d, user_id=%d", task_id, user_id)
+        # 返回首个任务ID
+        cursor.execute("SELECT id FROM tasks WHERE recurrence_id=? ORDER BY due_date ASC LIMIT 1", (rec_id,))
+        row = cursor.fetchone()
+        task_id = row["id"] if row else 0
 
     warning = msg if level == "warning" else None
-    result = {"message": "任务已添加", "id": task_id}
+    result = {"message": f"成功创建并展开 {len(records)} 个重复任务", "id": task_id}
     if warning:
         result["warning"] = warning
     return result
@@ -87,11 +255,13 @@ def get_tasks(
     category: Optional[str] = Query(None),
     quadrant: Optional[int] = Query(None, ge=1, le=4),
     group_by: Optional[str] = Query(None),
+    start_date: Optional[str] = Query(None, description="开始日期 (YYYY-MM-DD)"),
+    end_date: Optional[str] = Query(None, description="结束日期 (YYYY-MM-DD)"),
     user_id: int = Depends(get_current_user_id),
 ):
-    """获取任务列表，支持筛选。"""
-    logger.info("查询任务列表: user_id=%d, status=%s, category=%s, quadrant=%s",
-                user_id, status, category, quadrant)
+    """获取任务列表，支持筛选。返回字段包含截止日期/时间等新字段。"""
+    logger.info("查询任务列表: user_id=%d, status=%s, category=%s, quadrant=%s, start_date=%s, end_date=%s",
+                user_id, status, category, quadrant, start_date, end_date)
     with db_connection() as conn:
         cursor = conn.cursor()
         conditions = ["user_id = ?"]
@@ -106,12 +276,18 @@ def get_tasks(
         if quadrant is not None:
             conditions.append("quadrant = ?")
             params.append(quadrant)
+        
+        # 处理日期区间
+        if start_date:
+            conditions.append("(due_date >= ? OR due_date IS NULL)")
+            params.append(start_date)
+        if end_date:
+            conditions.append("(due_date <= ? OR due_date IS NULL)")
+            params.append(end_date)
 
         where = "WHERE " + " AND ".join(conditions)
         cursor.execute(f"""
-            SELECT id, title, description, category, quadrant, status,
-                   strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
-                   strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
+            SELECT {_TASK_SELECT}
             FROM tasks
             {where}
             ORDER BY quadrant ASC, created_at ASC
@@ -130,7 +306,7 @@ def get_tasks_grouped(
     quadrant: Optional[int] = Query(None, ge=1, le=4),
     user_id: int = Depends(get_current_user_id),
 ):
-    """获取分组后的任务列表。"""
+    """获取分组后的任务列表。返回字段包含截止日期/时间等新字段。"""
     logger.info("查询分组任务: user_id=%d, group_by=%s", user_id, group_by)
     with db_connection() as conn:
         cursor = conn.cursor()
@@ -149,9 +325,7 @@ def get_tasks_grouped(
 
         where = "WHERE " + " AND ".join(conditions)
         cursor.execute(f"""
-            SELECT id, title, description, category, quadrant, status,
-                   strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
-                   strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
+            SELECT {_TASK_SELECT}
             FROM tasks
             {where}
             ORDER BY quadrant ASC, created_at ASC
@@ -172,10 +346,28 @@ def get_tasks_grouped(
 
 @router.put("/tasks/{task_id}", response_model=dict)
 def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_current_user_id)):
-    """更新任务。"""
+    """
+    更新任务。
+
+    支持更新截止日期 (due_date)、截止时间 (due_time)、
+    提醒设置 (reminders)、自动升级紧急时限 (auto_urgent_minutes)。
+    传入空字符串 "" 可清除 due_date/due_time 字段。
+    """
     logger.info("更新任务: task_id=%d, user_id=%d", task_id, user_id)
-    fields = {k: v for k, v in data.model_dump(exclude_unset=True).items()
-              if k in TASK_UPDATABLE_FIELDS and v is not None}
+
+    # 收集要更新的字段（使用 model_dump 并过滤白名单）
+    raw = data.model_dump(exclude_unset=True)
+    fields = {}
+    for k, v in raw.items():
+        if k not in TASK_UPDATABLE_FIELDS:
+            continue
+        # 空字符串对 due_date/due_time 表示清除（设为 NULL）
+        if k in ("due_date", "due_time") and v == "":
+            fields[k] = None
+            continue
+        if v is not None:
+            fields[k] = v
+
     if not fields:
         logger.warning("任务更新无内容: task_id=%d", task_id)
         raise HTTPException(400, "无更新内容")
@@ -256,6 +448,172 @@ def delete_task(task_id: int, user_id: int = Depends(get_current_user_id)):
     return {"message": "任务已删除"}
 
 
+# ── 日程概览接口 ─────────────────────────────────────────────────
+
+@router.get("/tasks/schedule", response_model=dict)
+def get_schedule(user_id: int = Depends(get_current_user_id)):
+    """
+    日程概览接口。
+
+    返回三组数据：
+    - today:     今日截止的未完成任务（按截止时间排序，含剩余时间描述）
+    - this_week: 本周截止的未完成任务（按日期分组）
+    - overdue:   逾期未完成的任务（due_date < 今天，或今天到期且时间已过）
+
+    每条任务额外返回计算字段 remaining_desc（如"还剩2小时"/"已逾期1天"）。
+    """
+    logger.info("日程概览查询: user_id=%d", user_id)
+
+    today_str = _get_today_str()                        # 今天 YYYY-MM-DD
+    week_start, week_end = _get_week_range()            # 本周开始/结束
+    now_str = datetime.now().strftime("%H:%M")          # 当前时间 HH:MM
+
+    with db_connection() as conn:
+        cursor = conn.cursor()
+
+        # ── 今日任务：今天截止、未完成 ────────────────────────────
+        cursor.execute(f"""
+            SELECT {_TASK_SELECT}
+            FROM tasks
+            WHERE user_id = ?
+              AND due_date = ?
+              AND status != '已完成'
+            ORDER BY
+              CASE WHEN due_time IS NULL THEN 1 ELSE 0 END,
+              due_time ASC
+        """, (user_id, today_str))
+        today_tasks = [dict(row) for row in cursor.fetchall()]
+
+        # ── 本周任务：本周截止、未完成（包含今天） ──────────────────
+        cursor.execute(f"""
+            SELECT {_TASK_SELECT}
+            FROM tasks
+            WHERE user_id = ?
+              AND due_date BETWEEN ? AND ?
+              AND status != '已完成'
+            ORDER BY due_date ASC,
+              CASE WHEN due_time IS NULL THEN 1 ELSE 0 END,
+              due_time ASC
+        """, (user_id, week_start, week_end))
+        week_tasks = [dict(row) for row in cursor.fetchall()]
+
+        # ── 逾期任务：未完成且已过截止时间 ────────────────────────
+        # 条件：due_date < 今天  OR  (due_date = 今天 AND due_time < 当前时间)
+        cursor.execute(f"""
+            SELECT {_TASK_SELECT}
+            FROM tasks
+            WHERE user_id = ?
+              AND due_date IS NOT NULL
+              AND status != '已完成'
+              AND (
+                due_date < ?
+                OR (due_date = ? AND due_time IS NOT NULL AND due_time < ?)
+              )
+            ORDER BY due_date ASC, due_time ASC
+        """, (user_id, today_str, today_str, now_str))
+        overdue_tasks = [dict(row) for row in cursor.fetchall()]
+
+    # 为每条任务附加剩余时间描述
+    for task in today_tasks + week_tasks + overdue_tasks:
+        if task.get("due_date"):
+            task["remaining_desc"] = _calc_remaining(task["due_date"], task.get("due_time"))
+        else:
+            task["remaining_desc"] = None
+
+    # 本周任务按日期分组（字典：YYYY-MM-DD -> [task, ...]）
+    week_grouped: dict = {}
+    for task in week_tasks:
+        d = task.get("due_date", "未知日期")
+        if d not in week_grouped:
+            week_grouped[d] = []
+        week_grouped[d].append(task)
+
+    logger.info("日程概览: 今日=%d条, 本周=%d条, 逾期=%d条",
+                len(today_tasks), len(week_tasks), len(overdue_tasks))
+    return {
+        "today":      today_tasks,
+        "this_week":  week_grouped,   # { "YYYY-MM-DD": [...] }
+        "overdue":    overdue_tasks,
+    }
+
+
+# ── 自动升级紧急任务 ─────────────────────────────────────────────
+
+@router.post("/tasks/check-urgent", response_model=dict)
+def check_and_upgrade_urgent(user_id: int = Depends(get_current_user_id)):
+    """
+    检查并自动升级为紧急任务。
+
+    遍历所有同时满足以下条件的任务：
+    1. 设置了 auto_urgent_minutes（自动升级时限）
+    2. 设置了 due_date（截止日期）
+    3. 状态不是"已完成"
+    4. 当前象限不是 1（非紧急，quadrant != 1）
+
+    若距截止时间 ≤ auto_urgent_minutes 分钟，则将该任务 quadrant 设为 1（重要且紧急），
+    并写入状态历史（实际是象限变更，此处仅记录日志）。
+
+    Returns:
+        upgraded: 被升级任务的 id 列表和标题列表
+    """
+    logger.info("自动升级紧急任务检查: user_id=%d", user_id)
+
+    now = datetime.now()
+    upgraded = []
+
+    with db_connection() as conn:
+        cursor = conn.cursor()
+
+        # 查询候选任务：有截止日期、有自动升级时限、未完成、当前非象限1
+        cursor.execute(f"""
+            SELECT {_TASK_SELECT}
+            FROM tasks
+            WHERE user_id = ?
+              AND due_date IS NOT NULL
+              AND auto_urgent_minutes IS NOT NULL
+              AND status != '已完成'
+              AND quadrant != 1
+        """, (user_id,))
+        candidates = [dict(row) for row in cursor.fetchall()]
+
+        for task in candidates:
+            try:
+                due_date = task["due_date"]
+                due_time = task.get("due_time")
+                auto_minutes = task["auto_urgent_minutes"]
+
+                # 构建截止时间 datetime
+                if due_time:
+                    due_dt = datetime.strptime(f"{due_date} {due_time}", "%Y-%m-%d %H:%M")
+                else:
+                    due_dt = datetime.strptime(f"{due_date} 23:59", "%Y-%m-%d %H:%M")
+
+                # 计算距截止的分钟数
+                diff_minutes = (due_dt - now).total_seconds() / 60
+
+                # 若剩余时间 ≤ 设定时限，升级为象限1（重要且紧急）
+                if diff_minutes <= auto_minutes:
+                    cursor.execute("""
+                        UPDATE tasks
+                        SET quadrant = 1,
+                            updated_at = datetime('now','localtime')
+                        WHERE id = ? AND user_id = ?
+                    """, (task["id"], user_id))
+                    logger.info(
+                        "任务自动升级为紧急: task_id=%d, title='%s', 剩余%.1f分钟 <= 阈值%d分钟",
+                        task["id"], task["title"], diff_minutes, auto_minutes
+                    )
+                    upgraded.append({"id": task["id"], "title": task["title"]})
+            except Exception as e:
+                logger.error("自动升级检查异常: task_id=%d, error=%s", task["id"], e)
+
+        if upgraded:
+            conn.commit()
+
+    logger.info("自动升级完成: 共升级 %d 条任务", len(upgraded))
+    return {"message": f"已检查，升级 {len(upgraded)} 条任务", "upgraded": upgraded}
+
+
 # ── 搜索 ─────────────────────────────────────────────────────────
 
 @router.get("/tasks/search", response_model=list[TaskResponse])
@@ -269,10 +627,8 @@ def search_tasks(
         cursor = conn.cursor()
         escaped_kw = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         pattern = f"%{escaped_kw}%"
-        cursor.execute("""
-            SELECT id, title, description, category, quadrant, status,
-                   strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
-                   strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
+        cursor.execute(f"""
+            SELECT {_TASK_SELECT}
             FROM tasks
             WHERE user_id = ? AND (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')
             ORDER BY created_at ASC
@@ -337,7 +693,7 @@ def export_csv(
     quadrant: Optional[int] = Query(None, ge=1, le=4),
     user_id: int = Depends(get_current_user_id),
 ):
-    """导出任务为 CSV 文件。"""
+    """导出任务为 CSV 文件，包含截止日期/时间字段。"""
     logger.info("CSV 导出: user_id=%d, status=%s, category=%s, quadrant=%s",
                 user_id, status, category, quadrant)
     with db_connection() as conn:
@@ -359,6 +715,7 @@ def export_csv(
         cursor.execute(f"""
             SELECT id, title, description, category,
                    quadrant, status,
+                   due_date, due_time,
                    strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
                    strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
             FROM tasks
@@ -373,10 +730,11 @@ def export_csv(
 
     output = io.StringIO()
     fieldnames = ["id", "title", "description", "category", "quadrant",
-                  "status", "created_at", "updated_at"]
+                  "status", "due_date", "due_time", "created_at", "updated_at"]
     header_cn = {
         "id": "编号", "title": "任务标题", "description": "任务描述",
         "category": "分类", "quadrant": "象限", "status": "状态",
+        "due_date": "截止日期", "due_time": "截止时间",
         "created_at": "创建时间", "updated_at": "更新时间",
     }
     writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
@@ -404,26 +762,140 @@ def get_history(
     limit: int = Query(50, ge=1, le=500),
     user_id: int = Depends(get_current_user_id),
 ):
-    """查询任务状态变更历史。"""
+    """查询任务状态变更历史。
+
+    使用 UNION 合并两部分数据：
+    1. task_history 表中已有的变更记录
+    2. tasks 表中已完成/进行中但缺少对应历史记录的任务（补充记录）
+    """
     logger.info("查询历史记录: user_id=%d, only_completed=%s, limit=%d",
                 user_id, only_completed, limit)
     with db_connection() as conn:
         cursor = conn.cursor()
-        conditions = ["user_id = ?"]
-        params: list = [user_id]
+
         if only_completed:
-            conditions.append("new_status = '已完成'")
-        where = "WHERE " + " AND ".join(conditions)
+            status_filter_history = "AND h.new_status = '已完成'"
+            status_filter_tasks = "AND t.status = '已完成'"
+        else:
+            status_filter_history = ""
+            status_filter_tasks = "AND t.status != '待办'"
 
         cursor.execute(f"""
             SELECT id, task_id, task_title, category, quadrant,
-                   old_status, new_status,
-                   strftime('%Y-%m-%d %H:%M', changed_at) AS changed_at
-            FROM task_history
-            {where}
+                   old_status, new_status, changed_at
+            FROM (
+                -- 已有的变更记录
+                SELECT h.id, h.task_id, h.task_title, h.category, h.quadrant,
+                       h.old_status, h.new_status,
+                       strftime('%Y-%m-%d %H:%M', h.changed_at) AS changed_at
+                FROM task_history h
+                WHERE h.user_id = ? {status_filter_history}
+
+                UNION ALL
+
+                -- 缺少历史记录的已完成/进行中任务（补充）
+                SELECT 0 AS id, t.id AS task_id, t.title AS task_title,
+                       t.category, t.quadrant,
+                       '待办' AS old_status, t.status AS new_status,
+                       strftime('%Y-%m-%d %H:%M', t.updated_at) AS changed_at
+                FROM tasks t
+                WHERE t.user_id = ? {status_filter_tasks}
+                  AND NOT EXISTS (
+                      SELECT 1 FROM task_history th
+                      WHERE th.task_id = t.id AND th.user_id = t.user_id
+                  )
+            )
             ORDER BY changed_at DESC
             LIMIT ?
-        """, params + [limit])
+        """, (user_id, user_id, limit))
         rows = [dict(r) for r in cursor.fetchall()]
         logger.info("查询到 %d 条历史记录", len(rows))
     return rows
+
+
+# ── 重复任务同步（滚动追加） ─────────────────────────────────────────────────────
+
+@router.post("/tasks/sync-recurring", response_model=dict)
+def sync_recurring(user_id: int = Depends(get_current_user_id)):
+    """
+    检查没有 recurrence_end_date 的重复任务，如果在未来一年内的记录不足，补充生成。
+    由前端在合适时机调用（如启动/刷新时静默调用）。
+    """
+    logger.info("同步重复任务: user_id=%d", user_id)
+    added_count = 0
+    with db_connection() as conn:
+        cursor = conn.cursor()
+        
+        # 找出当前用户下需要追加的重复任务批次
+        # 条件：具有 recurrence_rule，且 recurrence_end_date 为空
+        # 以 recurrence_id 为分组，取 max(due_date) 和最近一条用来克隆属性的任务记录
+        cursor.execute("""
+            SELECT recurrence_id, recurrence_rule, MAX(due_date) as max_date
+            FROM tasks
+            WHERE user_id = ? 
+              AND recurrence_rule IS NOT NULL
+              AND recurrence_end_date IS NULL
+              AND due_date IS NOT NULL
+            GROUP BY recurrence_id, recurrence_rule
+        """, (user_id,))
+        groups = [dict(r) for r in cursor.fetchall()]
+
+        max_allowed_date = date.today() + timedelta(days=365)
+        
+        for g in groups:
+            rec_id = g["recurrence_id"]
+            rule = g["recurrence_rule"]
+            max_d_str = g["max_date"]
+            if not rec_id or not max_d_str:
+                continue
+
+            try:
+                max_d = datetime.strptime(max_d_str, "%Y-%m-%d").date()
+            except ValueError:
+                continue
+            
+            if max_d >= max_allowed_date:
+                continue # 已经生成了足够多
+            
+            # 获取用来克隆的基准任务（该批次最晚的那条即可）
+            cursor.execute(f"""
+                SELECT {_TASK_SELECT}
+                FROM tasks
+                WHERE user_id = ? AND recurrence_id = ? AND due_date = ?
+                LIMIT 1
+            """, (user_id, rec_id, max_d_str))
+            base_task = cursor.fetchone()
+            if not base_task:
+                continue
+                
+            original_day = max_d.day if rule == 'monthly' else None
+            
+            # 开始追加直到满足一年
+            current_d = _get_next_date(max_d, rule, original_day)
+            records_to_add = []
+            
+            while current_d <= max_allowed_date and len(records_to_add) < 366:
+                records_to_add.append((
+                    user_id, base_task["title"], base_task["description"],
+                    base_task["category"], base_task["quadrant"], '待办',
+                    current_d.isoformat(), base_task["due_time"],
+                    base_task["reminders"], base_task["auto_urgent_minutes"],
+                    rule, None, rec_id
+                ))
+                current_d = _get_next_date(current_d, rule, original_day)
+
+            if records_to_add:
+                cursor.executemany("""
+                    INSERT INTO tasks
+                        (user_id, title, description, category, quadrant, status,
+                         due_date, due_time, reminders, auto_urgent_minutes,
+                         recurrence_rule, recurrence_end_date, recurrence_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, records_to_add)
+                added_count += len(records_to_add)
+
+        if added_count > 0:
+            conn.commit()
+
+    logger.info("同步重复任务完成, user_id=%d, 追加了 %d 条记录", user_id, added_count)
+    return {"message": f"成功同步并生成了 {added_count} 条重复任务记录", "added_count": added_count}

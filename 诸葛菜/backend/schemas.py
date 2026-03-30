@@ -4,7 +4,7 @@ schemas.py — Pydantic 数据模型 (请求/响应)
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List
 
 
 # ── 用户相关 ─────────────────────────────────────────────────────
@@ -53,6 +53,17 @@ class TaskCreate(BaseModel):
     description: str = ""
     category: str = "工作"
     quadrant: int = Field(2, ge=1, le=4)
+    # 截止日期/时间（可选）
+    due_date: Optional[str] = Field(None, description="截止日期，格式 YYYY-MM-DD")
+    due_time: Optional[str] = Field(None, description="截止时间，格式 HH:MM")
+    # 提醒时间可多选，存入 JSON 字符串，如 '["15m","30m","2h","1d"]'
+    reminders: Optional[str] = Field(None, description="提醒时间 JSON 列表")
+    # 自动升级紧急时限，单选，如 15/30/60/1440 分钟
+    auto_urgent_minutes: Optional[int] = Field(None, description="自动升级紧急时限（分钟）")
+    # 重复属性
+    recurrence_rule: Optional[str] = Field(None, description="重复规则: daily, weekly, monthly")
+    recurrence_end_date: Optional[str] = Field(None, description="重复结束日期，格式 YYYY-MM-DD")
+    recurrence_id: Optional[str] = Field(None, description="自动生成的包含此批次重复的UUID")
 
 
 class TaskUpdate(BaseModel):
@@ -61,6 +72,15 @@ class TaskUpdate(BaseModel):
     category: Optional[str] = None
     quadrant: Optional[int] = Field(None, ge=1, le=4)
     status: Optional[str] = None
+    # 截止日期/时间（可选）
+    due_date: Optional[str] = Field(None, description="截止日期；传空字符串清除")
+    due_time: Optional[str] = Field(None, description="截止时间；传空字符串清除")
+    reminders: Optional[str] = Field(None, description="提醒时间 JSON 列表")
+    auto_urgent_minutes: Optional[int] = Field(None, description="自动升级紧急时限（分钟）")
+    # 重复属性（主要用于预留/标识）
+    recurrence_rule: Optional[str] = Field(None, description="重复规则")
+    recurrence_end_date: Optional[str] = Field(None, description="重复结束日期")
+    recurrence_id: Optional[str] = Field(None, description="重复批次ID")
 
 
 class TaskResponse(BaseModel):
@@ -70,6 +90,14 @@ class TaskResponse(BaseModel):
     category: str
     quadrant: int
     status: str
+    # 截止日期/时间/提醒/自动升级字段
+    due_date: Optional[str] = None
+    due_time: Optional[str] = None
+    reminders: Optional[str] = None
+    auto_urgent_minutes: Optional[int] = None
+    recurrence_rule: Optional[str] = None
+    recurrence_end_date: Optional[str] = None
+    recurrence_id: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
 

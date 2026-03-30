@@ -132,6 +132,10 @@ const api = {
         return this.request(`/tasks/search?q=${encodeURIComponent(q)}`);
     },
 
+    syncRecurring() {
+        return this.request('/tasks/sync-recurring', { method: 'POST' });
+    },
+
     // ── 统计 / 导出 / 历史 ───────────────────────────────────────
     getStats() {
         return this.request('/stats');
@@ -151,6 +155,23 @@ const api = {
             if (v != null && v !== '') qs.set(k, v);
         }
         return this.request(`/history?${qs}`);
+    },
+
+    /**
+     * 获取日程概览（今日任务 / 本周任务 / 逾期任务）
+     * @returns {{ today: Task[], this_week: Record<string, Task[]>, overdue: Task[] }}
+     */
+    getSchedule() {
+        return this.request('/tasks/schedule');
+    },
+
+    /**
+     * 触发自动升级紧急任务检查
+     * 服务器检查所有设置了 auto_urgent_minutes 的任务，若到期则升级为象限1
+     * @returns {{ message: string, upgraded: Array<{id, title}> }}
+     */
+    checkUrgent() {
+        return this.request('/tasks/check-urgent', { method: 'POST' });
     },
 
     // ── 分类相关 ─────────────────────────────────────────────────

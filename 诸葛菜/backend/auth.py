@@ -97,10 +97,18 @@ def _insert_default_tasks(user_id: int, conn):
         ("准备下周例会材料", "汇总本周进度，准备 PPT 和数据图表", "工作", 1, "待办"),
         ("购买家用物资", "超市采购清单：蔬菜、水果、日用品", "生活", 4, "已完成"),
     ]
-    cursor.executemany("""
-        INSERT INTO tasks (title, description, category, quadrant, status, user_id)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, [(t, d, c, q, s, user_id) for t, d, c, q, s in default_tasks])
+    for title, desc, cat, quad, status in default_tasks:
+        cursor.execute("""
+            INSERT INTO tasks (title, description, category, quadrant, status, user_id)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (title, desc, cat, quad, status, user_id))
+        task_id = cursor.lastrowid
+        # 非待办状态的任务需要记录初始状态变更历史
+        if status != "待办":
+            cursor.execute("""
+                INSERT INTO task_history (user_id, task_id, task_title, category, quadrant, old_status, new_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (user_id, task_id, title, cat, quad, "待办", status))
 
 
 def _insert_default_categories(user_id: int, conn):

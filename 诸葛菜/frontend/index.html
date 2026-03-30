@@ -7,6 +7,7 @@
     <title>诸葛菜 · 个人能效管理</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/calendar.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -121,6 +122,7 @@
             <button class="tab-btn active" data-tab="tab-home">🏠 首页</button>
             <button class="tab-btn" data-tab="tab-tasks">📋 任务列表</button>
             <button class="tab-btn" data-tab="tab-quadrant">🎯 四象限视图</button>
+            <button class="tab-btn" data-tab="tab-calendar">📅 日历视图</button>
             <button class="tab-btn" data-tab="tab-add">➕ 添加任务</button>
             <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
             <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
@@ -188,6 +190,59 @@
                     <canvas id="chart-status"></canvas>
                 </div>
             </div>
+
+            <!-- 日程概览板块（新增） -->
+            <div class="schedule-overview">
+                <div class="schedule-header">
+                    <h3 class="schedule-title">📅 日程概览</h3>
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh-schedule">↻ 刷新</button>
+                </div>
+
+                <!-- 逃期任务警示区 -->
+                <div id="overdue-alert" class="overdue-alert hidden">
+                    <span class="overdue-icon">⚠️</span>
+                    <span id="overdue-alert-text">您有只逆期未完成的任务</span>
+                </div>
+
+                <!-- 三块概览卡片 -->
+                <div class="schedule-grid">
+                    <!-- 今日任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">☀️</span>
+                            <span class="schedule-section-title">今日任务</span>
+                            <span class="schedule-count" id="today-count">0</span>
+                        </div>
+                        <div id="today-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">今日暂无截止任务 🎉</div>
+                        </div>
+                    </div>
+
+                    <!-- 本周任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">📆</span>
+                            <span class="schedule-section-title">本周任务</span>
+                            <span class="schedule-count" id="week-count">0</span>
+                        </div>
+                        <div id="week-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">本周暂无截止任务</div>
+                        </div>
+                    </div>
+
+                    <!-- 逃期任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">🔴</span>
+                            <span class="schedule-section-title">逃期任务</span>
+                            <span class="schedule-count overdue-count" id="overdue-count">0</span>
+                        </div>
+                        <div id="overdue-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">暂无逃期任务 ✅</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Tab: 任务列表 -->
@@ -228,6 +283,12 @@
                     </select>
                 </div>
             </div>
+            <!-- 子 Tab 导航：全部 / 今日 / 本周 -->
+            <div class="sub-tab-nav" id="task-sub-tabs">
+                <button class="sub-tab-btn active" data-sub="all">📋 全部</button>
+                <button class="sub-tab-btn" data-sub="today">☀️ 今日</button>
+                <button class="sub-tab-btn" data-sub="week">📆 本周</button>
+            </div>
             <div id="task-list"><div class="spinner"></div></div>
         </div>
 
@@ -256,6 +317,77 @@
                             <label>任务描述</label>
                             <textarea id="new-desc" placeholder="可选，补充任务说明…" rows="3"></textarea>
                         </div>
+
+                        <!-- 截止日期 / 时间 -->
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>📅 截止日期（可选）</label>
+                                <input type="date" id="new-due-date">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>⏰ 截止时间（可选）</label>
+                                <input type="time" id="new-due-time">
+                            </div>
+                        </div>
+
+                        <!-- 提醒时间（多选） -->
+                        <div class="form-group">
+                            <label>🔔 提醒时间（可多选）</label>
+                            <div class="reminder-options" id="reminder-options">
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="15m"> 15分钟前
+                                </label>
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="30m"> 30分钟前
+                                </label>
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="2h"> 2小时前
+                                </label>
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="1d"> 1天前
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 自动升级紧急（单选，仅在未完成且非紧急状态时生效） -->
+                        <div class="form-group">
+                            <label>⚡ 自动升级为紧急任务（单选，仅坛象限 2/3/4 时有效）</label>
+                            <div class="auto-urgent-options" id="auto-urgent-options">
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value=""> 不设置
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="15"> 15分钟内
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="30"> 30分钟内
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="120"> 2小时内
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="1440"> 1天内
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 重复规则 -->
+                        <div class="add-form-row" style="background:var(--bg-tertiary); padding:12px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:16px;">
+                            <div class="form-group" style="flex:1; margin-bottom:0">
+                                <label>🔄 重复规则（可选）</label>
+                                <select id="new-recurrence-rule">
+                                    <option value="">不重复</option>
+                                    <option value="daily">每天重复</option>
+                                    <option value="weekly">每周重复</option>
+                                    <option value="monthly">每月重复</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1; margin-bottom:0; display:none" id="recurrence-end-date-group">
+                                <label>🏁 结束重复日期（默认1年后）</label>
+                                <input type="date" id="new-recurrence-end-date">
+                            </div>
+                        </div>
+
                         <div class="add-form-row">
                             <div class="form-group" style="flex:1">
                                 <label>所属象限</label>
@@ -330,6 +462,28 @@
             </div>
         </div>
 
+        <!-- Tab: 日历视图 -->
+        <div id="tab-calendar" class="tab-content">
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📅 日历视图</h2>
+            <div class="calendar-controls">
+                <button class="btn btn-outline" id="cal-prev-btn">❮ 上个月</button>
+                <h3 id="cal-month-display" style="margin:0 1rem;min-width:120px;text-align:center;"></h3>
+                <button class="btn btn-outline" id="cal-today-btn">今天</button>
+                <button class="btn btn-outline" id="cal-next-btn" style="margin-left:auto">下个月 ❯</button>
+            </div>
+            
+            <div class="calendar-header">
+                <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+            </div>
+            
+            <div class="calendar-grid" id="calendar-grid"></div>
+
+            <div class="undated-tasks-accordion" style="margin-top:20px;">
+                <button class="accordion-btn" id="undated-accordion-btn">📥 无期限任务 (0) ▾</button>
+                <div class="accordion-content" id="undated-tasks-container" style="display:none;"></div>
+            </div>
+        </div>
+
         <!-- Tab: 导出 CSV -->
         <div id="tab-export" class="tab-content">
             <div class="export-card">
@@ -367,8 +521,22 @@
     </main>
 </section>
 
+<!-- 日历详情弹窗 (Modal) -->
+<div id="calendar-modal-overlay" class="modal-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+    <div class="calendar-modal" style="background:#fff;border-radius:12px;width:90%;max-width:500px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+            <h3 id="calendar-modal-date" style="margin:0;font-size:1.1rem;color:var(--text-color);"></h3>
+            <button id="calendar-modal-close" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-muted);">&times;</button>
+        </div>
+        <div id="calendar-modal-tasks" style="padding:20px;overflow-y:auto;flex:1;background:var(--bg-secondary);">
+            <!-- 渲染当日任务卡片 -->
+        </div>
+    </div>
+</div>
+
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
+<script src="js/calendar.js"></script>
 </body>
 </html>

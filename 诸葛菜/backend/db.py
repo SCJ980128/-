@@ -30,7 +30,17 @@ QUADRANT_LABELS = {
 }
 QUADRANT_COLORS = {1: "#ff4b4b", 2: "#ffa500", 3: "#21c354", 4: "#aaaaaa"}
 STATUS_OPTIONS = ["待办", "进行中", "已完成"]
-TASK_UPDATABLE_FIELDS = frozenset({"title", "description", "category", "quadrant", "status"})
+# 任务可更新字段白名单（包含新增的截止日期/时间/提醒/自动升级字段及重复字段）
+TASK_UPDATABLE_FIELDS = frozenset({
+    "title", "description", "category", "quadrant", "status",
+    "due_date",            # 截止日期 YYYY-MM-DD（可为空）
+    "due_time",            # 截止时间 HH:MM（可为空）
+    "reminders",           # 提醒时间 JSON 数组字符串（可为空）
+    "auto_urgent_minutes", # 自动升级紧急的时限（分钟，可为空）
+    "recurrence_rule",     # 重复规则（不可变，仅用于标识）
+    "recurrence_end_date", # 重复结束日期
+    "recurrence_id",       # 重复批次ID
+})
 
 _VALID_TABLES = frozenset(("tasks", "task_history", "users", "categories"))
 
@@ -93,15 +103,22 @@ def init_db():
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS tasks (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id     INTEGER NOT NULL DEFAULT 0,
-            title       TEXT    NOT NULL,
-            description TEXT    DEFAULT '',
-            category    TEXT    NOT NULL,
-            quadrant    INTEGER NOT NULL DEFAULT 2,
-            status      TEXT    NOT NULL DEFAULT '待办',
-            created_at  TIMESTAMP DEFAULT (datetime('now','localtime')),
-            updated_at  TIMESTAMP DEFAULT (datetime('now','localtime')),
+            id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id              INTEGER NOT NULL DEFAULT 0,
+            title                TEXT    NOT NULL,
+            description          TEXT    DEFAULT '',
+            category             TEXT    NOT NULL,
+            quadrant             INTEGER NOT NULL DEFAULT 2,
+            status               TEXT    NOT NULL DEFAULT '待办',
+            due_date             TEXT    DEFAULT NULL,  -- 截止日期 YYYY-MM-DD
+            due_time             TEXT    DEFAULT NULL,  -- 截止时间 HH:MM
+            reminders            TEXT    DEFAULT NULL,  -- 提醒时间 JSON 数组，如 '["15m","2h"]'
+            auto_urgent_minutes  INTEGER DEFAULT NULL,  -- 自动升级紧急时限（分钟）
+            recurrence_rule      TEXT    DEFAULT NULL,  -- 重复规则（'daily', 'weekly', 'monthly' 或 null）
+            recurrence_end_date  TEXT    DEFAULT NULL,  -- 重复结束日期 YYYY-MM-DD
+            recurrence_id        TEXT    DEFAULT NULL,  -- 重复任务批次ID（UUID）
+            created_at           TIMESTAMP DEFAULT (datetime('now','localtime')),
+            updated_at           TIMESTAMP DEFAULT (datetime('now','localtime')),
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
@@ -110,10 +127,43 @@ def init_db():
         logger.warning("tasks 表缺少 user_id 列，执行迁移")
         cursor.execute("ALTER TABLE tasks ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0")
 
+    # ── 迁移：为旧版数据库添加新字段 ──────────────────────────────
+    if not _column_exists(cursor, "tasks", "due_date"):
+        logger.info("tasks 表迁移：添加 due_date 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN due_date TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "due_time"):
+        logger.info("tasks 表迁移：添加 due_time 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN due_time TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "reminders"):
+        logger.info("tasks 表迁移：添加 reminders 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN reminders TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "auto_urgent_minutes"):
+        logger.info("tasks 表迁移：添加 auto_urgent_minutes 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN auto_urgent_minutes INTEGER DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "recurrence_rule"):
+        logger.info("tasks 表迁移：添加 recurrence_rule 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN recurrence_rule TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "recurrence_end_date"):
+        logger.info("tasks 表迁移：添加 recurrence_end_date 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN recurrence_end_date TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "recurrence_id"):
+        logger.info("tasks 表迁移：添加 recurrence_id 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN recurrence_id TEXT DEFAULT NULL")
+
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_user_id    ON tasks (user_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_category   ON tasks (category)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_quadrant   ON tasks (quadrant)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks (created_at)")
+    # 截止日期索引（日程概览查询使用）
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_due_date   ON tasks (due_date)")
+    # 重复批次ID索引
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_recurrence_id ON tasks (recurrence_id)")
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS task_history (

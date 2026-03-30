@@ -76,6 +76,13 @@ window.app = {
         document.getElementById('app-section').classList.remove('hidden');
         this._bindEvents();
         await this.refresh();
+        // 登录/启动后静默同步重复任务并视情况重新加载
+        api.syncRecurring().then(res => {
+            if (res && res.added_count > 0) {
+                console.log(`补充生成了 ${res.added_count} 个重复实例，重新加载最新数据...`);
+                this.refresh();
+            }
+        }).catch(err => console.error("同步重复任务时出错: ", err));
     },
 
     /** 全量刷新数据 */
@@ -88,7 +95,11 @@ window.app = {
                 this.loadTasks(),
                 this.loadQuadrantView(),
                 this.loadHistory(),
+                this.loadSchedule(),   // 日程概览
             ]);
+            if (window.calendarApp && document.getElementById('tab-calendar').classList.contains('active')) {
+                window.calendarApp.refresh();
+            }
         } catch (err) {
             console.error('刷新失败:', err);
         }
@@ -152,6 +163,20 @@ window.app = {
         // 添加任务
         document.getElementById('add-task-form').addEventListener('submit', (e) => this.handleAddTask(e));
 
+        // 监听重复规则变化
+        const recRuleEl = document.getElementById('new-recurrence-rule');
+        const recEndGrp = document.getElementById('recurrence-end-date-group');
+        if (recRuleEl && recEndGrp) {
+            recRuleEl.addEventListener('change', (e) => {
+                if (e.target.value) {
+                    recEndGrp.style.display = 'block';
+                } else {
+                    recEndGrp.style.display = 'none';
+                    document.getElementById('new-recurrence-end-date').value = '';
+                }
+            });
+        }
+
         // 搜索
         let searchTimer;
         document.getElementById('search-input').addEventListener('input', (e) => {
@@ -173,6 +198,8 @@ window.app = {
                 document.getElementById(btn.dataset.tab).classList.add('active');
                 // 切换到四象限时刷新
                 if (btn.dataset.tab === 'tab-quadrant') this.loadQuadrantView();
+                // 切换到日历视图时局部刷新日历
+                if (btn.dataset.tab === 'tab-calendar' && window.calendarApp) window.calendarApp.refresh();
             });
         });
 
@@ -182,6 +209,42 @@ window.app = {
         // 历史 - 仅已完成 toggle
         document.getElementById('hist-only-done').addEventListener('change', () => this.loadHistory());
         document.getElementById('hist-limit').addEventListener('change', () => this.loadHistory());
+
+        // 日程刷新按钮
+        document.getElementById('btn-refresh-schedule')?.addEventListener('click', () => this.loadSchedule());
+
+        // 任务列表 子Tab（全部 / 今日 / 本周）
+        document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this._taskSubTab = btn.dataset.sub;
+                this.loadTasks();
+            });
+        });
+
+        // 登录后立即检查并启动5分钟定时自动升级
+        this._startUrgentChecker();
+    },
+
+    // 子 Tab 状态（'all' | 'today' | 'week'）
+    _taskSubTab: 'all',
+
+    // 自动升级紧急任务定时检查
+    _startUrgentChecker() {
+        const run = async () => {
+            try {
+                const res = await api.checkUrgent();
+                if (res.upgraded && res.upgraded.length > 0) {
+                    res.upgraded.forEach(t => {
+                        toast.warning(`⚡ 「${t.title}」已自动升级为紧急任务`);
+                    });
+                    await this.refresh();
+                }
+            } catch (e) { /* 静默失败 */ }
+        };
+        run();                              // 登录后立即检查一次
+        setInterval(run, 5 * 60 * 1000);   // 每5分钟检查一次
     },
 
     // ── 用户信息 ─────────────────────────────────────────────────
@@ -343,6 +406,7 @@ window.app = {
     async loadTasks() {
         const params = this._getFilters();
         const statusFilter = document.getElementById('filter-status').value;
+        const subTab = this._taskSubTab || 'all';
         const groups = await api.getTasksGrouped(params);
         const container = document.getElementById('task-list');
 
@@ -351,12 +415,33 @@ window.app = {
             return;
         }
 
+        // 子Tab日期范围（今日 / 本周）
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const dayOfWeek = now.getDay() || 7; // 1=周一
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - dayOfWeek + 1);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        const weekStartStr = weekStart.toISOString().slice(0, 10);
+        const weekEndStr = weekEnd.toISOString().slice(0, 10);
+
         let html = '';
         for (const [groupKey, tasks] of Object.entries(groups)) {
             // 「未完成」筛选时前端过滤掉已完成任务
-            const filtered = statusFilter === 'uncompleted'
+            let filtered = statusFilter === 'uncompleted'
                 ? tasks.filter(t => t.status !== '已完成')
                 : tasks;
+
+            // 子Tab筛选：今日/本周 只显示有截止日期的任务
+            if (subTab === 'today') {
+                filtered = filtered.filter(t => t.due_date === todayStr);
+            } else if (subTab === 'week') {
+                filtered = filtered.filter(t =>
+                    t.due_date && t.due_date >= weekStartStr && t.due_date <= weekEndStr
+                );
+            }
+
             if (filtered.length === 0) continue;
 
             const displayName = this._groupDisplayName(groupKey, params.group_by);
@@ -366,13 +451,13 @@ window.app = {
             }
         }
         if (!html) {
-            container.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>全部任务已完成！</p></div>`;
+            const emptyMsg = subTab === 'today' ? '今日暂无截止任务 🎉' :
+                             subTab === 'week'  ? '本周暂无截止任务' : '全部任务已完成！';
+            container.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>${emptyMsg}</p></div>`;
             return;
         }
         container.innerHTML = html;
         this._bindTaskEvents(container);
-
-        // 更新导出预览
         this._updateExportPreview(groups);
     },
 
@@ -388,12 +473,52 @@ window.app = {
         const completedClass = t.status === '已完成' ? ' completed' : '';
         const catColor = this._getCatColor(t.category);
 
+        // 计算截止时间标签和逾期状态
+        let dueBadge = '';
+        let overdueClass = '';
+        if (t.due_date) {
+            const now = new Date();
+            // 安全构造 due datetime，避免字符串解析的时区/NaN 问题
+            const [dy, dm, dd] = t.due_date.split('-').map(Number);
+            let dueDateTime;
+            if (t.due_time) {
+                const [dh, dmin] = t.due_time.split(':').map(Number);
+                dueDateTime = new Date(dy, dm - 1, dd, dh, dmin);
+            } else {
+                dueDateTime = new Date(dy, dm - 1, dd, 23, 59);
+            }
+            const isOverdue = t.status !== '已完成' && dueDateTime < now;
+
+            if (isOverdue) {
+                overdueClass = ' overdue-card';
+                const diffMs = now - dueDateTime;
+                const diffD = Math.floor(diffMs / 86400000);
+                const diffH = Math.floor(diffMs / 3600000);
+                const overdueText = diffD >= 1 ? `已逾期${diffD}天` : diffH >= 1 ? `已逾期${diffH}小时` : '已逾期';
+                dueBadge = `<span class="tag-due overdue">⚠️ ${t.due_date}${t.due_time ? ' ' + t.due_time : ''} · ${overdueText}</span>`;
+            } else if (t.status !== '已完成') {
+                const diffMs = dueDateTime - now;
+                const diffD = Math.floor(diffMs / 86400000);
+                const diffH = Math.floor(diffMs / 3600000);
+                const remainText = diffD >= 1 ? `还剩${diffD}天` : diffH >= 1 ? `还剩${diffH}小时` : `还剩${Math.floor(diffMs/60000)}分钟`;
+                dueBadge = `<span class="tag-due">📅 ${t.due_date}${t.due_time ? ' ' + t.due_time : ''} · ${remainText}</span>`;
+            }
+        }
+
         const statusOptions = STATUS_OPTIONS.map(s =>
             `<option value="${esc(s)}" ${s === t.status ? 'selected' : ''}>${esc(s)}</option>`
         ).join('');
 
+        let recBadge = '';
+        if (t.recurrence_rule) {
+            const ruleText = t.recurrence_rule === 'daily' ? '每天重复' : 
+                             t.recurrence_rule === 'weekly' ? '每周重复' : 
+                             t.recurrence_rule === 'monthly' ? '每月重复' : '重复记录';
+            recBadge = `<span class="tag tag-recurrence">🔄 ${ruleText}</span>`;
+        }
+
         return `
-        <div class="task-card ${qClass}${completedClass}" data-id="${t.id}">
+        <div class="task-card ${qClass}${completedClass}${overdueClass}" data-id="${t.id}">
             <div class="task-body">
                 <div class="task-title">${esc(t.title)}</div>
                 ${t.description ? `<div class="task-desc">${esc(t.description)}</div>` : ''}
@@ -403,6 +528,8 @@ window.app = {
                     </span>
                     <span class="tag tag-status ${statusClass}">${esc(t.status)}</span>
                     <span class="tag-quad">${qLabel}</span>
+                    ${dueBadge}
+                    ${recBadge}
                     <span class="tag-time">创建于 ${t.created_at || ''}</span>
                 </div>
             </div>
@@ -473,6 +600,16 @@ window.app = {
             <div class="form-group"><label>描述</label><textarea id="edit-desc" rows="2">${esc(task.description)}</textarea></div>
             <div class="form-group"><label>分类</label><select id="edit-cat">${catOptions}</select></div>
             <div class="form-group"><label>象限</label><select id="edit-quad">${quadOptions}</select></div>
+            <div style="display:flex;gap:12px">
+                <div class="form-group" style="flex:1">
+                    <label>📅 截止日期</label>
+                    <input type="date" id="edit-due-date" value="${task.due_date || ''}">
+                </div>
+                <div class="form-group" style="flex:1">
+                    <label>⏰ 截止时间</label>
+                    <input type="time" id="edit-due-time" value="${task.due_time || ''}">
+                </div>
+            </div>
             <div class="edit-actions">
                 <button class="btn btn-secondary btn-sm btn-cancel-edit">取消</button>
                 <button class="btn btn-primary btn-sm btn-save-edit" style="width:auto">保存</button>
@@ -483,11 +620,15 @@ window.app = {
         panel.querySelector('.btn-cancel-edit').addEventListener('click', () => panel.remove());
         panel.querySelector('.btn-save-edit').addEventListener('click', async () => {
             try {
+                const dueDateVal = document.getElementById('edit-due-date').value;
+                const dueTimeVal = document.getElementById('edit-due-time').value;
                 await api.updateTask(taskId, {
-                    title: document.getElementById('edit-title').value,
+                    title:       document.getElementById('edit-title').value,
                     description: document.getElementById('edit-desc').value,
-                    category: document.getElementById('edit-cat').value,
-                    quadrant: parseInt(document.getElementById('edit-quad').value),
+                    category:    document.getElementById('edit-cat').value,
+                    quadrant:    parseInt(document.getElementById('edit-quad').value),
+                    due_date:    dueDateVal || '',    // 传空字符串清除
+                    due_time:    dueTimeVal || '',    // 传空字符串清除
                 });
                 toast.success('任务已更新');
                 panel.remove();
@@ -500,11 +641,30 @@ window.app = {
 
     async handleAddTask(e) {
         e.preventDefault();
+
+        // 收集提醒时间多选值
+        const checkedReminders = [...document.querySelectorAll('#reminder-options input:checked')]
+            .map(cb => cb.value);
+        const remindersJson = checkedReminders.length > 0 ? JSON.stringify(checkedReminders) : null;
+
+        // 收集自动升级单选值
+        const autoUrgentEl = document.querySelector('input[name="auto-urgent"]:checked');
+        const autoUrgentVal = autoUrgentEl && autoUrgentEl.value ? parseInt(autoUrgentEl.value) : null;
+
+        const recRule = document.getElementById('new-recurrence-rule')?.value || null;
+        const recEndDate = document.getElementById('new-recurrence-end-date')?.value || null;
+
         const data = {
-            title:       document.getElementById('new-title').value.trim(),
-            description: document.getElementById('new-desc').value.trim(),
-            category:    document.getElementById('new-cat').value,
-            quadrant:    parseInt(document.getElementById('new-quad').value),
+            title:               document.getElementById('new-title').value.trim(),
+            description:         document.getElementById('new-desc').value.trim(),
+            category:            document.getElementById('new-cat').value,
+            quadrant:            parseInt(document.getElementById('new-quad').value),
+            due_date:            document.getElementById('new-due-date')?.value || null,
+            due_time:            document.getElementById('new-due-time')?.value || null,
+            reminders:           remindersJson,
+            auto_urgent_minutes: autoUrgentVal,
+            recurrence_rule:     recRule,
+            recurrence_end_date: recEndDate,
         };
         if (!data.title) return toast.error('请输入任务标题');
 
@@ -514,17 +674,16 @@ window.app = {
             toast.success('任务已添加 ✅');
             document.getElementById('add-task-form').reset();
 
-            // 显示刚创建的任务预览
             const resultEl = document.getElementById('add-task-result');
             if (resultEl) {
                 const qLabel = QUADRANT_LABELS[data.quadrant] || '';
+                const dueInfo = data.due_date ? ` · 截止: ${data.due_date}${data.due_time ? ' ' + data.due_time : ''}` : '';
                 resultEl.innerHTML = `<div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px 18px;border-left:4px solid var(--primary);animation:fadeInUp 0.3s ease">
                     <div style="font-weight:700;margin-bottom:4px">✅ 已成功添加任务</div>
-                    <div style="font-size:.85rem;color:var(--text-secondary)">${esc(data.title)} · ${esc(data.category)} · ${qLabel}</div>
+                    <div style="font-size:.85rem;color:var(--text-secondary)">${esc(data.title)} · ${esc(data.category)} · ${qLabel}${esc(dueInfo)}</div>
                 </div>`;
                 setTimeout(() => { resultEl.innerHTML = ''; }, 4000);
             }
-
             await this.refresh();
         } catch (err) { toast.error(err.message); }
     },
@@ -631,6 +790,119 @@ window.app = {
                 </div>`;
             }).join('');
         } catch (err) { console.error(err); }
+    },
+
+    // ── 日程概览 ─────────────────────────────────────────────────
+
+    /**
+     * 加载并渲染日程概览板块（今日 / 本周 / 逾期）
+     * 调用 GET /api/tasks/schedule，然后分别渲染三个区域
+     */
+    async loadSchedule() {
+        try {
+            const data = await api.getSchedule();
+
+            // ── 今日任务 ──────────────────────────────────────────
+            const todayList = document.getElementById('today-tasks-list');
+            const todayCount = document.getElementById('today-count');
+            if (todayList && todayCount) {
+                todayCount.textContent = data.today.length;
+                if (data.today.length === 0) {
+                    todayList.innerHTML = '<div class="schedule-empty">今日暂无截止任务 🎉</div>';
+                } else {
+                    todayList.innerHTML = data.today.map(t => this._renderScheduleTask(t, false)).join('');
+                }
+            }
+
+            // ── 本周任务（按日期分组） ─────────────────────────────
+            const weekList = document.getElementById('week-tasks-list');
+            const weekCount = document.getElementById('week-count');
+            if (weekList && weekCount) {
+                const weekTasks = Object.values(data.this_week).flat();
+                weekCount.textContent = weekTasks.length;
+                if (weekTasks.length === 0) {
+                    weekList.innerHTML = '<div class="schedule-empty">本周暂无截止任务</div>';
+                } else {
+                    let weekHtml = '';
+                    // 按日期分组渲染
+                    for (const [dateStr, tasks] of Object.entries(data.this_week)) {
+                        const dateLabel = this._formatWeekDate(dateStr);
+                        weekHtml += `<div class="schedule-date-group">${dateLabel}</div>`;
+                        weekHtml += tasks.map(t => this._renderScheduleTask(t, false)).join('');
+                    }
+                    weekList.innerHTML = weekHtml;
+                }
+            }
+
+            // ── 逾期任务 ──────────────────────────────────────────
+            const overdueList = document.getElementById('overdue-tasks-list');
+            const overdueCount = document.getElementById('overdue-count');
+            const overdueAlert = document.getElementById('overdue-alert');
+            const overdueAlertText = document.getElementById('overdue-alert-text');
+            if (overdueList && overdueCount) {
+                overdueCount.textContent = data.overdue.length;
+                if (data.overdue.length === 0) {
+                    overdueList.innerHTML = '<div class="schedule-empty">暂无逾期任务 ✅</div>';
+                    overdueAlert?.classList.add('hidden');
+                } else {
+                    overdueList.innerHTML = data.overdue.map(t => this._renderScheduleTask(t, true)).join('');
+                    // 显示逾期警告横幅
+                    if (overdueAlert) {
+                        overdueAlert.classList.remove('hidden');
+                        if (overdueAlertText) {
+                            overdueAlertText.textContent = `您有 ${data.overdue.length} 条逾期未完成的任务`;
+                        }
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('加载日程概览失败:', err);
+        }
+    },
+
+    /**
+     * 渲染单条日程任务卡片
+     * @param {object} t - 任务对象（含 remaining_desc 字段）
+     * @param {boolean} isOverdue - 是否为逾期任务（控制高亮样式）
+     */
+    _renderScheduleTask(t, isOverdue) {
+        const catColor = this._getCatColor(t.category);
+        const qLabel = QUADRANT_LABELS[t.quadrant] || '';
+        const overdueClass = isOverdue ? ' schedule-task-overdue' : '';
+        const overdueIcon = isOverdue ? '⚠️ ' : '';
+        const timeStr = t.due_time ? ` ${t.due_time}` : '';
+        const remainStr = t.remaining_desc ? ` · ${t.remaining_desc}` : '';
+
+        let recBadge = '';
+        if (t.recurrence_rule) {
+            recBadge = `<span style="font-size:.7rem;color:var(--text-secondary);margin-left:4px;" title="重复任务">🔄</span>`;
+        }
+
+        return `<div class="schedule-task${overdueClass}">
+            <div class="schedule-task-title">${overdueIcon}${esc(t.title)}${recBadge}</div>
+            <div class="schedule-task-meta">
+                <span style="background:${catColor}22;color:${catColor};border-radius:50px;padding:1px 8px;font-size:.7rem;font-weight:600">
+                    ${esc(t.category)}
+                </span>
+                <span class="schedule-task-time">${t.due_date}${timeStr}${remainStr}</span>
+                <span style="color:var(--text-muted);font-size:.7rem">${qLabel}</span>
+            </div>
+        </div>`;
+    },
+
+    /**
+     * 格式化本周日期标签，如 "今天 (3/30)" ，"明天 (3/31)"，"周三 (4/2)"
+     */
+    _formatWeekDate(dateStr) {
+        const today = new Date();
+        const d = new Date(dateStr + 'T00:00:00');
+        const todayStr = today.toISOString().slice(0, 10);
+        const tomorrowStr = new Date(today.getTime() + 86400000).toISOString().slice(0, 10);
+        const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const mStr = `${d.getMonth() + 1}/${d.getDate()}`;
+        if (dateStr === todayStr) return `📌 今天 (${mStr})`;
+        if (dateStr === tomorrowStr) return `⏭️ 明天 (${mStr})`;
+        return `${weekDays[d.getDay()]} (${mStr})`;
     },
 
     // ── 四象限拖拽视图 ───────────────────────────────────────────
