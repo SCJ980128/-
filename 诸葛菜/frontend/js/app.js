@@ -213,6 +213,25 @@ window.app = {
         // 日程刷新按钮
         document.getElementById('btn-refresh-schedule')?.addEventListener('click', () => this.loadSchedule());
 
+        // 日程概览标题点击跳转日历视图
+        document.querySelector('.schedule-title')?.addEventListener('click', () => {
+            this._switchTab('tab-calendar');
+        });
+
+        // 快捷操作入口 + 数字卡片跳转
+        document.querySelectorAll('[data-goto]').forEach(el => {
+            el.addEventListener('click', () => {
+                const target = el.dataset.goto;
+                // 如果是任务列表并带筛选条件
+                if (target === 'tab-tasks' && el.dataset.filterStatus !== undefined) {
+                    const filterVal = el.dataset.filterStatus;
+                    const filterSelect = document.getElementById('filter-status');
+                    if (filterSelect) filterSelect.value = filterVal;
+                }
+                this._switchTab(target);
+            });
+        });
+
         // 任务列表 子Tab（全部 / 今日 / 本周）
         document.querySelectorAll('.sub-tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -225,6 +244,12 @@ window.app = {
 
         // 登录后立即检查并启动5分钟定时自动升级
         this._startUrgentChecker();
+    },
+
+    /** 统一 Tab 切换工具方法 */
+    _switchTab(tabId) {
+        const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+        if (btn) btn.click();
     },
 
     // 子 Tab 状态（'all' | 'today' | 'week'）
@@ -283,12 +308,27 @@ window.app = {
             dateEl.textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${weekDay}`;
         }
 
-        // 数字卡
-        const setNum = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setNum('dash-total', total);
-        setNum('dash-todo', todo);
-        setNum('dash-doing', doing);
-        setNum('dash-done', done);
+        // 数字卡(带动画滚动)
+        const animateNum = (id, val) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const start = parseInt(el.textContent) || 0;
+            if (start === val) return;
+            const duration = 500;
+            const startTime = performance.now();
+            const step = (now) => {
+                const progress = Math.min((now - startTime) / duration, 1);
+                // easeOutQuad
+                const ease = 1 - (1 - progress) * (1 - progress);
+                el.textContent = Math.round(start + (val - start) * ease);
+                if (progress < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        };
+        animateNum('dash-total', total);
+        animateNum('dash-todo', todo);
+        animateNum('dash-doing', doing);
+        animateNum('dash-done', done);
 
         // 完成率
         const pctEl = document.getElementById('dash-pct');
@@ -858,6 +898,33 @@ window.app = {
         } catch (err) {
             console.error('加载日程概览失败:', err);
         }
+
+        // 绑定日程卡片快速操作按钮事件
+        this._bindScheduleActions();
+    },
+
+    /** 绑定日程概览中任务卡片的快速操作按钮 */
+    _bindScheduleActions() {
+        // 完成按钮
+        document.querySelectorAll('.btn-sch-complete').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const taskId = btn.dataset.taskId;
+                try {
+                    await api.updateTask(taskId, { status: '已完成' });
+                    toast.success('任务已完成 ✅');
+                    await this.refresh();
+                } catch (err) { toast.error(err.message); }
+            });
+        });
+
+        // 查看按钮（跳转到任务列表Tab）
+        document.querySelectorAll('.btn-sch-view').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this._switchTab('tab-tasks');
+            });
+        });
     },
 
     /**
@@ -878,6 +945,13 @@ window.app = {
             recBadge = `<span style="font-size:.7rem;color:var(--text-secondary);margin-left:4px;" title="重复任务">🔄</span>`;
         }
 
+        // 快速操作按钮（完成 / 查看）
+        const actionBtns = t.status !== '已完成' ? `
+            <div class="schedule-task-actions">
+                <button class="btn-sch-complete" data-task-id="${t.id}" title="标记完成">✅ 完成</button>
+                <button class="btn-sch-view" data-task-id="${t.id}" title="在任务列表中查看">🔍 查看</button>
+            </div>` : '';
+
         return `<div class="schedule-task${overdueClass}">
             <div class="schedule-task-title">${overdueIcon}${esc(t.title)}${recBadge}</div>
             <div class="schedule-task-meta">
@@ -887,6 +961,7 @@ window.app = {
                 <span class="schedule-task-time">${t.due_date}${timeStr}${remainStr}</span>
                 <span style="color:var(--text-muted);font-size:.7rem">${qLabel}</span>
             </div>
+            ${actionBtns}
         </div>`;
     },
 

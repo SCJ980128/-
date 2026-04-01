@@ -894,11 +894,32 @@ html, body {
     box-shadow: var(--shadow);
     transition: var(--transition);
     border-top: 4px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.dash-num-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(102, 126, 234, 0.06));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
 }
 
 .dash-num-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
+}
+
+.dash-num-card:hover::after {
+    opacity: 1;
+}
+
+.dash-num-card:active {
+    transform: translateY(-2px) scale(0.98);
 }
 
 .dash-total  { border-top-color: var(--primary); }
@@ -920,6 +941,21 @@ html, body {
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-muted);
+}
+
+.dash-num-hint {
+    font-size: 0.7rem;
+    color: var(--primary);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.25s ease;
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+.dash-num-card:hover .dash-num-hint {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 /* 完成率进度条 */
@@ -999,6 +1035,11 @@ html, body {
 @media (max-width: 900px) {
     .dashboard-numbers { grid-template-columns: repeat(2, 1fr); }
     .dashboard-charts { grid-template-columns: 1fr; }
+    .quick-actions { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .quick-actions { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1736,4 +1777,304 @@ html, body {
     height: 14px;
     accent-color: var(--primary);
     cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   快捷操作入口
+   ═══════════════════════════════════════════════════════════════════ */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.quick-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+}
+
+.quick-action-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: inherit;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.quick-action-card:hover::before {
+    opacity: 0.15;
+}
+
+.quick-action-card:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.qa-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+    z-index: 1;
+    transition: transform 0.3s ease;
+}
+
+.quick-action-card:hover .qa-icon {
+    transform: scale(1.15);
+}
+
+.qa-text {
+    font-size: 0.8rem;
+    font-weight: 700;
+    z-index: 1;
+    letter-spacing: 0.02em;
+}
+
+/* 各功能模块特色渐变 */
+.qa-add {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    color: #2e7d32;
+    border: 1.5px solid #a5d6a7;
+}
+.qa-add::before { background: #2e7d32; }
+
+.qa-quadrant {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    color: #e65100;
+    border: 1.5px solid #ffcc80;
+}
+.qa-quadrant::before { background: #e65100; }
+
+.qa-calendar {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    color: #1565c0;
+    border: 1.5px solid #90caf9;
+}
+.qa-calendar::before { background: #1565c0; }
+
+.qa-export {
+    background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+    color: #7b1fa2;
+    border: 1.5px solid #ce93d8;
+}
+.qa-export::before { background: #7b1fa2; }
+
+.qa-history {
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+    color: #c62828;
+    border: 1.5px solid #ef9a9a;
+}
+.qa-history::before { background: #c62828; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   首页入场动画（交错）
+   ═══════════════════════════════════════════════════════════════════ */
+
+@keyframes dashFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#tab-home.active .dashboard-welcome {
+    animation: dashFadeInUp 0.5s ease both;
+}
+
+#tab-home.active .dash-num-card:nth-child(1) { animation: dashFadeInUp 0.45s ease 0.05s both; }
+#tab-home.active .dash-num-card:nth-child(2) { animation: dashFadeInUp 0.45s ease 0.10s both; }
+#tab-home.active .dash-num-card:nth-child(3) { animation: dashFadeInUp 0.45s ease 0.15s both; }
+#tab-home.active .dash-num-card:nth-child(4) { animation: dashFadeInUp 0.45s ease 0.20s both; }
+
+#tab-home.active .quick-action-card:nth-child(1) { animation: dashFadeInUp 0.4s ease 0.12s both; }
+#tab-home.active .quick-action-card:nth-child(2) { animation: dashFadeInUp 0.4s ease 0.16s both; }
+#tab-home.active .quick-action-card:nth-child(3) { animation: dashFadeInUp 0.4s ease 0.20s both; }
+#tab-home.active .quick-action-card:nth-child(4) { animation: dashFadeInUp 0.4s ease 0.24s both; }
+#tab-home.active .quick-action-card:nth-child(5) { animation: dashFadeInUp 0.4s ease 0.28s both; }
+
+#tab-home.active .dashboard-progress-card {
+    animation: dashFadeInUp 0.5s ease 0.25s both;
+}
+
+#tab-home.active .dashboard-chart-card:nth-child(1) { animation: dashFadeInUp 0.45s ease 0.30s both; }
+#tab-home.active .dashboard-chart-card:nth-child(2) { animation: dashFadeInUp 0.45s ease 0.35s both; }
+#tab-home.active .dashboard-chart-card:nth-child(3) { animation: dashFadeInUp 0.45s ease 0.40s both; }
+
+#tab-home.active .schedule-overview {
+    animation: dashFadeInUp 0.5s ease 0.45s both;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   日程任务快速操作（首页日程概览中的状态按钮）
+   ═══════════════════════════════════════════════════════════════════ */
+
+.schedule-task {
+    position: relative;
+}
+
+.schedule-task-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.2s ease;
+}
+
+.schedule-task:hover .schedule-task-actions {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.schedule-task-actions button {
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.schedule-task-actions button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(102, 126, 234, 0.08);
+}
+
+.schedule-task-actions button.btn-sch-complete {
+    border-color: #21c354;
+    color: #21c354;
+}
+
+.schedule-task-actions button.btn-sch-complete:hover {
+    background: rgba(33, 195, 84, 0.1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   欢迎区增强（节日氛围粒子光效）
+   ═══════════════════════════════════════════════════════════════════ */
+
+.dashboard-welcome {
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-welcome::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.dashboard-welcome::after {
+    content: '';
+    position: absolute;
+    bottom: -40%;
+    left: -20%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   图表卡片增强
+   ═══════════════════════════════════════════════════════════════════ */
+
+.dashboard-chart-card {
+    transition: var(--transition);
+}
+
+.dashboard-chart-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   进度条完成度色彩
+   ═══════════════════════════════════════════════════════════════════ */
+
+.dashboard-progress-fill {
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255,255,255,0.3) 50%,
+        transparent 100%
+    );
+    animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   日程概览标题区点击跳转日历
+   ═══════════════════════════════════════════════════════════════════ */
+
+.schedule-section-header {
+    cursor: default;
+}
+
+.schedule-header .schedule-title {
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.schedule-header .schedule-title:hover {
+    color: var(--primary);
+}
+
+/* 按钮轮廓样式 */
+.btn-outline {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+}
+
+.btn-outline:hover {
+    background: var(--bg);
+    border-color: var(--primary);
+    color: var(--primary);
 }

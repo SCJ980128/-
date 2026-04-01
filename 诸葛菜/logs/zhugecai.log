@@ -13737,3 +13737,167 @@
 2026-03-30 22:31:50 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
 2026-03-30 22:31:50 | INFO     | tasks.py:296 | 查询到 10 条任务
 2026-03-30 22:31:50 | INFO     | db.py:72 | 数据库连接已关闭
+2026-03-30 22:49:24 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-01 19:22:07 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-01 19:22:07 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-01 19:22:07 | INFO     | db.py:84 | 开始初始化数据库...
+2026-04-01 19:22:07 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:07 | INFO     | db.py:222 | 数据库初始化完成 (表: users, tasks, task_history, categories)
+2026-04-01 19:22:07 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-01 19:22:10 | WARNING  | auth.py:78 | Token 已过期
+2026-04-01 19:22:10 | WARNING  | auth.py:78 | Token 已过期
+2026-04-01 19:22:17 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | auth.py:179 | 用户登录成功: username=shu, user_id=4
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | tasks.py:771 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | tasks.py:310 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-01 19:22:17 | INFO     | tasks.py:646 | 查询统计数据: user_id=4
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | tasks.py:263 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-01 19:22:17 | INFO     | tasks.py:465 | 日程概览查询: user_id=4
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | tasks.py:812 | 查询到 3 条历史记录
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | tasks.py:296 | 查询到 11 条任务
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | tasks.py:678 | 统计查询完成: user_id=4, total=11
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | tasks.py:343 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-01 19:22:17 | INFO     | tasks.py:531 | 日程概览: 今日=0条, 本周=3条, 逾期=2条
+2026-04-01 19:22:17 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:22:17 | INFO     | tasks.py:824 | 同步重复任务: user_id=4
+2026-04-01 19:22:17 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:22:17 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:22:17 | INFO     | tasks.py:900 | 同步重复任务完成, user_id=4, 追加了 0 条记录
+2026-04-01 19:27:11 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:27:11 | INFO     | tasks.py:559 | 自动升级紧急任务检查: user_id=4
+2026-04-01 19:27:11 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:27:11 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:27:11 | INFO     | tasks.py:613 | 自动升级完成: 共升级 0 条任务
+2026-04-01 19:28:40 | WARNING  | auth.py:78 | Token 已过期
+2026-04-01 19:28:40 | WARNING  | auth.py:78 | Token 已过期
+2026-04-01 19:29:08 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:29:08 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:29:08 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:29:08 | WARNING  | auth.py:175 | 登录失败: 用户名或密码错误, username=shu
+2026-04-01 19:29:29 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:29:29 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:29:29 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:29:29 | WARNING  | auth.py:175 | 登录失败: 用户名或密码错误, username=shu
+2026-04-01 19:29:55 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:29:55 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:29:55 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:29:55 | WARNING  | auth.py:175 | 登录失败: 用户名或密码错误, username=shu
+2026-04-01 19:30:24 | INFO     | auth.py:131 | 收到用户注册请求: username=shu
+2026-04-01 19:30:24 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:25 | WARNING  | auth.py:146 | 注册失败: 用户名已存在, username=shu
+2026-04-01 19:30:25 | ERROR    | db.py:67 | 数据库操作异常，执行回滚: 400: 该用户名已被注册
+2026-04-01 19:30:25 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:44 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:30:44 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:44 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:44 | WARNING  | auth.py:175 | 登录失败: 用户名或密码错误, username=shu
+2026-04-01 19:30:49 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:30:49 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:49 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:49 | WARNING  | auth.py:175 | 登录失败: 用户名或密码错误, username=shu
+2026-04-01 19:30:54 | INFO     | auth.py:165 | 收到用户登录请求: username=shu
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | auth.py:179 | 用户登录成功: username=shu, user_id=4
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | tasks.py:559 | 自动升级紧急任务检查: user_id=4
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | tasks.py:613 | 自动升级完成: 共升级 0 条任务
+2026-04-01 19:30:54 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | tasks.py:646 | 查询统计数据: user_id=4
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | tasks.py:310 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | tasks.py:343 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | tasks.py:678 | 统计查询完成: user_id=4, total=11
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | tasks.py:263 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-01 19:30:54 | INFO     | tasks.py:771 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | tasks.py:296 | 查询到 11 条任务
+2026-04-01 19:30:54 | INFO     | tasks.py:812 | 查询到 3 条历史记录
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | tasks.py:465 | 日程概览查询: user_id=4
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | tasks.py:531 | 日程概览: 今日=0条, 本周=3条, 逾期=2条
+2026-04-01 19:30:54 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:30:54 | INFO     | tasks.py:824 | 同步重复任务: user_id=4
+2026-04-01 19:30:54 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:30:54 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:30:54 | INFO     | tasks.py:900 | 同步重复任务完成, user_id=4, 追加了 0 条记录
+2026-04-01 19:31:15 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:15 | INFO     | tasks.py:263 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=2026-03-01, end_date=2026-05-31
+2026-04-01 19:31:15 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:15 | INFO     | tasks.py:296 | 查询到 11 条任务
+2026-04-01 19:31:15 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | tasks.py:310 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-01 19:31:18 | INFO     | tasks.py:646 | 查询统计数据: user_id=4
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | tasks.py:343 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | tasks.py:678 | 统计查询完成: user_id=4, total=11
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | tasks.py:263 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-01 19:31:18 | INFO     | tasks.py:771 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | tasks.py:296 | 查询到 11 条任务
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | tasks.py:812 | 查询到 3 条历史记录
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | tasks.py:465 | 日程概览查询: user_id=4
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-01 19:31:18 | INFO     | tasks.py:531 | 日程概览: 今日=0条, 本周=3条, 逾期=2条
+2026-04-01 19:31:18 | INFO     | auth.py:75 | Token 验证成功, user_id=4
+2026-04-01 19:31:18 | INFO     | tasks.py:263 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=2026-03-01, end_date=2026-05-31
+2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-01 19:31:18 | INFO     | tasks.py:296 | 查询到 11 条任务
+2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭

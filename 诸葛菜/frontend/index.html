@@ -141,25 +141,53 @@
 
             <!-- 数字概览 -->
             <div class="dashboard-numbers">
-                <div class="dash-num-card dash-total">
+                <div class="dash-num-card dash-total" data-goto="tab-tasks" data-filter-status="" title="查看全部任务">
                     <div class="dash-num-icon">📋</div>
                     <div class="dash-num-value" id="dash-total">0</div>
                     <div class="dash-num-label">总任务</div>
+                    <div class="dash-num-hint">点击查看 →</div>
                 </div>
-                <div class="dash-num-card dash-todo">
+                <div class="dash-num-card dash-todo" data-goto="tab-tasks" data-filter-status="uncompleted" title="查看待办任务">
                     <div class="dash-num-icon">📝</div>
                     <div class="dash-num-value" id="dash-todo">0</div>
                     <div class="dash-num-label">待办</div>
+                    <div class="dash-num-hint">点击查看 →</div>
                 </div>
-                <div class="dash-num-card dash-doing">
+                <div class="dash-num-card dash-doing" data-goto="tab-tasks" data-filter-status="进行中" title="查看进行中任务">
                     <div class="dash-num-icon">🔄</div>
                     <div class="dash-num-value" id="dash-doing">0</div>
                     <div class="dash-num-label">进行中</div>
+                    <div class="dash-num-hint">点击查看 →</div>
                 </div>
-                <div class="dash-num-card dash-done">
+                <div class="dash-num-card dash-done" data-goto="tab-tasks" data-filter-status="已完成" title="查看已完成任务">
                     <div class="dash-num-icon">✅</div>
                     <div class="dash-num-value" id="dash-done">0</div>
                     <div class="dash-num-label">已完成</div>
+                    <div class="dash-num-hint">点击查看 →</div>
+                </div>
+            </div>
+
+            <!-- 快捷操作入口 -->
+            <div class="quick-actions">
+                <div class="quick-action-card qa-add" data-goto="tab-add">
+                    <div class="qa-icon">➕</div>
+                    <div class="qa-text">添加任务</div>
+                </div>
+                <div class="quick-action-card qa-quadrant" data-goto="tab-quadrant">
+                    <div class="qa-icon">🎯</div>
+                    <div class="qa-text">四象限视图</div>
+                </div>
+                <div class="quick-action-card qa-calendar" data-goto="tab-calendar">
+                    <div class="qa-icon">📅</div>
+                    <div class="qa-text">日历视图</div>
+                </div>
+                <div class="quick-action-card qa-export" data-goto="tab-export">
+                    <div class="qa-icon">📥</div>
+                    <div class="qa-text">导出数据</div>
+                </div>
+                <div class="quick-action-card qa-history" data-goto="tab-history">
+                    <div class="qa-icon">🏆</div>
+                    <div class="qa-text">完成历史</div>
                 </div>
             </div>
 
@@ -191,17 +219,17 @@
                 </div>
             </div>
 
-            <!-- 日程概览板块（新增） -->
+            <!-- 日程概览板块 -->
             <div class="schedule-overview">
                 <div class="schedule-header">
                     <h3 class="schedule-title">📅 日程概览</h3>
                     <button class="btn btn-secondary btn-sm" id="btn-refresh-schedule">↻ 刷新</button>
                 </div>
 
-                <!-- 逃期任务警示区 -->
+                <!-- 逾期任务警示区 -->
                 <div id="overdue-alert" class="overdue-alert hidden">
                     <span class="overdue-icon">⚠️</span>
-                    <span id="overdue-alert-text">您有只逆期未完成的任务</span>
+                    <span id="overdue-alert-text">您有逾期未完成的任务</span>
                 </div>
 
                 <!-- 三块概览卡片 -->
@@ -230,15 +258,15 @@
                         </div>
                     </div>
 
-                    <!-- 逃期任务 -->
+                    <!-- 逾期任务 -->
                     <div class="schedule-section">
                         <div class="schedule-section-header">
                             <span class="schedule-section-icon">🔴</span>
-                            <span class="schedule-section-title">逃期任务</span>
+                            <span class="schedule-section-title">逾期任务</span>
                             <span class="schedule-count overdue-count" id="overdue-count">0</span>
                         </div>
                         <div id="overdue-tasks-list" class="schedule-task-list">
-                            <div class="schedule-empty">暂无逃期任务 ✅</div>
+                            <div class="schedule-empty">暂无逾期任务 ✅</div>
                         </div>
                     </div>
                 </div>
