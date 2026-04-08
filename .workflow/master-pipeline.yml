@@ -1,50 +1,105 @@
 version: '1.0'
 name: master-pipeline
 displayName: MasterPipeline
+
 stages:
   - stage:
-      name: compile
-      displayName: 编译
+      name: build_and_package
+      displayName: BuildAndPackage
       steps:
         - step: build@python
-          name: build_python
-          displayName: Python 构建
+          name: build_zip_artifact
+          displayName: BuildZipArtifact
           pythonVersion: '3.9'
           artifacts:
             - name: BUILD_ARTIFACT
               path:
-                - ./
+                - ./ci-dist
           commands: |
             set -e
             export LANG=en_US.UTF-8
             python3 -m pip install --upgrade pip
             pip3 config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-            (
-              cd 诸葛菜
-              mkdir -p .pytest-tmp
-              export TMPDIR="$(pwd)/.pytest-tmp"
-              export TEMP="$TMPDIR"
-              export TMP="$TMPDIR"
-              python3 -m pip install -r backend/requirements.txt pytest httpx
-              python3 -m pytest tests/unit --tb=short -q
-            )
+
+            PROJECT_DIR="$(git -c core.quotepath=false ls-files -- '*/backend/main.py' | sed -n '1s#/backend/main.py$##p')"
+            if [ -z "$PROJECT_DIR" ]; then
+              echo "Unable to locate Zhugecai project directory."
+              exit 1
+            fi
+
+            cd "$PROJECT_DIR"
+            rm -rf .pytest-tmp
+            mkdir -p .pytest-tmp
+            export TMPDIR="$(pwd)/.pytest-tmp"
+            export TEMP="$TMPDIR"
+            export TMP="$TMPDIR"
+
+            python3 -m pip install -r backend/requirements.txt pytest httpx
+            python3 -m compileall -q backend tests
+            python3 -m pytest tests/unit --tb=short -q --basetemp .pytest-tmp/run
+
+            cd ..
+            rm -rf ci-dist
+            mkdir -p ci-dist
+
+            BUILD_NO="${GITEE_PIPELINE_BUILD_NUMBER:-$(date +%Y%m%d%H%M%S)}"
+            ZIP_PATH="ci-dist/zhugecai-${BUILD_NO}.zip"
+
+            python3 - "$PROJECT_DIR" "$ZIP_PATH" <<'PY'
+            from pathlib import Path
+            import sys
+            import zipfile
+
+            source = Path(sys.argv[1])
+            target = Path(sys.argv[2])
+
+            exclude_dir_names = {
+                "__pycache__",
+                ".pytest_cache",
+                ".pytest-tmp",
+                "coverage_html",
+                ".mypy_cache",
+                ".ruff_cache",
+                ".tox",
+                ".nox",
+                ".venv",
+                "venv",
+                "env",
+                "ENV",
+                "logs",
+            }
+            exclude_file_names = {
+                ".coverage",
+                "productivity_manager.db",
+            }
+            exclude_suffixes = {
+                ".pyc",
+                ".pyo",
+                ".log",
+            }
+
+            with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                for path in sorted(source.rglob("*")):
+                    rel = path.relative_to(source.parent)
+                    if any(part in exclude_dir_names for part in rel.parts):
+                        continue
+                    if path.name in exclude_file_names or path.suffix in exclude_suffixes:
+                        continue
+                    if path.is_file():
+                        zf.write(path, rel.as_posix())
+
+            print(target)
+            PY
+
+            ls -lh ci-dist
+
         - step: publish@general_artifacts
-          name: publish_general_artifacts
-          displayName: 上传制品
+          name: upload_zip_artifact
+          displayName: UploadZipArtifact
           dependArtifact: BUILD_ARTIFACT
           artifactRepository: default
-          artifactName: output
-          dependsOn: build_python
-  - stage:
-      name: release
-      displayName: 发布
-      steps:
-        - step: publish@release_artifacts
-          name: publish_release_artifacts
-          displayName: 发布
-          dependArtifact: output
-          version: '1.0.0.0'
-          autoIncrement: true
+          artifactName: zhugecai-main
+
 triggers:
   push:
     branches:

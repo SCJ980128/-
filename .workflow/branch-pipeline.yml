@@ -1,29 +1,39 @@
 version: '1.0'
 name: branch-pipeline
 displayName: BranchPipeline
+
 stages:
   - stage:
-      name: compile
-      displayName: 编译
+      name: quick_check
+      displayName: BranchQuickCheck
       steps:
         - step: build@python
-          name: build_python
-          displayName: Python 构建
+          name: branch_smoke_test
+          displayName: BranchSmokeTest
           pythonVersion: '3.9'
           commands: |
             set -e
             export LANG=en_US.UTF-8
             python3 -m pip install --upgrade pip
             pip3 config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-            (
-              cd 诸葛菜
-              mkdir -p .pytest-tmp
-              export TMPDIR="$(pwd)/.pytest-tmp"
-              export TEMP="$TMPDIR"
-              export TMP="$TMPDIR"
-              python3 -m pip install -r backend/requirements.txt pytest httpx
-              python3 -m pytest tests/unit --tb=short -q
-            )
+
+            PROJECT_DIR="$(git -c core.quotepath=false ls-files -- '*/backend/main.py' | sed -n '1s#/backend/main.py$##p')"
+            if [ -z "$PROJECT_DIR" ]; then
+              echo "Unable to locate Zhugecai project directory."
+              exit 1
+            fi
+
+            cd "$PROJECT_DIR"
+            rm -rf .pytest-tmp
+            mkdir -p .pytest-tmp
+            export TMPDIR="$(pwd)/.pytest-tmp"
+            export TEMP="$TMPDIR"
+            export TMP="$TMPDIR"
+
+            python3 -m pip install -r backend/requirements.txt pytest httpx
+            python3 -m compileall -q backend tests
+            python3 -m pytest tests/unit --tb=short -q --basetemp .pytest-tmp/run
+
 triggers:
   push:
     branches:
