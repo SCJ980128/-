@@ -1,38 +1,40 @@
 version: '1.0'
-name: branch-pipeline
-displayName: BranchPipeline
+name: zhugecai-branch-pipeline
+displayName: zhugecai-branch-check
 
 stages:
   - stage:
-      name: quick_check
-      displayName: BranchQuickCheck
-      steps:
-        - step: build@python
-          name: branch_smoke_test
-          displayName: BranchSmokeTest
-          pythonVersion: '3.9'
-          commands: |
-            set -e
-            export LANG=en_US.UTF-8
-            python3 -m pip install --upgrade pip
-            pip3 config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+    name: branch_quick_check
+    displayName: branch-quick-check
+    trigger: auto
+    strategy: naturally
+    steps:
+      - step: build@python
+        name: branch_smoke_test
+        displayName: branch-smoke-test
+        pythonVersion: '3.9'
+        commands: |
+          set -e
+          export LANG=en_US.UTF-8
+          python3 -m pip install --upgrade pip --root-user-action=ignore
+          pip3 config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
-            PROJECT_DIR="$(git -c core.quotepath=false ls-files -- '*/backend/main.py' | sed -n '1s#/backend/main.py$##p')"
-            if [ -z "$PROJECT_DIR" ]; then
-              echo "Unable to locate Zhugecai project directory."
-              exit 1
-            fi
+          PROJECT_DIR="$(git -c core.quotepath=false ls-files -- '*/backend/main.py' | sed -n '1s#/backend/main.py$##p')"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Unable to locate Zhugecai project directory."
+            exit 1
+          fi
 
-            cd "$PROJECT_DIR"
-            rm -rf .pytest-tmp
-            mkdir -p .pytest-tmp
-            export TMPDIR="$(pwd)/.pytest-tmp"
-            export TEMP="$TMPDIR"
-            export TMP="$TMPDIR"
+          cd "$PROJECT_DIR"
+          rm -rf .pytest-tmp
+          mkdir -p .pytest-tmp
+          export TMPDIR="$(pwd)/.pytest-tmp"
+          export TEMP="$TMPDIR"
+          export TMP="$TMPDIR"
 
-            python3 -m pip install -r backend/requirements.txt pytest httpx
-            python3 -m compileall -q backend tests
-            python3 -m pytest tests/unit --tb=short -q --basetemp .pytest-tmp/run
+          python3 -m pip install --root-user-action=ignore -r backend/requirements.txt pytest httpx
+          python3 -m compileall -q backend tests
+          python3 -m pytest tests/unit --tb=short -q --basetemp .pytest-tmp/run
 
 triggers:
   push:

@@ -10,6 +10,7 @@ logger.py — 统一日志配置模块
 import logging
 import os
 from logging.handlers import RotatingFileHandler
+from typing import Optional
 
 # ── 日志常量 ──────────────────────────────────────────────────────
 _LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(filename)s:%(lineno)d | %(message)s"
@@ -24,8 +25,8 @@ _configured = False
 
 def setup_logging(
     level: int = logging.INFO,
-    log_dir: str | None = None,
-    log_file: str | None = None,
+    log_dir: Optional[str] = None,
+    log_file: Optional[str] = None,
 ) -> logging.Logger:
     """
     配置并返回项目根 logger ``zhugecai``。
