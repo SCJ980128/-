@@ -57,7 +57,8 @@ def verify_password(password: str, stored_hash: str) -> bool:
 def create_token(user_id: int, username: str) -> str:
     """生成 JWT Token。"""
     payload = {
-        "sub": user_id,
+        # Keep `sub` as a string for JWT spec compatibility and newer PyJWT versions.
+        "sub": str(user_id),
         "username": username,
         "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRE_HOURS),
     }
@@ -71,6 +72,11 @@ def get_current_user_id(credentials: HTTPAuthorizationCredentials = Depends(_sec
         user_id = payload.get("sub")
         if user_id is None:
             logger.warning("Token 解析失败: payload 中缺少 sub 字段")
+            raise HTTPException(status_code=401, detail="无效的认证令牌")
+        try:
+            user_id = int(user_id)
+        except (TypeError, ValueError):
+            logger.warning("Token 解析失败: sub 字段格式非法, sub=%r", user_id)
             raise HTTPException(status_code=401, detail="无效的认证令牌")
         logger.info("Token 验证成功, user_id=%s", user_id)
         return user_id
