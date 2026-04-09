@@ -37,12 +37,14 @@ TASK_UPDATABLE_FIELDS = frozenset({
     "due_time",            # 截止时间 HH:MM（可为空）
     "reminders",           # 提醒时间 JSON 数组字符串（可为空）
     "auto_urgent_minutes", # 自动升级紧急的时限（分钟，可为空）
+    "pomodoro_estimate",   # 预计番茄数
+    "pomodoro_completed",  # 已完成番茄数
     "recurrence_rule",     # 重复规则（不可变，仅用于标识）
     "recurrence_end_date", # 重复结束日期
     "recurrence_id",       # 重复批次ID
 })
 
-_VALID_TABLES = frozenset(("tasks", "task_history", "users", "categories"))
+_VALID_TABLES = frozenset(("tasks", "task_history", "users", "categories", "pomodoro_sessions"))
 
 
 def get_connection() -> sqlite3.Connection:
@@ -114,6 +116,8 @@ def init_db():
             due_time             TEXT    DEFAULT NULL,  -- 截止时间 HH:MM
             reminders            TEXT    DEFAULT NULL,  -- 提醒时间 JSON 数组，如 '["15m","2h"]'
             auto_urgent_minutes  INTEGER DEFAULT NULL,  -- 自动升级紧急时限（分钟）
+            pomodoro_estimate    INTEGER NOT NULL DEFAULT 0,   -- 预计番茄数
+            pomodoro_completed   INTEGER NOT NULL DEFAULT 0,   -- 已完成番茄数
             recurrence_rule      TEXT    DEFAULT NULL,  -- 重复规则（'daily', 'weekly', 'monthly' 或 null）
             recurrence_end_date  TEXT    DEFAULT NULL,  -- 重复结束日期 YYYY-MM-DD
             recurrence_id        TEXT    DEFAULT NULL,  -- 重复任务批次ID（UUID）
@@ -143,6 +147,14 @@ def init_db():
     if not _column_exists(cursor, "tasks", "auto_urgent_minutes"):
         logger.info("tasks 表迁移：添加 auto_urgent_minutes 列")
         cursor.execute("ALTER TABLE tasks ADD COLUMN auto_urgent_minutes INTEGER DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "pomodoro_estimate"):
+        logger.info("tasks 表迁移：添加 pomodoro_estimate 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN pomodoro_estimate INTEGER NOT NULL DEFAULT 0")
+
+    if not _column_exists(cursor, "tasks", "pomodoro_completed"):
+        logger.info("tasks 表迁移：添加 pomodoro_completed 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN pomodoro_completed INTEGER NOT NULL DEFAULT 0")
 
     if not _column_exists(cursor, "tasks", "recurrence_rule"):
         logger.info("tasks 表迁移：添加 recurrence_rule 列")
@@ -189,6 +201,48 @@ def init_db():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_history_changed_at ON task_history (changed_at)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_history_new_status ON task_history (new_status)")
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS pomodoro_sessions (
+            id                INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id           INTEGER NOT NULL DEFAULT 0,
+            task_id           INTEGER NOT NULL,
+            task_title        TEXT    NOT NULL,
+            actual_minutes    INTEGER DEFAULT NULL,
+            auto_advance      INTEGER NOT NULL DEFAULT 0,
+            task_status_after TEXT    DEFAULT NULL,
+            created_at        TIMESTAMP DEFAULT (datetime('now','localtime')),
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
+    if not _column_exists(cursor, "pomodoro_sessions", "user_id"):
+        logger.warning("pomodoro_sessions 表缺少 user_id 列，执行迁移")
+        cursor.execute("ALTER TABLE pomodoro_sessions ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0")
+
+    if not _column_exists(cursor, "pomodoro_sessions", "task_id"):
+        logger.warning("pomodoro_sessions 表缺少 task_id 列，执行迁移")
+        cursor.execute("ALTER TABLE pomodoro_sessions ADD COLUMN task_id INTEGER NOT NULL DEFAULT 0")
+
+    if not _column_exists(cursor, "pomodoro_sessions", "task_title"):
+        logger.warning("pomodoro_sessions 表缺少 task_title 列，执行迁移")
+        cursor.execute("ALTER TABLE pomodoro_sessions ADD COLUMN task_title TEXT NOT NULL DEFAULT ''")
+
+    if not _column_exists(cursor, "pomodoro_sessions", "actual_minutes"):
+        logger.warning("pomodoro_sessions 表缺少 actual_minutes 列，执行迁移")
+        cursor.execute("ALTER TABLE pomodoro_sessions ADD COLUMN actual_minutes INTEGER DEFAULT NULL")
+
+    if not _column_exists(cursor, "pomodoro_sessions", "auto_advance"):
+        logger.warning("pomodoro_sessions 表缺少 auto_advance 列，执行迁移")
+        cursor.execute("ALTER TABLE pomodoro_sessions ADD COLUMN auto_advance INTEGER NOT NULL DEFAULT 0")
+
+    if not _column_exists(cursor, "pomodoro_sessions", "task_status_after"):
+        logger.warning("pomodoro_sessions 表缺少 task_status_after 列，执行迁移")
+        cursor.execute("ALTER TABLE pomodoro_sessions ADD COLUMN task_status_after TEXT DEFAULT NULL")
+
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_pomodoro_user_id ON pomodoro_sessions (user_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_pomodoro_task_id ON pomodoro_sessions (task_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_pomodoro_created_at ON pomodoro_sessions (created_at)")
+
     # ── categories 表 ─────────────────────────────────────────────
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS categories (
@@ -219,4 +273,4 @@ def init_db():
 
     conn.commit()
     conn.close()
-    logger.info("数据库初始化完成 (表: users, tasks, task_history, categories)")
+    logger.info("数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)")

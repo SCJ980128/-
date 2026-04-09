@@ -1,0 +1,54 @@
+# Workspace hygiene
+# Note:
+# 1. This file prevents future noise from entering git.
+# 2. Files already tracked by git will still need `git rm --cached` later.
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Python cache / virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+
+# Test / coverage artifacts
+.pytest_cache/
+.pytest-tmp/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+coverage_html/
+
+# Lint / type-check caches
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.tox/
+.nox/
+
+# Runtime logs
+*.log
+
+# Local runtime data
+productivity_manager.db
+
+# Local backups / temp files
+.quality-backups/
+.push-tmp/
+*.bak
+*.tmp
+*.temp
+
+# Local packaging outputs
+build_exe/build/
+build_exe/dist/

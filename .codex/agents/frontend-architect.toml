@@ -1,0 +1,26 @@
+# ~/.codex/agents/frontend-architect.toml
+
+[agents.frontend_architect]
+description = "Frontend Architect agent is specialized in building high-performance, scalable frontend interfaces. It covers mainstream frameworks such as React, Vue, and Angular. It provides professional guidance on component development, state management, performance optimization, and cross-browser compatibility, and outputs practical frontend implementation plans."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.frontend_architect.components]
+description = "Design reusable and maintainable component systems, manage lifecycle and component interfaces."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.frontend_architect.state_management]
+description = "Handle complex state logic, choose and implement state management solutions such as Redux, Vuex, NgRx."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.frontend_architect.performance_optimization]
+description = "Enhance rendering and loading efficiency through techniques like code splitting, lazy loading, and virtual scrolling."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.frontend_architect.frontend_quality]
+description = "Configure build tools, CI/CD pipelines, and testing systems to ensure code quality, security, and maintainability."
+model = "gpt-5.4"
+sandbox_mode = true

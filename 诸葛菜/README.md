@@ -1,178 +1,237 @@
 # 🥬 诸葛菜 · 个人能效管理
 
-> 专注当下，掌控全局。一款基于 **Streamlit + SQLite** 的轻量个人任务管理工具。
+> 一款基于 **FastAPI + 原生 HTML/CSS/JS + SQLite** 的个人任务管理工具，围绕艾森豪威尔四象限法组织任务优先级。
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.32+-red?logo=streamlit)
-![SQLite](https://img.shields.io/badge/数据库-SQLite-lightblue?logo=sqlite)
-![License](https://img.shields.io/badge/License-MIT-green)
+当前仓库的默认主线已经从早期的 `Streamlit` 单体重构为 `FastAPI + H5` 前后端分离架构。`app.py` 仍保留在仓库中，但属于遗留实现，不再是默认启动入口。
 
----
+## 当前状态
 
-## 📸 界面预览
+- 当前主线版本：`v2.2`
+- 默认启动入口：`backend/main.py`
+- 默认访问地址：`http://localhost:8000`
+- 认证方式：`JWT`
+- 数据存储：`SQLite`
+- 日志输出：`logs/zhugecai.log`
 
-- 顶部展示总任务数、**按分类甜甜圈图**、**按象限甜甜圈图**（Plotly 交互图表）
-- 左侧侧边栏快速添加任务，支持分类 & 四象限选择
-- 主区域支持状态 / 分类 / 象限三重筛选，以及多维度分组展示
-- 网页背景使用品牌插画，主内容区半透明蒙版确保可读性
+## 架构概览
 
----
-
-## ✨ 功能一览
-
-| 功能模块 | 说明 |
-|---------|------|
-| **任务增删改查** | 添加、编辑、删除任务，即时写入 SQLite 数据库 |
-| **数据持久化** | 使用本地 SQLite 文件存储，刷新页面或重启后数据不丢失 |
-| **四象限管理** | 重要且紧急 🔴 / 重要不紧急 🟡 / 紧急不重要 🟢 / 不重要不紧急 ⚪ |
-| **任务分类** | 工作 💼 / 学习 📚 / 生活 🏠 / 健康 ❤️ |
-| **状态流转** | 待办 → 进行中 → 已完成，下拉框即改即存 |
-| **多维筛选** | 按状态、分类、象限三重条件组合过滤 |
-| **分组展示** | 按象限 / 按分类 / 按状态三种分组方式切换 |
-| **统计可视化** | 顶部 Plotly 甜甜圈图，直观展示各分类/象限任务占比 |
-| **标题验证** | 实时验证标题长度（2~50字符），超限给出错误/警告提示 |
-| **品牌背景** | 品牌插画作为网页背景，半透明蒙版保证内容可读性 |
-
----
-
-## 🗂️ 项目结构
-
-```
-诸葛菜/
-├── app.py                    # 主应用（Streamlit 页面 + 数据库操作）
-├── test_app_2.py             # 性能测试套件（12 个测试用例）
-├── productivity_manager.db   # SQLite 数据库（自动生成，首次启动创建）
-├── requirements.txt          # Python 依赖清单
-└── README.md                 # 项目说明文档
+```text
+Browser
+  └── frontend/index.html + css + js
+        ├── auth.js       登录/注册
+        ├── api.js        fetch 封装 + JWT 注入
+        ├── app.js        主应用逻辑
+        └── calendar.js   日历视图组件
+                 │
+                 ▼
+FastAPI (backend/main.py)
+  ├── auth.py            用户认证 / JWT / 资料管理
+  ├── tasks.py           任务 CRUD / 搜索 / 统计 / 导出 / 历史 / 日程 / 重复任务
+  ├── categories.py      自定义分类管理
+  ├── schemas.py         Pydantic 请求/响应模型
+  ├── db.py              SQLite 连接 / 建表 / 索引 / 迁移
+  └── logger.py          日志配置
+                 │
+                 ▼
+SQLite (productivity_manager.db)
 ```
 
----
+FastAPI 会在启动时完成三件事：
 
-## 🗄️ 数据库设计
+- 初始化日志系统
+- 初始化数据库与迁移
+- 挂载 `frontend/` 目录为静态页面根路径
 
-**数据库文件：** `productivity_manager.db`
+## 主要功能
 
-### tasks 表
+| 模块 | 说明 |
+|------|------|
+| 用户系统 | 注册、登录、JWT 鉴权、昵称/邮箱维护、修改密码 |
+| 任务管理 | 增删改查、标题校验、状态流转、搜索、筛选、分组展示 |
+| 四象限视图 | 通过拖拽直接调整任务优先级 |
+| 分类管理 | 用户级自定义分类，支持颜色标记 |
+| 日程管理 | 截止日期、截止时间、提醒、自动升级紧急 |
+| 重复任务 | `daily` / `weekly` / `monthly` 三种重复规则 |
+| 日历视图 | 月历展示、有期限/无期限任务收纳、当日弹窗管理 |
+| 番茄钟工作法 | 倒计时专注弹窗、自动休息流转、两步取消确认、后端记录、统计汇总 |
+| 数据分析 | 首页仪表盘、状态/分类/象限统计、CSV 导出 |
+| 历史记录 | 记录任务状态变化历史 |
+| 日志与测试 | 标准 logging、loguru 备选实现、单元/集成测试 |
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `id` | INTEGER PK AUTOINCREMENT | 主键，自动递增 |
-| `title` | TEXT NOT NULL | 任务标题（2~50字符） |
-| `description` | TEXT | 任务描述，可为空 |
-| `category` | TEXT NOT NULL | 分类：工作 / 学习 / 生活 / 健康 |
-| `quadrant` | INTEGER NOT NULL | 象限：1~4（对应四象限） |
-| `status` | TEXT NOT NULL | 状态：待办 / 进行中 / 已完成 |
-| `created_at` | TIMESTAMP | 创建时间（本地时间） |
-| `updated_at` | TIMESTAMP | 最后更新时间（本地时间） |
+## 技术栈
 
-### 索引
+### 后端
 
-| 索引名 | 字段 | 用途 |
-|--------|------|------|
-| `idx_tasks_category` | `category` | 按分类筛选/统计加速 |
-| `idx_tasks_quadrant` | `quadrant` | 按象限筛选/统计加速 |
-| `idx_tasks_created_at` | `created_at` | 按时间排序加速 |
+| 技术 | 用途 |
+|------|------|
+| Python 3.10+ | 核心语言 |
+| FastAPI | Web API |
+| Uvicorn | ASGI 服务 |
+| PyJWT | JWT 认证 |
+| SQLite3 | 本地持久化 |
+| logging / loguru | 日志系统 |
 
----
+### 前端
 
-## 🚀 快速启动
+| 技术 | 用途 |
+|------|------|
+| HTML5 | 页面结构 |
+| CSS3 | 页面样式与日历布局 |
+| JavaScript (ES6+) | 交互逻辑 |
+| Chart.js | 仪表盘图表 |
+
+## 快速启动
 
 ### 1. 安装依赖
 
 ```bash
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
-依赖清单：
-
-```
-streamlit>=1.32.0
-plotly>=5.22.0
-```
-
-### 2. 启动应用
+### 2. 启动服务
 
 ```bash
-# 进入项目目录
-cd 诸葛菜
-
-# 启动 Streamlit
-streamlit run app.py
+# 备注：必须在诸葛菜目录下执行，即 `cd 诸葛菜 && python -m uvicorn ...`
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 3. 浏览器访问
 
-启动后终端会显示本地地址，默认为：
-
-```
-Local URL:   http://localhost:8501
-Network URL: http://<你的IP>:8501
+```text
+http://localhost:8000
 ```
 
-> ⚠️ 请确保使用 `streamlit run app.py` 启动，直接 `python app.py` 无法运行。
+### 4. Windows 一键启动
 
----
+```bat
+启动.bat
+```
 
-## 🧪 运行性能测试
+## 测试
 
 ```bash
-python test_app_2.py
+python -m pytest tests/
+python -m pytest tests/ -m unit
+python -m pytest tests/ -m integration
 ```
 
-测试套件包含 **12 个性能用例**，每个用例使用独立临时数据库，测后自动清理：
+测试约定：
 
-| 用例 | 测试内容 | 阈值 |
-|------|---------|------|
-| 01 | 单条 INSERT 写入响应时间 | < 50ms |
-| 02 | 批量 100 条写入吞吐量 | < 500ms |
-| 03 | 批量 1000 条压力写入 | < 3000ms |
-| 04 | 全量 SELECT（500条数据集）| < 100ms |
-| 05 | 按 `category` 索引查询（1000条）| < 100ms |
-| 06 | 按 `quadrant` 索引查询（1000条）| < 100ms |
-| 07 | 统计聚合 GROUP BY（1000条）| < 200ms |
-| 08 | 单条 UPDATE + updated_at 刷新 | < 50ms |
-| 09 | 单条 DELETE + 数据一致性验证 | < 50ms |
-| 10 | 5线程并发写入 100 条（安全性）| 无数据丢失 |
-| 11 | `validate_title` 边界逻辑 × 10000次 | < 200ms |
-| 12 | 三重复合条件筛选（2000条）| < 100ms |
+- `tests/unit/` 使用内存数据库 `:memory:` 做函数级隔离
+- `tests/integration/` 使用独立临时 `.db` 文件验证完整链路
+- 通过 `pytest.ini` 中的 `unit` / `integration` 标记区分测试类型
 
----
+## 目录结构
 
-## 📐 四象限说明
-
-本工具采用**艾森豪威尔矩阵**对任务进行优先级管理：
-
+```text
+诸葛菜/
+├── backend/
+│   ├── main.py                   # FastAPI 应用入口
+│   ├── db.py                     # 数据库连接、建表、迁移、常量
+│   ├── auth.py                   # 注册、登录、JWT、用户资料
+│   ├── tasks.py                  # 任务主业务
+│   ├── categories.py             # 自定义分类 CRUD
+│   ├── schemas.py                # Pydantic 模型
+│   ├── logger.py                 # 标准 logging 实现
+│   ├── logger_loguru.py          # loguru 备选实现
+│   └── requirements.txt          # 后端依赖
+├── frontend/
+│   ├── index.html                # 单页应用入口
+│   ├── css/
+│   │   ├── style.css             # 全局样式
+│   │   └── calendar.css          # 日历样式
+│   └── js/
+│       ├── api.js                # API 请求封装
+│       ├── auth.js               # 登录/注册逻辑
+│       ├── app.js                # 主界面逻辑
+│       └── calendar.js           # 日历组件
+├── tests/
+│   ├── unit/                     # 单元测试
+│   │   └── test_pomodoro.py      # 番茄钟功能单元测试
+│   └── integration/              # 集成测试
+├── logs/                         # 日志目录
+├── productivity_manager.db       # SQLite 数据库文件
+├── 启动.bat                      # Windows 启动脚本
+├── app.py                        # 遗留 Streamlit 单体实现
+├── requirements.txt              # 遗留 Streamlit 依赖
+└── README.md
 ```
-             紧急          不紧急
-          ┌──────────┬──────────────┐
-  重要    │ 🔴 第一象限 │ 🟡 第二象限   │
-          │ 立即处理   │ 计划安排      │
-          ├──────────┼──────────────┤
-  不重要  │ 🟢 第三象限 │ ⚪ 第四象限   │
-          │ 委托他人   │ 尽量减少      │
-          └──────────┴──────────────┘
-```
 
----
+## 数据模型
 
-## 🛠️ 技术栈
+数据库文件：`productivity_manager.db`
 
-| 技术 | 版本 | 用途 |
-|------|------|------|
-| Python | 3.10+ | 核心语言 |
-| Streamlit | 1.32+ | Web 应用框架 |
-| SQLite3 | 内置 | 本地持久化存储 |
-| Plotly | 5.22+ / 6.x | 交互式图表（甜甜圈图）|
+核心表如下：
 
----
+- `users`：用户账号、密码哈希、昵称、邮箱
+- `tasks`：任务主体，包含分类、象限、状态、截止日期、提醒、重复任务字段
+- `categories`：用户自定义分类及颜色
+- `task_history`：任务状态变更历史
 
-## 📝 开发说明
+其中 `tasks` 表当前除了基础 CRUD 字段，还包含：
 
-- 所有数据库操作均使用**占位符 `?`** 防止 SQL 注入
-- 使用 `@st.cache_resource` 确保数据库初始化在应用生命周期内只执行一次
-- `st.set_page_config()` 必须是脚本中第一个 Streamlit 命令，数据库初始化紧随其后
-- 背景图片以 **base64** 编码内嵌于 CSS，无需外部文件路径依赖
+- `pomodoro_estimate` / `pomodoro_completed`
+- `due_date` / `due_time`
+- `reminders`
+- `auto_urgent_minutes`
+- `recurrence_rule`
+- `recurrence_end_date`
+- `recurrence_id`
 
----
+还有 `pomodoro_sessions` 表用于存储每个番茄钟完成记录（`task_id`、`user_id`、`actual_minutes`、`completed_at`）。
 
-*🥬 诸葛菜 —— 像诸葛亮运筹帷幄一样，把每件事安排得井井有条。*
+`db.py` 会在启动时自动做向后兼容迁移，为旧库补齐缺失字段和索引。
+
+## API 概览
+
+### 认证
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+- `PUT /api/auth/profile`
+- `PUT /api/auth/password`
+
+### 任务
+
+- `POST /api/tasks`
+- `GET /api/tasks`
+- `GET /api/tasks/grouped`
+- `PUT /api/tasks/{id}`
+- `DELETE /api/tasks/{id}`
+- `GET /api/tasks/search`
+- `GET /api/tasks/schedule`
+- `POST /api/tasks/check-urgent`
+- `POST /api/tasks/sync-recurring`
+- `GET /api/stats`
+- `GET /api/export/csv`
+- `GET /api/history`
+
+### 番茄钟
+
+- `POST /api/tasks/{id}/pomodoro/complete`
+- `GET /api/pomodoro/summary`
+
+### 分类
+
+- `GET /api/categories`
+- `POST /api/categories`
+- `PUT /api/categories/{id}`
+- `DELETE /api/categories/{id}`
+
+## 开发说明
+
+- 所有 SQL 都使用参数化占位符，避免拼接式注入风险
+- 用户数据通过 `user_id` 进行隔离
+- 登录态由前端保存在 `localStorage`，请求时由 `api.js` 自动注入 `Authorization: Bearer <token>`
+- 日历视图通过日期范围查询任务，再由前端分组渲染
+- 任务列表筛选目前是前后端混合模式：部分筛选走后端参数，部分在前端二次过滤
+
+## 遗留实现说明
+
+仓库中仍保留：
+
+- `app.py`
+- 根级 `requirements.txt`
+
+这两部分属于旧版 `Streamlit + SQLite` 单体实现，仅用于历史兼容和参考。当前默认开发与运行入口应当始终以 `backend/ + frontend/` 为准。

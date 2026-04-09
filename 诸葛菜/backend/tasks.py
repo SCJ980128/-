@@ -25,7 +25,14 @@ from .db import (
     db_connection, DEFAULT_CATEGORIES, QUADRANT_LABELS, STATUS_OPTIONS,
     TASK_UPDATABLE_FIELDS,
 )
-from .schemas import TaskCreate, TaskUpdate, TaskResponse, StatsResponse, HistoryResponse
+from .schemas import (
+    HistoryResponse,
+    PomodoroCompleteRequest,
+    PomodoroSummaryResponse,
+    TaskCreate,
+    TaskResponse,
+    TaskUpdate,
+)
 from .logger import get_logger
 
 logger = get_logger("tasks")
@@ -117,6 +124,8 @@ def _calc_remaining(due_date: str, due_time: Optional[str] = None) -> Optional[s
 _TASK_SELECT = """
     id, title, description, category, quadrant, status,
     due_date, due_time, reminders, auto_urgent_minutes,
+    COALESCE(pomodoro_estimate, 0) AS pomodoro_estimate,
+    COALESCE(pomodoro_completed, 0) AS pomodoro_completed,
     recurrence_rule, recurrence_end_date, recurrence_id,
     strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
     strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
@@ -144,6 +153,58 @@ def _get_next_date(current_date: date, rule: str, original_day: int = None) -> d
         new_day = min(target_day, last_day_of_new_month)
         return date(new_year, new_month, new_day)
     return current_date + timedelta(days=1)
+
+
+def _get_pomodoro_summary(cursor, user_id: int, limit: int = 6) -> dict:
+    """Collect pomodoro summary data for the current user."""
+    cursor.execute("""
+        SELECT COUNT(*) AS completed_count,
+               COALESCE(SUM(COALESCE(actual_minutes, 25)), 0) AS focus_minutes
+        FROM pomodoro_sessions
+        WHERE user_id = ?
+          AND date(created_at) = date('now','localtime')
+    """, (user_id,))
+    today_row = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT COUNT(*) AS total_completed
+        FROM pomodoro_sessions
+        WHERE user_id = ?
+    """, (user_id,))
+    total_row = cursor.fetchone()
+
+    # 本周番茄数
+    cursor.execute("""
+        SELECT COUNT(*) AS week_completed
+        FROM pomodoro_sessions
+        WHERE user_id = ?
+          AND date(created_at) >= date('now','localtime','weekday 1','-7 days')
+    """, (user_id,))
+    week_row = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT id, task_id, task_title,
+               COALESCE(actual_minutes, 25) AS actual_minutes,
+               auto_advance, task_status_after,
+               strftime('%Y-%m-%d %H:%M', created_at) AS created_at
+        FROM pomodoro_sessions
+        WHERE user_id = ?
+        ORDER BY created_at DESC
+        LIMIT ?
+    """, (user_id, limit))
+    recent_sessions = []
+    for row in cursor.fetchall():
+        item = dict(row)
+        item["auto_advance"] = bool(item.get("auto_advance"))
+        recent_sessions.append(item)
+
+    return {
+        "today_completed": today_row["completed_count"] if today_row else 0,
+        "today_focus_minutes": today_row["focus_minutes"] if today_row else 0,
+        "total_completed": total_row["total_completed"] if total_row else 0,
+        "week_completed": week_row["week_completed"] if week_row else 0,
+        "recent_sessions": recent_sessions,
+    }
 
 
 @router.post("/tasks", response_model=dict)
@@ -178,12 +239,113 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
             # 重复任务如无指定日期，默认从今天开始
             start_date = date.today() if data.recurrence_rule else None
 
+        pomodoro_estimate = data.pomodoro_estimate or 0
+        pomodoro_completed = data.pomodoro_completed or 0
+
+        todo_status = "\u5f85\u529e"
+        if not data.recurrence_rule or data.recurrence_rule not in ('daily', 'weekly', 'monthly'):
+            cursor.execute("""
+                INSERT INTO tasks
+                    (user_id, title, description, category, quadrant, status,
+                     due_date, due_time, reminders, auto_urgent_minutes,
+                     pomodoro_estimate, pomodoro_completed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                user_id, data.title.strip(), data.description.strip(),
+                data.category, data.quadrant, todo_status,
+                data.due_date or None, data.due_time or None,
+                data.reminders or None, data.auto_urgent_minutes,
+                pomodoro_estimate, pomodoro_completed,
+            ))
+            conn.commit()
+            task_id = cursor.lastrowid
+            result = {"message": "\u4efb\u52a1\u5df2\u6dfb\u52a0", "id": task_id}
+            if level == "warning":
+                result["warning"] = msg
+            return result
+
+        rec_id = str(uuid.uuid4())
+        end_date = None
+        if data.recurrence_end_date:
+            try:
+                end_date = datetime.strptime(data.recurrence_end_date, "%Y-%m-%d").date()
+            except ValueError:
+                raise HTTPException(400, "\u65e0\u6548\u7684\u91cd\u590d\u7ed3\u675f\u65e5\u671f\u683c\u5f0f")
+
+        max_end_date = date.today() + timedelta(days=365)
+        if not end_date or end_date > max_end_date:
+            end_date = max_end_date
+
+        current_d = start_date
+        records = []
+        original_day = start_date.day if data.recurrence_rule == 'monthly' else None
+        max_instances = 366
+        while current_d <= end_date and len(records) < max_instances:
+            records.append((
+                user_id, data.title.strip(), data.description.strip(),
+                data.category, data.quadrant, todo_status,
+                current_d.isoformat(), data.due_time or None,
+                data.reminders or None, data.auto_urgent_minutes,
+                pomodoro_estimate, 0,
+                data.recurrence_rule, data.recurrence_end_date or None, rec_id,
+            ))
+            current_d = _get_next_date(current_d, data.recurrence_rule, original_day)
+
+        if not records:
+            raise HTTPException(400, "\u91cd\u590d\u7ed3\u675f\u65e5\u671f\u5fc5\u987b\u5927\u4e8e\u8d77\u59cb\u65e5\u671f")
+
+        cursor.executemany("""
+            INSERT INTO tasks
+                (user_id, title, description, category, quadrant, status,
+                 due_date, due_time, reminders, auto_urgent_minutes,
+                 pomodoro_estimate, pomodoro_completed,
+                 recurrence_rule, recurrence_end_date, recurrence_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, records)
+        conn.commit()
+        cursor.execute("SELECT id FROM tasks WHERE recurrence_id=? ORDER BY due_date ASC LIMIT 1", (rec_id,))
+        row = cursor.fetchone()
+        task_id = row["id"] if row else 0
+
+    warning = msg if level == "warning" else None
+    result = {
+        "message": f"\u6210\u529f\u521b\u5efa\u5e76\u5c55\u5f00 {len(records)} \u4e2a\u91cd\u590d\u4efb\u52a1",
+        "id": task_id,
+    }
+    if warning:
+        result["warning"] = warning
+    return result
+
+    if False:
+        '''
+
+        if not data.recurrence_rule or data.recurrence_rule not in ('daily', 'weekly', 'monthly'):
+            cursor.execute("""
+                INSERT INTO tasks
+                    (user_id, title, description, category, quadrant, status,
+                     due_date, due_time, reminders, auto_urgent_minutes,
+                     pomodoro_estimate, pomodoro_completed)
+                VALUES (?, ?, ?, ?, ?, '寰呭姙', ?, ?, ?, ?, ?, ?)
+            """, (
+                user_id, data.title.strip(), data.description.strip(),
+                data.category, data.quadrant, data.due_date or None,
+                data.due_time or None, data.reminders or None, data.auto_urgent_minutes,
+                pomodoro_estimate, pomodoro_completed,
+            ))
+            conn.commit()
+            task_id = cursor.lastrowid
+            result = {"message": "浠诲姟宸叉坊鍔?, "id": task_id}
+            if level == "warning":
+                result["warning"] = msg
+            return result
+
         # 如果没有重复规则，仅插入一条
         if not data.recurrence_rule or data.recurrence_rule not in ('daily', 'weekly', 'monthly'):
             cursor.execute("""
                 INSERT INTO tasks
                     (user_id, title, description, category, quadrant, status,
-                     due_date, due_time, reminders, auto_urgent_minutes)
+                     due_date, due_time, reminders, auto_urgent_minutes,
+                     pomodoro_estimate, pomodoro_completed)
                 VALUES (?, ?, ?, ?, ?, '待办', ?, ?, ?, ?)
             """, (
                 user_id, data.title.strip(), data.description.strip(),
@@ -248,6 +410,8 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
         result["warning"] = warning
     return result
 
+
+        '''
 
 @router.get("/tasks", response_model=list[TaskResponse])
 def get_tasks(
@@ -450,6 +614,80 @@ def delete_task(task_id: int, user_id: int = Depends(get_current_user_id)):
 
 # ── 日程概览接口 ─────────────────────────────────────────────────
 
+@router.post("/tasks/{task_id}/pomodoro/complete", response_model=dict)
+def complete_task_pomodoro(
+    task_id: int,
+    data: Optional[PomodoroCompleteRequest] = None,
+    user_id: int = Depends(get_current_user_id),
+):
+    """Record one completed pomodoro session for a task."""
+    payload = data or PomodoroCompleteRequest()
+    actual_minutes = payload.actual_minutes or 25
+    auto_advance = bool(payload.auto_advance)
+
+    todo_status = "\u5f85\u529e"
+    doing_status = "\u8fdb\u884c\u4e2d"
+    done_status = "\u5df2\u5b8c\u6210"
+
+    with db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT id, title, category, quadrant, status,
+                   COALESCE(pomodoro_completed, 0) AS pomodoro_completed
+            FROM tasks
+            WHERE id = ? AND user_id = ?
+        """, (task_id, user_id))
+        task = cursor.fetchone()
+        if not task:
+            raise HTTPException(404, "\u4efb\u52a1\u4e0d\u5b58\u5728")
+        if task["status"] == done_status:
+            raise HTTPException(400, "\u5df2\u5b8c\u6210\u7684\u4efb\u52a1\u4e0d\u80fd\u518d\u8bb0\u5f55\u756a\u8304\u949f")
+
+        new_status = task["status"]
+        if auto_advance and task["status"] == todo_status:
+            new_status = doing_status
+            cursor.execute("""
+                INSERT INTO task_history (user_id, task_id, task_title, category, quadrant, old_status, new_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (
+                user_id, task_id, task["title"], task["category"], task["quadrant"],
+                task["status"], new_status,
+            ))
+
+        cursor.execute("""
+            UPDATE tasks
+            SET pomodoro_completed = COALESCE(pomodoro_completed, 0) + 1,
+                status = ?,
+                updated_at = datetime('now','localtime')
+            WHERE id = ? AND user_id = ?
+        """, (new_status, task_id, user_id))
+        cursor.execute("""
+            INSERT INTO pomodoro_sessions
+                (user_id, task_id, task_title, actual_minutes, auto_advance, task_status_after)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            user_id, task_id, task["title"], actual_minutes,
+            1 if auto_advance else 0, new_status,
+        ))
+        session_id = cursor.lastrowid
+        cursor.execute("""
+            SELECT COALESCE(pomodoro_completed, 0) AS pomodoro_completed, status
+            FROM tasks
+            WHERE id = ? AND user_id = ?
+        """, (task_id, user_id))
+        updated_task = cursor.fetchone()
+        conn.commit()
+
+    return {
+        "message": "\u756a\u8304\u5b8c\u6210\u5df2\u8bb0\u5f55",
+        "task_id": task_id,
+        "pomodoro_completed": updated_task["pomodoro_completed"],
+        "status": updated_task["status"],
+        "actual_minutes": actual_minutes,
+        "session_id": session_id,
+    }
+
+
 @router.get("/tasks/schedule", response_model=dict)
 def get_schedule(user_id: int = Depends(get_current_user_id)):
     """
@@ -616,6 +854,54 @@ def check_and_upgrade_urgent(user_id: int = Depends(get_current_user_id)):
 
 # ── 搜索 ─────────────────────────────────────────────────────────
 
+@router.get("/pomodoro/summary")
+def get_pomodoro_summary(user_id: int = Depends(get_current_user_id)):
+    """Return pomodoro summary for the current user."""
+    with db_connection() as conn:
+        cursor = conn.cursor()
+        return _get_pomodoro_summary(cursor, user_id)
+
+
+@router.get("/pomodoro/history")
+def get_pomodoro_history(
+    period: Optional[str] = Query(None, description="时间范围: today/week/month/all"),
+    task_id: Optional[int] = Query(None, description="按任务ID筛选"),
+    limit: int = Query(50, ge=1, le=200),
+    user_id: int = Depends(get_current_user_id),
+):
+    """获取番茄钟历史记录，支持时间范围和任务筛选。"""
+    with db_connection() as conn:
+        cursor = conn.cursor()
+        conditions = ["user_id = ?"]
+        params: list = [user_id]
+
+        if period == "today":
+            conditions.append("date(created_at) = date('now','localtime')")
+        elif period == "week":
+            conditions.append("date(created_at) >= date('now','localtime','weekday 1','-7 days')")
+        elif period == "month":
+            conditions.append("date(created_at) >= date('now','localtime','start of month')")
+        # 'all' 或 None 不加时间条件
+
+        if task_id is not None:
+            conditions.append("task_id = ?")
+            params.append(task_id)
+
+        where = " AND ".join(conditions)
+        params.append(limit)
+        cursor.execute(f"""
+            SELECT id, task_id, task_title,
+                   COALESCE(actual_minutes, 25) AS actual_minutes,
+                   strftime('%Y-%m-%d %H:%M', created_at) AS created_at
+            FROM pomodoro_sessions
+            WHERE {where}
+            ORDER BY created_at DESC
+            LIMIT ?
+        """, params)
+        rows = [dict(r) for r in cursor.fetchall()]
+    return rows
+
+
 @router.get("/tasks/search", response_model=list[TaskResponse])
 def search_tasks(
     q: str = Query(..., min_length=1),
@@ -675,12 +961,19 @@ def get_statistics(user_id: int = Depends(get_current_user_id)):
         for row in cursor.fetchall():
             status_stats[row["status"]] = row["cnt"]
 
+        pomodoro_summary = _get_pomodoro_summary(cursor, user_id, limit=5)
+
     logger.info("统计查询完成: user_id=%d, total=%d", user_id, total)
     return {
         "total": total,
         "by_category": category_stats,
         "by_quadrant": quadrant_stats,
         "by_status": status_stats,
+        "pomodoro": {
+            "today_completed": pomodoro_summary["today_completed"],
+            "today_focus_minutes": pomodoro_summary["today_focus_minutes"],
+            "total_completed": pomodoro_summary["total_completed"],
+        },
     }
 
 
@@ -716,6 +1009,8 @@ def export_csv(
             SELECT id, title, description, category,
                    quadrant, status,
                    due_date, due_time,
+                   COALESCE(pomodoro_estimate, 0) AS pomodoro_estimate,
+                   COALESCE(pomodoro_completed, 0) AS pomodoro_completed,
                    strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
                    strftime('%Y-%m-%d %H:%M', updated_at) AS updated_at
             FROM tasks
@@ -723,20 +1018,45 @@ def export_csv(
             ORDER BY quadrant ASC, created_at ASC
         """, params)
         rows = [dict(r) for r in cursor.fetchall()]
+    '''
 
     quadrant_label_map = {1: "重要且紧急", 2: "重要不紧急", 3: "紧急不重要", 4: "不重要不紧急"}
+    '''
+    quadrant_label_map = {
+        1: "\u91cd\u8981\u4e14\u7d27\u6025",
+        2: "\u91cd\u8981\u4e0d\u7d27\u6025",
+        3: "\u7d27\u6025\u4e0d\u91cd\u8981",
+        4: "\u4e0d\u91cd\u8981\u4e0d\u7d27\u6025",
+    }
     for row in rows:
         row["quadrant"] = quadrant_label_map.get(row["quadrant"], str(row["quadrant"]))
 
     output = io.StringIO()
     fieldnames = ["id", "title", "description", "category", "quadrant",
-                  "status", "due_date", "due_time", "created_at", "updated_at"]
+                  "status", "pomodoro_estimate", "pomodoro_completed",
+                  "due_date", "due_time", "created_at", "updated_at"]
+    '''
     header_cn = {
         "id": "编号", "title": "任务标题", "description": "任务描述",
         "category": "分类", "quadrant": "象限", "status": "状态",
         "due_date": "截止日期", "due_time": "截止时间",
         "created_at": "创建时间", "updated_at": "更新时间",
     }
+    '''
+    header_cn = {
+        "id": "\u7f16\u53f7",
+        "title": "\u4efb\u52a1\u6807\u9898",
+        "description": "\u4efb\u52a1\u63cf\u8ff0",
+        "category": "\u5206\u7c7b",
+        "quadrant": "\u8c61\u9650",
+        "status": "\u72b6\u6001",
+        "due_date": "\u622a\u6b62\u65e5\u671f",
+        "due_time": "\u622a\u6b62\u65f6\u95f4",
+        "created_at": "\u521b\u5efa\u65f6\u95f4",
+        "updated_at": "\u66f4\u65b0\u65f6\u95f4",
+    }
+    header_cn["pomodoro_estimate"] = "\u9884\u8ba1\u756a\u8304\u6570"
+    header_cn["pomodoro_completed"] = "\u5df2\u5b8c\u6210\u756a\u8304\u6570"
     writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
     writer.writerow(header_cn)
     writer.writerows(rows)
@@ -880,6 +1200,7 @@ def sync_recurring(user_id: int = Depends(get_current_user_id)):
                     base_task["category"], base_task["quadrant"], '待办',
                     current_d.isoformat(), base_task["due_time"],
                     base_task["reminders"], base_task["auto_urgent_minutes"],
+                    base_task["pomodoro_estimate"], 0,
                     rule, None, rec_id
                 ))
                 current_d = _get_next_date(current_d, rule, original_day)
@@ -889,8 +1210,9 @@ def sync_recurring(user_id: int = Depends(get_current_user_id)):
                     INSERT INTO tasks
                         (user_id, title, description, category, quadrant, status,
                          due_date, due_time, reminders, auto_urgent_minutes,
+                         pomodoro_estimate, pomodoro_completed,
                          recurrence_rule, recurrence_end_date, recurrence_id)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, records_to_add)
                 added_count += len(records_to_add)
 

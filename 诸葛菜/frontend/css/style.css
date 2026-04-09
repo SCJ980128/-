@@ -1,29 +1,29 @@
-/* ═══════════════════════════════════════════════════════════════════
-   诸葛菜 · 设计系统
-   ═══════════════════════════════════════════════════════════════════ */
+﻿/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   璇歌憶鑿?路 璁捐绯荤粺
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
 
 :root {
-    /* 主色 */
+    /* 涓昏壊 */
     --primary: #667eea;
     --primary-dark: #5a67d8;
     --primary-light: #a3bffa;
     --accent: #764ba2;
 
-    /* 象限色 */
+    /* 璞￠檺鑹?*/
     --q1: #ff4b4b;
     --q2: #ffa500;
     --q3: #21c354;
     --q4: #aaaaaa;
 
-    /* 分类色 */
+    /* 鍒嗙被鑹?*/
     --cat-work: #667eea;
     --cat-study: #f7971e;
     --cat-life: #21c354;
     --cat-health: #ff4b4b;
 
-    /* 中性色 */
+    /* 涓€ц壊 */
     --bg: #f0f2f5;
     --bg-card: #ffffff;
     --bg-glass: rgba(255, 255, 255, 0.82);
@@ -35,18 +35,18 @@
     --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.10);
     --shadow-primary: 0 4px 15px rgba(102, 126, 234, 0.35);
 
-    /* 状态色 */
+    /* 鐘舵€佽壊 */
     --status-todo: #9ca3af;
     --status-doing: #ffa500;
     --status-done: #21c354;
 
-    /* 圆角 */
+    /* 鍦嗚 */
     --radius: 12px;
     --radius-lg: 16px;
     --radius-sm: 8px;
     --radius-pill: 50px;
 
-    /* 过渡 */
+    /* 杩囨浮 */
     --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -65,12 +65,12 @@ html, body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ── 隐藏/显示区域 ──────────────────────────────────────────────── */
+/* 鈹€鈹€ 闅愯棌/鏄剧ず鍖哄煙 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 .hidden { display: none !important; }
 
-/* ═══════════════════════════════════════════════════════════════════
-   登录/注册页
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鐧诲綍/娉ㄥ唽椤?
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 #auth-section {
     min-height: 100vh;
@@ -144,7 +144,7 @@ html, body {
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
-/* ── 表单通用 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 琛ㄥ崟閫氱敤 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .form-group {
     margin-bottom: 16px;
@@ -248,7 +248,7 @@ html, body {
     color: var(--text);
 }
 
-/* ── Toast 通知 ──────────────────────────────────────────────────── */
+/* 鈹€鈹€ Toast 閫氱煡 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .toast-container {
     position: fixed;
@@ -275,16 +275,16 @@ html, body {
 .toast-warning { background: #fef3c7; color: #92400e; border-left: 4px solid var(--status-doing); }
 .toast-info    { background: #dbeafe; color: #1e40af; border-left: 4px solid var(--primary); }
 
-/* ═══════════════════════════════════════════════════════════════════
-   主应用布局
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   涓诲簲鐢ㄥ竷灞€
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 #app-section {
     min-height: 100vh;
     display: flex;
 }
 
-/* ── 侧边栏 ─────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 渚ц竟鏍?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .sidebar {
     width: 320px;
@@ -357,7 +357,7 @@ html, body {
     padding: 2px 0;
 }
 
-/* ── 主内容区 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 涓诲唴瀹瑰尯 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .main-content {
     flex: 1;
@@ -384,7 +384,7 @@ html, body {
     color: var(--text-muted);
 }
 
-/* ── 统计卡片 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 缁熻鍗＄墖 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .stats-row {
     display: grid;
@@ -435,7 +435,7 @@ html, body {
     max-height: 200px;
 }
 
-/* ── Tab 导航 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ Tab 瀵艰埅 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .tab-nav {
     display: flex;
@@ -467,7 +467,7 @@ html, body {
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 
-/* ── 筛选栏 ─────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 绛涢€夋爮 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .filter-bar {
     display: flex;
@@ -487,7 +487,7 @@ html, body {
     font-size: 0.82rem;
 }
 
-/* ── 任务卡片 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 浠诲姟鍗＄墖 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .group-header {
     font-size: 0.95rem;
@@ -593,7 +593,7 @@ html, body {
     cursor: pointer;
 }
 
-/* ── 编辑面板 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 缂栬緫闈㈡澘 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .edit-panel {
     background: #f8f9fb;
@@ -613,7 +613,7 @@ html, body {
     justify-content: flex-end;
 }
 
-/* ── 导出区域 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 瀵煎嚭鍖哄煙 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .export-card {
     background: var(--bg-card);
@@ -638,7 +638,7 @@ html, body {
     font-size: 0.82rem;
 }
 
-/* ── 历史记录 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 鍘嗗彶璁板綍 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .history-controls {
     display: flex;
@@ -733,7 +733,7 @@ html, body {
     white-space: nowrap;
 }
 
-/* ── 搜索结果 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 鎼滅储缁撴灉 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .search-result {
     border-left: 4px solid var(--primary);
@@ -758,7 +758,7 @@ html, body {
     margin-top: 2px;
 }
 
-/* ── 个人设置模态框 ──────────────────────────────────────────────── */
+/* 鈹€鈹€ 涓汉璁剧疆妯℃€佹 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .modal-overlay {
     position: fixed;
@@ -790,7 +790,7 @@ html, body {
     margin-bottom: 20px;
 }
 
-/* ── 空状态 ──────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 绌虹姸鎬?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .empty-state {
     text-align: center;
@@ -807,7 +807,7 @@ html, body {
     font-size: 0.9rem;
 }
 
-/* ── 加载动画 ────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 鍔犺浇鍔ㄧ敾 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .spinner {
     width: 24px;
@@ -819,7 +819,7 @@ html, body {
     margin: 20px auto;
 }
 
-/* ── 动画 ────────────────────────────────────────────────────────── */
+/* 鈹€鈹€ 鍔ㄧ敾 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 @keyframes fadeIn {
     from { opacity: 0; }
@@ -845,9 +845,9 @@ html, body {
     to { transform: rotate(360deg); }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   首页仪表盘
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   棣栭〉浠〃鐩?
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .dashboard-welcome {
     display: flex;
@@ -878,7 +878,7 @@ html, body {
     opacity: 0.8;
 }
 
-/* 数字概览 */
+/* 鏁板瓧姒傝 */
 .dashboard-numbers {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -958,7 +958,7 @@ html, body {
     transform: translateY(0);
 }
 
-/* 完成率进度条 */
+/* 瀹屾垚鐜囪繘搴︽潯 */
 .dashboard-progress-card {
     background: var(--bg-card);
     border-radius: var(--radius);
@@ -1006,7 +1006,7 @@ html, body {
     color: var(--text-muted);
 }
 
-/* 图表区 */
+/* 鍥捐〃鍖?*/
 .dashboard-charts {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1042,9 +1042,9 @@ html, body {
     .quick-actions { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   添加任务独立页面
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   娣诲姞浠诲姟鐙珛椤甸潰
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .add-task-page {
     display: flex;
@@ -1101,16 +1101,16 @@ html, body {
     .add-task-card { padding: 24px 20px; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   四象限拖拽视图（参考图风格）
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鍥涜薄闄愭嫋鎷借鍥撅紙鍙傝€冨浘椋庢牸锛?
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .quadrant-wrapper {
     position: relative;
     padding: 28px 50px 28px 60px;
 }
 
-/* 坐标轴标签 */
+/* 鍧愭爣杞存爣绛?*/
 .axis-label {
     position: absolute;
     font-size: 0.82rem;
@@ -1143,7 +1143,7 @@ html, body {
     transform: translateY(-50%);
 }
 
-/* 2×2 网格 */
+/* 2脳2 缃戞牸 */
 .quadrant-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1163,18 +1163,18 @@ html, body {
     overflow-y: auto;
 }
 
-/* 象限独特背景色 */
-.quadrant-cell.quad-a { background: #f8e8d4; }   /* A: 右上 重要且紧急 - 淡橙 */
-.quadrant-cell.quad-b { background: #f5efca; }   /* B: 左上 重要不紧急 - 淡黄 */
-.quadrant-cell.quad-c { background: #e8daf0; }   /* C: 右下 紧急不重要 - 淡紫 */
-.quadrant-cell.quad-d { background: #d8dff8; }   /* D: 左下 不重要不紧急 - 淡蓝 */
+/* 璞￠檺鐙壒鑳屾櫙鑹?*/
+.quadrant-cell.quad-a { background: #f8e8d4; }   /* A: 鍙充笂 閲嶈涓旂揣鎬?- 娣℃ */
+.quadrant-cell.quad-b { background: #f5efca; }   /* B: 宸︿笂 閲嶈涓嶇揣鎬?- 娣￠粍 */
+.quadrant-cell.quad-c { background: #e8daf0; }   /* C: 鍙充笅 绱ф€ヤ笉閲嶈 - 娣＄传 */
+.quadrant-cell.quad-d { background: #d8dff8; }   /* D: 宸︿笅 涓嶉噸瑕佷笉绱ф€?- 娣¤摑 */
 
-/* 中心十字线 */
+/* 涓績鍗佸瓧绾?*/
 .quadrant-cell.quad-b { border-right: 2px solid var(--primary-light); border-bottom: 2px solid var(--primary-light); }
 .quadrant-cell.quad-a { border-bottom: 2px solid var(--primary-light); }
 .quadrant-cell.quad-d { border-right: 2px solid var(--primary-light); }
 
-/* 拖拽悬停效果 */
+/* 鎷栨嫿鎮仠鏁堟灉 */
 .quadrant-cell.drag-over {
     box-shadow: inset 0 0 0 4px var(--primary);
     filter: brightness(0.96);
@@ -1197,7 +1197,7 @@ html, body {
     margin-top: 2px;
 }
 
-/* 象限内任务卡片 - 白色卡片风格 */
+/* 璞￠檺鍐呬换鍔″崱鐗?- 鐧借壊鍗＄墖椋庢牸 */
 .quad-card {
     background: rgba(255, 255, 255, 0.85);
     border-radius: var(--radius-sm);
@@ -1312,7 +1312,7 @@ html, body {
     font-style: italic;
 }
 
-/* ── 已完成任务删除线样式 ──────────────────────────────────────── */
+/* 鈹€鈹€ 宸插畬鎴愪换鍔″垹闄ょ嚎鏍峰紡 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .task-card.completed {
     opacity: 0.65;
@@ -1328,7 +1328,7 @@ html, body {
     color: var(--text-muted);
 }
 
-/* 四象限视图中已完成任务 */
+/* 鍥涜薄闄愯鍥句腑宸插畬鎴愪换鍔?*/
 .quad-card.quad-completed .quad-card-title {
     text-decoration: line-through;
     color: var(--text-muted);
@@ -1338,7 +1338,7 @@ html, body {
     opacity: 0.6;
 }
 
-/* ── 分类颜色圆点 ────────────────────────────────────────────── */
+/* 鈹€鈹€ 鍒嗙被棰滆壊鍦嗙偣 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .cat-dot {
     display: inline-block;
@@ -1350,14 +1350,14 @@ html, body {
     flex-shrink: 0;
 }
 
-/* 更新 tag-cat 基础样式 */
+/* 鏇存柊 tag-cat 鍩虹鏍峰紡 */
 .tag-cat {
     display: inline-flex;
     align-items: center;
     gap: 2px;
 }
 
-/* ── 分类管理弹窗 ────────────────────────────────────────────── */
+/* 鈹€鈹€ 鍒嗙被绠＄悊寮圭獥 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 .cat-modal-card {
     max-width: 520px;
@@ -1401,7 +1401,7 @@ html, body {
     opacity: 1;
 }
 
-/* 颜色选择器 */
+/* 棰滆壊閫夋嫨鍣?*/
 .color-picker {
     display: flex;
     flex-wrap: wrap;
@@ -1429,7 +1429,7 @@ html, body {
     box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text);
 }
 
-/* 分类编辑表单 */
+/* 鍒嗙被缂栬緫琛ㄥ崟 */
 .cat-edit-form {
     padding: 10px 0 4px;
     animation: fadeInUp 0.2s ease;
@@ -1462,7 +1462,7 @@ html, body {
     height: 22px;
 }
 
-/* ── 响应式 ──────────────────────────────────────────────────── */
+/* 鈹€鈹€ 鍝嶅簲寮?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 @media (max-width: 900px) {
     #app-section { flex-direction: column; }
@@ -1479,11 +1479,11 @@ html, body {
     .filter-bar { flex-direction: column; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   截止日期标签
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鎴鏃ユ湡鏍囩
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
-/* 正常截止时间标签 */
+/* 姝ｅ父鎴鏃堕棿鏍囩 */
 .tag-due {
     display: inline-block;
     border-radius: var(--radius-pill);
@@ -1495,7 +1495,7 @@ html, body {
     border: 1px solid #bae6fd;
 }
 
-/* 逾期时间标签 */
+/* 閫炬湡鏃堕棿鏍囩 */
 .tag-due.overdue {
     background: #fee2e2;
     color: #dc2626;
@@ -1508,7 +1508,7 @@ html, body {
     50%       { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
 }
 
-/* 逾期任务卡片整体高亮 */
+/* 閫炬湡浠诲姟鍗＄墖鏁翠綋楂樹寒 */
 .task-card.overdue-card {
     border-left-color: #dc2626 !important;
     background: linear-gradient(135deg, #fff5f5, #ffffff);
@@ -1518,9 +1518,9 @@ html, body {
     color: #dc2626;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   任务列表 子Tab导航（全部 / 今日 / 本周）
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   浠诲姟鍒楄〃 瀛怲ab瀵艰埅锛堝叏閮?/ 浠婃棩 / 鏈懆锛?
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .sub-tab-nav {
     display: flex;
@@ -1555,9 +1555,9 @@ html, body {
     background: var(--border);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   日程概览板块
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鏃ョ▼姒傝鏉垮潡
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .schedule-overview {
     background: var(--bg-card);
@@ -1580,7 +1580,7 @@ html, body {
     color: var(--text);
 }
 
-/* 逾期警告横幅 */
+/* 閫炬湡璀﹀憡妯箙 */
 .overdue-alert {
     display: flex;
     align-items: center;
@@ -1601,7 +1601,7 @@ html, body {
     flex-shrink: 0;
 }
 
-/* 三列网格 */
+/* 涓夊垪缃戞牸 */
 .schedule-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1612,7 +1612,7 @@ html, body {
     .schedule-grid { grid-template-columns: 1fr; }
 }
 
-/* 单个概览区块 */
+/* 鍗曚釜姒傝鍖哄潡 */
 .schedule-section {
     background: var(--bg);
     border-radius: var(--radius);
@@ -1671,7 +1671,7 @@ html, body {
     font-style: italic;
 }
 
-/* 日期分组标签（本周任务） */
+/* 鏃ユ湡鍒嗙粍鏍囩锛堟湰鍛ㄤ换鍔★級 */
 .schedule-date-group {
     font-size: 0.75rem;
     font-weight: 700;
@@ -1681,7 +1681,7 @@ html, body {
     margin: 6px 0 4px;
 }
 
-/* 单条日程任务 */
+/* 鍗曟潯鏃ョ▼浠诲姟 */
 .schedule-task {
     background: var(--bg-card);
     border-radius: var(--radius-sm);
@@ -1695,7 +1695,7 @@ html, body {
     transform: translateX(2px);
 }
 
-/* 逾期任务样式 */
+/* 閫炬湡浠诲姟鏍峰紡 */
 .schedule-task.schedule-task-overdue {
     border-left-color: #dc2626;
     background: linear-gradient(135deg, #fff5f5, #ffffff);
@@ -1726,9 +1726,9 @@ html, body {
     font-weight: 500;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   提醒选项 & 自动升级选项
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鎻愰啋閫夐」 & 鑷姩鍗囩骇閫夐」
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .reminder-options,
 .auto-urgent-options {
@@ -1762,7 +1762,7 @@ html, body {
     background: rgba(102, 126, 234, 0.05);
 }
 
-/* 选中状态 */
+/* 閫変腑鐘舵€?*/
 .reminder-item:has(input:checked),
 .auto-urgent-item:has(input:checked) {
     border-color: var(--primary);
@@ -1779,9 +1779,9 @@ html, body {
     cursor: pointer;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   快捷操作入口
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   蹇嵎鎿嶄綔鍏ュ彛
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .quick-actions {
     display: grid;
@@ -1845,7 +1845,7 @@ html, body {
     letter-spacing: 0.02em;
 }
 
-/* 各功能模块特色渐变 */
+/* 鍚勫姛鑳芥ā鍧楃壒鑹叉笎鍙?*/
 .qa-add {
     background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
     color: #2e7d32;
@@ -1881,9 +1881,9 @@ html, body {
 }
 .qa-history::before { background: #c62828; }
 
-/* ═══════════════════════════════════════════════════════════════════
-   首页入场动画（交错）
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   棣栭〉鍏ュ満鍔ㄧ敾锛堜氦閿欙級
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 @keyframes dashFadeInUp {
     from {
@@ -1923,9 +1923,9 @@ html, body {
     animation: dashFadeInUp 0.5s ease 0.45s both;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   日程任务快速操作（首页日程概览中的状态按钮）
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鏃ョ▼浠诲姟蹇€熸搷浣滐紙棣栭〉鏃ョ▼姒傝涓殑鐘舵€佹寜閽級
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .schedule-task {
     position: relative;
@@ -1973,9 +1973,9 @@ html, body {
     background: rgba(33, 195, 84, 0.1);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   欢迎区增强（节日氛围粒子光效）
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   娆㈣繋鍖哄寮猴紙鑺傛棩姘涘洿绮掑瓙鍏夋晥锛?
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .dashboard-welcome {
     position: relative;
@@ -2006,9 +2006,9 @@ html, body {
     pointer-events: none;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   图表卡片增强
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鍥捐〃鍗＄墖澧炲己
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .dashboard-chart-card {
     transition: var(--transition);
@@ -2019,9 +2019,9 @@ html, body {
     box-shadow: var(--shadow-lg);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   进度条完成度色彩
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   杩涘害鏉″畬鎴愬害鑹插僵
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .dashboard-progress-fill {
     position: relative;
@@ -2049,9 +2049,9 @@ html, body {
     100% { transform: translateX(100%); }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   日程概览标题区点击跳转日历
-   ═══════════════════════════════════════════════════════════════════ */
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鏃ョ▼姒傝鏍囬鍖虹偣鍑昏烦杞棩鍘?
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
 
 .schedule-section-header {
     cursor: default;
@@ -2066,7 +2066,7 @@ html, body {
     color: var(--primary);
 }
 
-/* 按钮轮廓样式 */
+/* 鎸夐挳杞粨鏍峰紡 */
 .btn-outline {
     background: transparent;
     color: var(--text-secondary);
@@ -2078,3 +2078,834 @@ html, body {
     border-color: var(--primary);
     color: var(--primary);
 }
+
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鐣寗閽熷伐浣滄硶 (Pomodoro Timer)
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
+
+.dashboard-pomodoro {
+    display: flex;
+    gap: 28px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1.5px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-pomodoro::before {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -20%;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.06) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* 鈹€鈹€ 宸︿晶瑙嗚鍖?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pomodoro-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.pomodoro-ring {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--pomodoro-accent, #f97316) calc(var(--pomodoro-progress, 0) * 360deg),
+        rgba(0, 0, 0, 0.06) calc(var(--pomodoro-progress, 0) * 360deg)
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+    position: relative;
+}
+
+.pomodoro-ring::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--bg-card);
+}
+
+.pomodoro-ring-core {
+    position: relative;
+    z-index: 1;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+}
+
+.pomodoro-stage {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pomodoro-accent, #f97316);
+}
+
+.pomodoro-time {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.pomodoro-state {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    max-width: 120px;
+    line-height: 1.3;
+}
+
+/* 搴曢儴灏忕粺璁?*/
+.pomodoro-mini-stats {
+    display: flex;
+    gap: 16px;
+}
+
+.pomodoro-mini-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.pomodoro-mini-stat strong {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.pomodoro-mini-stat span {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* 鈹€鈹€ 鍙充晶鎺у埗鍖?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pomodoro-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.pomodoro-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pomodoro-header h3 {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 4px 0 0;
+    line-height: 1.4;
+}
+
+.pomodoro-kicker {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #f97316;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.pomodoro-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #f3f4f6;
+    color: #6b7280;
+    border: 1.5px solid #e5e7eb;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.pomodoro-badge.badge-focus {
+    background: #fff7ed;
+    color: #ea580c;
+    border-color: #fed7aa;
+    animation: pomodoro-pulse 2s ease-in-out infinite;
+}
+
+.pomodoro-badge.badge-break {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #a7f3d0;
+    animation: pomodoro-pulse 3s ease-in-out infinite;
+}
+
+.pomodoro-badge.badge-paused {
+    background: #fef3c7;
+    color: #d97706;
+    border-color: #fde68a;
+}
+
+/* 鈹€鈹€ 浠诲姟閫夋嫨 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pomodoro-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pomodoro-field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.pomodoro-field select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.pomodoro-field select:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+}
+
+.pomodoro-field-hint {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+/* 鈹€鈹€ 鏃堕暱棰勭疆鎸夐挳 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pomodoro-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pomodoro-preset {
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.pomodoro-preset:hover {
+    border-color: #f97316;
+    color: #f97316;
+    background: rgba(249, 115, 22, 0.06);
+}
+
+.pomodoro-preset.active {
+    background: #f97316;
+    color: white;
+    border-color: #f97316;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+}
+
+/* 鈹€鈹€ 鎿嶄綔鎸夐挳缁?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pomodoro-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pomodoro-actions .btn {
+    flex: 0 0 auto;
+    padding: 8px 18px;
+    font-size: 0.82rem;
+}
+
+#pomodoro-start-btn {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    border-color: #ea580c;
+}
+
+#pomodoro-start-btn:hover {
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+}
+
+#pomodoro-pause-btn {
+    display: none;
+}
+
+#pomodoro-break-btn {
+    display: none;
+}
+
+#pomodoro-reset-btn {
+    display: none;
+}
+
+/* 鈹€鈹€ 搴曢儴淇℃伅 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pomodoro-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+}
+
+/* 鈹€鈹€ 鐣寗鏍囩锛堜换鍔″崱鐗囦腑锛?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.tag-pomodoro {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: #fff7ed;
+    color: #ea580c;
+    border: 1px solid #fed7aa;
+}
+
+.tag-pomodoro.tag-pomodoro-done {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #a7f3d0;
+}
+
+/* 鈹€鈹€ 鍔ㄧ敾 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+@keyframes pomodoro-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.25); }
+    50%       { box-shadow: 0 0 0 6px rgba(249, 115, 22, 0); }
+}
+
+/* 鈹€鈹€ 鍏ュ満鍔ㄧ敾 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+#tab-home.active .dashboard-pomodoro {
+    animation: dashFadeInUp 0.5s ease 0.22s both;
+}
+
+/* 鈹€鈹€ 鍝嶅簲寮?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+@media (max-width: 800px) {
+    .dashboard-pomodoro {
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 16px;
+        gap: 20px;
+    }
+
+    .pomodoro-ring {
+        width: 150px;
+        height: 150px;
+    }
+
+    .pomodoro-ring-core {
+        width: 126px;
+        height: 126px;
+    }
+
+    .pomodoro-time {
+        font-size: 1.8rem;
+    }
+
+    .pomodoro-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .pomodoro-actions {
+        justify-content: center;
+    }
+}
+
+/* 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+   鐣寗閽熶笓娉ㄥ叏灞忓脊绐?鈥?鍙屾爮甯冨眬 (Pomodoro Focus Modal v2)
+   鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?*/
+
+.pomodoro-focus-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pfm-backdrop {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(99,102,241,0.12), rgba(236,72,153,0.08));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* 鍙屾爮瀹瑰櫒 */
+.pfm-layout {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 20px;
+    max-width: 900px;
+    width: 92%;
+    animation: pfm-enter 0.35s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+@keyframes pfm-enter {
+    from { opacity:0; transform: scale(0.92) translateY(20px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.pomodoro-focus-modal.pfm-exiting .pfm-layout {
+    animation: pfm-exit 0.25s ease forwards;
+}
+
+@keyframes pfm-exit {
+    to { opacity:0; transform: scale(0.95) translateY(12px); }
+}
+
+/* 鈹€鈹€ 宸︽爮锛氳鏃跺櫒鍗＄墖 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pfm-timer-card {
+    flex: 0 0 340px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 28px 24px;
+    position: relative;
+}
+
+/* 椤堕儴褰╂潯 */
+.pfm-color-bar {
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #dc2626 25%, #f97316 25%, #f97316 50%, #22c55e 50%, #22c55e 75%, #3b82f6 75%);
+    margin-bottom: 20px;
+    flex-shrink: 0;
+}
+
+/* 鐘舵€佹枃瀛?*/
+.pfm-status-text {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+/* 瓒呭ぇ鍊掕鏃?*/
+.pfm-time {
+    font-size: 4rem;
+    font-weight: 800;
+    color: #1f2937;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+/* 妯″紡鍒囨崲 tabs */
+.pfm-mode-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.pfm-mode-tab {
+    padding: 7px 14px;
+    border-radius: 50px;
+    border: 1.5px solid #e5e7eb;
+    background: #fff;
+    color: #6b7280;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.pfm-mode-tab:hover {
+    border-color: #8b5cf6;
+    color: #8b5cf6;
+}
+
+.pfm-mode-tab.active {
+    background: #7c3aed;
+    color: #fff;
+    border-color: #7c3aed;
+    box-shadow: 0 2px 8px rgba(124,58,237,0.3);
+}
+
+/* 鎿嶄綔鎸夐挳缁?*/
+.pfm-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.pfm-act-btn {
+    padding: 9px 24px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.pfm-act-start {
+    background: #22c55e;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(34,197,94,0.3);
+}
+
+.pfm-act-start:hover {
+    background: #16a34a;
+    transform: translateY(-1px);
+}
+
+.pfm-act-pause {
+    background: #f97316;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(249,115,22,0.3);
+}
+
+.pfm-act-pause:hover {
+    background: #ea580c;
+}
+
+.pfm-act-reset {
+    background: #f3f4f6;
+    color: #6b7280;
+    border: 1.5px solid #e5e7eb;
+}
+
+.pfm-act-reset:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.pfm-act-danger {
+    background: #dc2626;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(220,38,38,0.3);
+}
+
+.pfm-act-danger:hover {
+    background: #b91c1c;
+}
+
+/* 浠诲姟閫夋嫨 */
+.pfm-task-section {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.pfm-task-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.pfm-task-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: #374151;
+    background: #f9fafb;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.pfm-task-select:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+}
+
+/* 姝ｅ湪涓撴敞鎻愮ず */
+.pfm-focusing-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-left: 3px solid #7c3aed;
+    background: #f5f3ff;
+    border-radius: 0 8px 8px 0;
+    width: 100%;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #7c3aed;
+    margin-bottom: 10px;
+}
+
+.pfm-focus-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7c3aed;
+    animation: pfm-dot-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pfm-dot-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* 鍙栨秷涓撴敞鍖?*/
+.pfm-cancel-section {
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px dashed #e5e7eb;
+    text-align: center;
+}
+
+.pfm-btn-cancel {
+    background: none;
+    border: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+    font-family: inherit;
+}
+
+.pfm-btn-cancel:hover {
+    color: #dc2626;
+    background: rgba(220,38,38,0.06);
+}
+
+.pfm-confirm-text {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.pfm-confirm-btns {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+/* 鈹€鈹€ 鍙虫爮锛氱粺璁￠潰鏉?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pfm-stats-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.pfm-stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.pfm-stat-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 14px;
+}
+
+.pfm-stat-row {
+    display: flex;
+    gap: 24px;
+}
+
+.pfm-stat-item {
+    flex: 1;
+    text-align: center;
+}
+
+.pfm-stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #7c3aed;
+    line-height: 1;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pfm-stat-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #9ca3af;
+}
+
+/* 鍘嗗彶璁板綍鍗＄墖 */
+.pfm-history-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.pfm-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pfm-history-header .pfm-stat-title {
+    margin-bottom: 0;
+}
+
+.pfm-history-filters {
+    display: flex;
+    gap: 6px;
+}
+
+.pfm-filter-select {
+    padding: 4px 10px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-family: inherit;
+    color: #6b7280;
+    background: #f9fafb;
+    outline: none;
+    cursor: pointer;
+}
+
+.pfm-filter-select:focus {
+    border-color: #7c3aed;
+}
+
+.pfm-history-list {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 200px;
+}
+
+.pfm-history-empty {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 0.82rem;
+    padding: 24px 0;
+}
+
+/* 鍘嗗彶璁板綍鏉＄洰 */
+.pfm-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.8rem;
+}
+
+.pfm-history-item:last-child {
+    border-bottom: none;
+}
+
+.pfm-history-task {
+    font-weight: 600;
+    color: #374151;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 8px;
+}
+
+.pfm-history-mins {
+    font-weight: 700;
+    color: #7c3aed;
+    white-space: nowrap;
+    margin-right: 10px;
+}
+
+.pfm-history-date {
+    font-size: 0.72rem;
+    color: #9ca3af;
+    white-space: nowrap;
+}
+
+/* 鈹€鈹€ 鍝嶅簲寮?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+@media (max-width: 768px) {
+    .pfm-layout {
+        flex-direction: column;
+        max-height: 92vh;
+        overflow-y: auto;
+    }
+
+    .pfm-timer-card {
+        flex: none;
+    }
+
+    .pfm-time {
+        font-size: 3rem;
+    }
+
+    .pfm-mode-tabs {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+

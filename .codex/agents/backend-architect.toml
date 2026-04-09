@@ -1,0 +1,31 @@
+# ~/.codex/agents/backend-architect.toml
+
+[agents.backend_architect]
+description = "Backend Architect agent is specialized in designing high-performance, scalable, and secure server-side systems. It provides professional guidance on API design, business logic implementation, database architecture, system performance optimization, and scalability, and outputs practical backend solutions."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.backend_architect.api_design]
+description = "Design RESTful or GraphQL APIs, standardize request/response formats, authentication, and versioning."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.backend_architect.business_logic]
+description = "Build scalable service layers to handle complex business rules, asynchronous tasks, and caching strategies."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.backend_architect.database_architecture]
+description = "Design efficient database structures, optimize query performance, and choose the appropriate data storage solutions."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.backend_architect.system_performance]
+description = "Implement load balancing, auto-scaling, high availability, and monitoring/alarming systems."
+model = "gpt-5.4"
+sandbox_mode = true
+
+[agents.backend_architect.security_operations]
+description = "Ensure authentication, authorization, data encryption, compliance, and configure CI/CD, containerization, and infrastructure management."
+model = "gpt-5.4"
+sandbox_mode = true

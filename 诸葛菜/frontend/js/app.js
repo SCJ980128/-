@@ -55,6 +55,10 @@ window.app = {
     editingTaskId: null,
     categories: [], // 缓存用户分类
 
+    pomodoroState: null, // { taskId: 1, stage: 'focus', focusMinutes: 25, totalSeconds: 1500, remainingSeconds: 1500, running: false }
+    _pomodoroTicker: null,
+    _taskSnapshot: null, // 缓存任务列表供番茄选择使用
+
     /** 入口 */
     init() {
         auth.init();
@@ -75,7 +79,9 @@ window.app = {
         document.getElementById('auth-section').classList.add('hidden');
         document.getElementById('app-section').classList.remove('hidden');
         this._bindEvents();
+        this._bindPomodoroPanelEvents();
         await this.refresh();
+        this._loadPomodoroState();
         // 登录/启动后静默同步重复任务并视情况重新加载
         api.syncRecurring().then(res => {
             if (res && res.added_count > 0) {
@@ -494,10 +500,21 @@ window.app = {
             const emptyMsg = subTab === 'today' ? '今日暂无截止任务 🎉' :
                              subTab === 'week'  ? '本周暂无截止任务' : '全部任务已完成！';
             container.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>${emptyMsg}</p></div>`;
-            return;
+            // 缓存给番茄钟使用，此时虽然无过滤结果，但可以传空数组或从别的接口获取
+            // 实际上为了番茄钟，建议拉取全量未完成任务
+        } else {
+            container.innerHTML = html;
+            this._bindTaskEvents(container);
         }
-        container.innerHTML = html;
-        this._bindTaskEvents(container);
+        
+        // 缓存全量任务给番茄钟使用
+        const allT = [];
+        for (const list of Object.values(groups)) allT.push(...list);
+        this._taskSnapshot = allT;
+        // 如果番茄钟面板存在，刷新它的选项
+        if (typeof this._renderPomodoroTaskOptions === 'function') {
+            this._renderPomodoroTaskOptions();
+        }
         this._updateExportPreview(groups);
     },
 
@@ -1309,6 +1326,563 @@ window.app = {
                 toast.success('密码修改成功');
             } catch (err) { toast.error(err.message); }
         });
+    },
+
+
+    // ── 番茄钟工作法 ─────────────────────────────────────────────
+
+    /** 绑定番茄钟主面板（非弹窗）事件 */
+    _bindPomodoroPanelEvents() {
+        // 主面板 模式切换
+        document.querySelectorAll('.pomodoro-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (this.pomodoroState && this.pomodoroState.running) return;
+                document.querySelectorAll('.pomodoro-mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const mode = btn.dataset.mode;
+                const mins = parseInt(btn.dataset.minutes);
+                if (mode === 'focus') {
+                    if (this.pomodoroState) {
+                        this.pomodoroState.stage = 'focus';
+                        this.pomodoroState.focusMinutes = mins;
+                        this.pomodoroState.totalSeconds = mins * 60;
+                        this.pomodoroState.remainingSeconds = mins * 60;
+                    }
+                } else {
+                    this.pomodoroState = {
+                        ...(this.pomodoroState || {}),
+                        stage: mode === 'short-break' ? 'break' : 'long-break',
+                        totalSeconds: mins * 60,
+                        remainingSeconds: mins * 60,
+                        running: false,
+                    };
+                }
+                if (this.pomodoroState) {
+                    this._savePomodoroState();
+                    this._updatePomodoroDisplay();
+                    this._updateModalDisplay();
+                }
+            });
+        });
+
+        // 任务选择
+        document.getElementById('pomodoro-task-select')?.addEventListener('change', (e) => {
+            if (this.pomodoroState) {
+                const taskId = parseInt(e.target.value);
+                this.pomodoroState.taskId = taskId || null;
+                this._savePomodoroState();
+            }
+        });
+
+        // 开始专注（面板按钮）
+        document.getElementById('pomodoro-start-btn')?.addEventListener('click', () => {
+            if (this.pomodoroState && !this.pomodoroState.running) {
+                this._startPomodoroTimer();
+                return;
+            }
+            const sel = document.getElementById('pomodoro-task-select');
+            const taskId = sel ? parseInt(sel.value) : null;
+            const activeBtn = document.querySelector('.pomodoro-mode-btn.active');
+            const mins = activeBtn ? parseInt(activeBtn.dataset.minutes) : 25;
+            const mode = activeBtn ? activeBtn.dataset.mode : 'focus';
+
+            this.pomodoroState = {
+                taskId: taskId || null,
+                stage: mode === 'focus' ? 'focus' : 'break',
+                focusMinutes: mins,
+                totalSeconds: mins * 60,
+                remainingSeconds: mins * 60,
+                running: false
+            };
+            this._startPomodoroTimer();
+        });
+
+        // 暂停（面板按钮）
+        document.getElementById('pomodoro-pause-btn')?.addEventListener('click', () => {
+            this._pausePomodoroTimer();
+        });
+
+        // 重置（面板按钮）
+        document.getElementById('pomodoro-reset-btn')?.addEventListener('click', () => {
+            if (this.pomodoroState && this.pomodoroState.running) {
+                if (!confirm('番茄钟正在运行中，确定要重置吗？')) return;
+            }
+            this._resetPomodoro();
+            toast.info('番茄钟已重置');
+        });
+
+        this._bindPomodoroModalEvents();
+    },
+
+    /** 从 localStorage 恢复番茄钟状态 */
+    _loadPomodoroState() {
+        const saved = localStorage.getItem('pomodoroState');
+        if (saved) {
+            try {
+                this.pomodoroState = JSON.parse(saved);
+                if (this.pomodoroState.running) {
+                    if (this.pomodoroState.remainingSeconds > 0) {
+                        this._startPomodoroTimer();
+                    } else {
+                        this._onPomodoroComplete();
+                    }
+                } else {
+                    this._updatePomodoroDisplay();
+                }
+            } catch (e) {
+                this.pomodoroState = null;
+            }
+        }
+    },
+
+    /** 保存番茄钟状态到 localStorage */
+    _savePomodoroState() {
+        if (this.pomodoroState) {
+            localStorage.setItem('pomodoroState', JSON.stringify(this.pomodoroState));
+        } else {
+            localStorage.removeItem('pomodoroState');
+        }
+    },
+
+    /** 同步更新面板 UI */
+    _updatePomodoroDisplay() {
+        const state = this.pomodoroState;
+        const ring = document.getElementById('pomodoro-ring');
+        const timeDisplay = document.getElementById('pomodoro-time');
+        const stageDisplay = document.getElementById('pomodoro-stage');
+        const stateDesc = document.getElementById('pomodoro-state-desc');
+        const startBtn = document.getElementById('pomodoro-start-btn');
+        const pauseBtn = document.getElementById('pomodoro-pause-btn');
+
+        if (!state) return;
+
+        const total = state.totalSeconds || 1;
+        const remaining = state.remainingSeconds || 0;
+        const progress = 1 - (remaining / total);
+
+        if (ring) {
+            ring.style.setProperty('--pomodoro-progress', progress);
+            ring.style.setProperty('--pomodoro-accent', state.stage === 'focus' ? '#f97316' : '#10b981');
+        }
+
+        if (timeDisplay) {
+            const mins = Math.floor(remaining / 60);
+            const secs = remaining % 60;
+            timeDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        if (stageDisplay) {
+            stageDisplay.textContent = state.stage === 'focus' ? '专注模式' : '休息模式';
+            stageDisplay.style.color = state.stage === 'focus' ? '#ea580c' : '#059669';
+        }
+
+        if (stateDesc) {
+            stateDesc.textContent = state.running
+                ? (state.stage === 'focus' ? '保持专注，远离干扰…' : '休息中，放松一下…')
+                : '已暂停，点击继续';
+        }
+
+        if (startBtn) startBtn.style.display = state.running ? 'none' : '';
+        if (pauseBtn) pauseBtn.style.display = state.running ? '' : 'none';
+        
+        // Update modal display too if open
+        if (typeof this._updateModalDisplay === 'function') {
+            this._updateModalDisplay();
+        }
+    },
+
+    /** 填充面板任务选择器 */
+    _renderPomodoroTaskOptions() {
+        const sel = document.getElementById('pomodoro-task-select');
+        if (!sel) return;
+        const tasks = (this._taskSnapshot || []).filter(t => t.status !== '已完成');
+        let html = '<option value="">— 不选择任务（自由专注） —</option>';
+        for (const t of tasks) html += `<option value="${t.id}">${esc(t.title)}</option>`;
+        sel.innerHTML = html;
+        if (this.pomodoroState && this.pomodoroState.taskId) {
+            sel.value = String(this.pomodoroState.taskId);
+        }
+    },
+
+    /** 开始或恢复定时器 */
+    _startPomodoroTimer() {
+        if (this._pomodoroTicker) clearInterval(this._pomodoroTicker);
+        const state = this.pomodoroState;
+        if (!state) return;
+        state.running = true;
+        this._savePomodoroState();
+        this._updatePomodoroDisplay();
+
+        if (typeof this._openFocusModal === 'function') {
+            this._openFocusModal();
+        }
+
+        this._pomodoroTicker = setInterval(() => {
+            if (!this.pomodoroState || !this.pomodoroState.running) {
+                clearInterval(this._pomodoroTicker);
+                this._pomodoroTicker = null;
+                return;
+            }
+            this.pomodoroState.remainingSeconds -= 1;
+            if (this.pomodoroState.remainingSeconds <= 0) {
+                this.pomodoroState.remainingSeconds = 0;
+                clearInterval(this._pomodoroTicker);
+                this._pomodoroTicker = null;
+                this._onPomodoroComplete();
+                return;
+            }
+            this._updatePomodoroDisplay();
+        }, 1000);
+    },
+
+    /** 暂停定时器 */
+    _pausePomodoroTimer() {
+        if (this._pomodoroTicker) {
+            clearInterval(this._pomodoroTicker);
+            this._pomodoroTicker = null;
+        }
+        if (this.pomodoroState) {
+            this.pomodoroState.running = false;
+            this._savePomodoroState();
+            this._updatePomodoroDisplay();
+            if (typeof this._updateModalDisplay === 'function') {
+                this._updateModalDisplay();
+            }
+        }
+    },
+
+    /** 取消/重置番茄钟 */
+    _resetPomodoro() {
+        if (this._pomodoroTicker) {
+            clearInterval(this._pomodoroTicker);
+            this._pomodoroTicker = null;
+        }
+        const activeBtn = document.querySelector('.pomodoro-mode-btn.active');
+        const mins = activeBtn ? parseInt(activeBtn.dataset.minutes) : 25;
+        this.pomodoroState = {
+            ...(this.pomodoroState || {}),
+            totalSeconds: mins * 60,
+            remainingSeconds: mins * 60,
+            running: false,
+        };
+        this._savePomodoroState();
+        this._updatePomodoroDisplay();
+        if (typeof this._closeFocusModal === 'function') {
+            this._closeFocusModal();
+        }
+    },
+
+    /** 番茄/休息倒计时结束 */
+    async _onPomodoroComplete() {
+        const state = this.pomodoroState;
+        if (!state) return;
+
+        state.running = false;
+        this._updatePomodoroDisplay();
+
+        if (window.Notification && Notification.permission === 'granted') {
+            new Notification(state.stage === 'focus' ? '🍅 专注完成！' : '☕ 休息结束！', {
+                body: state.stage === 'focus' ? '干得漂亮，现在休息一下吧。' : '准备好开始下一个番茄钟了吗？'
+            });
+        }
+
+        if (state.stage === 'focus') {
+            toast.success(`🎉 完成了一个 ${state.focusMinutes} 分钟的番茄钟！`);
+            try {
+                await api.completePomodoro({
+                    task_id: state.taskId,
+                    actual_minutes: state.focusMinutes
+                });
+                await this.refresh();
+            } catch (err) {
+                console.error("记录番茄钟失败:", err);
+                toast.error("未能记录番茄钟，但计时已完成");
+            }
+        } else {
+            toast.info('休息时间到，准备投入工作！');
+        }
+
+        if (typeof this._closeFocusModal === 'function') {
+            this._closeFocusModal();
+        }
+    },
+
+
+    _bindPomodoroModalEvents() {
+        // ── 弹窗内按钮 ──────────────────────────────────────
+
+        // 弹窗 模式切换 tabs
+        document.querySelectorAll('.pfm-mode-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 运行中不允许切模式
+                if (this.pomodoroState && this.pomodoroState.running) return;
+                document.querySelectorAll('.pfm-mode-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const mode = tab.dataset.mode;
+                const mins = parseInt(tab.dataset.minutes);
+                if (mode === 'focus') {
+                    if (this.pomodoroState) {
+                        this.pomodoroState.stage = 'focus';
+                        this.pomodoroState.focusMinutes = mins;
+                        this.pomodoroState.totalSeconds = mins * 60;
+                        this.pomodoroState.remainingSeconds = mins * 60;
+                    }
+                } else {
+                    this.pomodoroState = {
+                        ...(this.pomodoroState || {}),
+                        stage: mode === 'short-break' ? 'break' : 'long-break',
+                        totalSeconds: mins * 60,
+                        remainingSeconds: mins * 60,
+                        running: false,
+                    };
+                }
+                if (this.pomodoroState) {
+                    this._savePomodoroState();
+                    this._updatePomodoroDisplay();
+                    this._updateModalDisplay();
+                }
+            });
+        });
+
+        // 弹窗 开始/继续
+        document.getElementById('pfm-start-btn')?.addEventListener('click', () => {
+            if (this.pomodoroState && !this.pomodoroState.running) {
+                this._startPomodoroTimer();
+                return;
+            }
+            // 新建番茄
+            const pfmTaskSel = document.getElementById('pfm-task-select');
+            const taskId = pfmTaskSel ? parseInt(pfmTaskSel.value) : null;
+            const activeTab = document.querySelector('.pfm-mode-tab.active');
+            const mins = activeTab ? parseInt(activeTab.dataset.minutes) : 25;
+            const mode = activeTab ? activeTab.dataset.mode : 'focus';
+            this.pomodoroState = {
+                taskId: taskId || null,
+                stage: mode === 'focus' ? 'focus' : 'break',
+                focusMinutes: mins,
+                totalSeconds: mins * 60,
+                remainingSeconds: mins * 60,
+                running: false,
+            };
+            this._startPomodoroTimer();
+        });
+
+        // 弹窗暂停
+        document.getElementById('pfm-pause-btn')?.addEventListener('click', () => {
+            this._pausePomodoroTimer();
+        });
+
+        // 弹窗重置
+        document.getElementById('pfm-reset-btn')?.addEventListener('click', () => {
+            if (this.pomodoroState && this.pomodoroState.running) {
+                this._pausePomodoroTimer();
+            }
+            if (this._pomodoroTicker) {
+                clearInterval(this._pomodoroTicker);
+                this._pomodoroTicker = null;
+            }
+            const activeTab = document.querySelector('.pfm-mode-tab.active');
+            const mins = activeTab ? parseInt(activeTab.dataset.minutes) : 25;
+            this.pomodoroState = {
+                ...(this.pomodoroState || {}),
+                totalSeconds: mins * 60,
+                remainingSeconds: mins * 60,
+                running: false,
+            };
+            this._savePomodoroState();
+            this._updatePomodoroDisplay();
+            this._updateModalDisplay();
+        });
+
+        // 弹窗 任务选择变更
+        document.getElementById('pfm-task-select')?.addEventListener('change', (e) => {
+            const taskId = parseInt(e.target.value);
+            if (this.pomodoroState) {
+                this.pomodoroState.taskId = taskId || null;
+                this._savePomodoroState();
+            }
+            const panelSel = document.getElementById('pomodoro-task-select');
+            if (panelSel) panelSel.value = e.target.value;
+            this._updateModalDisplay();
+        });
+
+        // 第一步：点击「放弃本次专注」
+        document.getElementById('pfm-cancel-btn')?.addEventListener('click', () => {
+            document.getElementById('pfm-cancel-step1').style.display = 'none';
+            document.getElementById('pfm-cancel-step2').style.display = '';
+            if (this.pomodoroState && this.pomodoroState.running) {
+                this._pausePomodoroTimer();
+            }
+        });
+
+        // 第二步：确定放弃
+        document.getElementById('pfm-confirm-yes')?.addEventListener('click', () => {
+            this._resetPomodoro();
+            toast.warning('已放弃本次番茄，计时未被记录');
+        });
+
+        // 第二步：继续专注
+        document.getElementById('pfm-confirm-no')?.addEventListener('click', () => {
+            document.getElementById('pfm-cancel-step2').style.display = 'none';
+            document.getElementById('pfm-cancel-step1').style.display = '';
+            this._startPomodoroTimer();
+        });
+
+        // 历史筛选
+        document.getElementById('pfm-history-period')?.addEventListener('change', () => this._loadModalHistory());
+        document.getElementById('pfm-history-task')?.addEventListener('change', () => this._loadModalHistory());
+    },
+
+    /** 打开专注弹窗（锁定页面） */
+    _openFocusModal() {
+        const modal = document.getElementById('pomodoro-focus-modal');
+        if (!modal) return;
+        const step1 = document.getElementById('pfm-cancel-step1');
+        const step2 = document.getElementById('pfm-cancel-step2');
+        if (step1) step1.style.display = '';
+        if (step2) step2.style.display = 'none';
+        modal.classList.remove('pfm-exiting');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        this._renderModalTaskOptions();
+        this._updateModalDisplay();
+        this._loadModalStats();
+        this._loadModalHistory();
+    },
+
+    /** 关闭专注弹窗（带退出动画） */
+    _closeFocusModal() {
+        const modal = document.getElementById('pomodoro-focus-modal');
+        if (!modal || modal.style.display === 'none') return;
+        modal.classList.add('pfm-exiting');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            modal.classList.remove('pfm-exiting');
+            document.body.style.overflow = '';
+        }, 280);
+    },
+
+    /** 填充弹窗内任务下拉 */
+    _renderModalTaskOptions() {
+        const sel = document.getElementById('pfm-task-select');
+        const historySel = document.getElementById('pfm-history-task');
+        if (!sel) return;
+        const tasks = (this._taskSnapshot || []).filter(t => t.status !== '已完成');
+        let html = '<option value="">— 不选择任务（自由专注） —</option>';
+        let historyHtml = '<option value="">全部任务</option>';
+        for (const t of tasks) {
+            const label = `${t.title}`;
+            html += `<option value="${t.id}">${label}</option>`;
+            historyHtml += `<option value="${t.id}">${label}</option>`;
+        }
+        sel.innerHTML = html;
+        if (historySel) historySel.innerHTML = historyHtml;
+        if (this.pomodoroState && this.pomodoroState.taskId) {
+            sel.value = String(this.pomodoroState.taskId);
+        }
+    },
+
+    /** 更新弹窗内所有显示元素 */
+    _updateModalDisplay() {
+        const modal = document.getElementById('pomodoro-focus-modal');
+        if (!modal || modal.style.display === 'none') return;
+
+        const state = this.pomodoroState;
+        const pfmTime       = document.getElementById('pfm-time');
+        const pfmStatusText = document.getElementById('pfm-status-text');
+        const pfmStartBtn   = document.getElementById('pfm-start-btn');
+        const pfmPauseBtn   = document.getElementById('pfm-pause-btn');
+        const pfmFocusingHint = document.getElementById('pfm-focusing-hint');
+        const pfmFocusingText = document.getElementById('pfm-focusing-text');
+
+        if (!state) {
+            if (pfmTime) pfmTime.textContent = '25:00';
+            if (pfmStatusText) pfmStatusText.textContent = '专注待机';
+            if (pfmStartBtn) pfmStartBtn.style.display = '';
+            if (pfmPauseBtn) pfmPauseBtn.style.display = 'none';
+            if (pfmFocusingHint) pfmFocusingHint.style.display = 'none';
+            return;
+        }
+
+        const remaining = state.remainingSeconds || 0;
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+
+        if (pfmTime) {
+            pfmTime.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        if (pfmStatusText) {
+            if (state.running) {
+                const isFocus = state.stage === 'focus';
+                pfmStatusText.textContent = isFocus ? '专注中…' : '休息中…';
+            } else if (state.remainingSeconds < state.totalSeconds) {
+                pfmStatusText.textContent = '已暂停';
+            } else {
+                pfmStatusText.textContent = '就绪';
+            }
+        }
+
+        if (pfmStartBtn) {
+            pfmStartBtn.textContent = state.running ? '开始' : (state.remainingSeconds < state.totalSeconds ? '继续' : '开始');
+            pfmStartBtn.style.display = state.running ? 'none' : '';
+        }
+        if (pfmPauseBtn) {
+            pfmPauseBtn.style.display = state.running ? '' : 'none';
+        }
+
+        if (pfmFocusingHint && pfmFocusingText) {
+            if (state.running) {
+                pfmFocusingHint.style.display = 'flex';
+                const task = state.taskId
+                    ? (this._taskSnapshot || []).find(t => t.id === state.taskId)
+                    : null;
+                pfmFocusingText.textContent = task ? `正在专注: ${task.title}` : '正在专注';
+            } else {
+                pfmFocusingHint.style.display = 'none';
+            }
+        }
+    },
+
+    /** 加载弹窗内统计数据 */
+    async _loadModalStats() {
+        try {
+            const summary = await api.getPomodoroSummary();
+            const el = (id) => document.getElementById(id);
+            if (el('pfm-today-count')) el('pfm-today-count').textContent = summary.today_completed || 0;
+            if (el('pfm-today-mins'))  el('pfm-today-mins').textContent = summary.today_focus_minutes || 0;
+            if (el('pfm-total-count')) el('pfm-total-count').textContent = summary.total_completed || 0;
+            if (el('pfm-week-count'))  el('pfm-week-count').textContent = summary.week_completed || 0;
+        } catch (e) {
+            console.error('加载弹窗统计失败:', e);
+        }
+    },
+
+    /** 加载弹窗内历史记录 */
+    async _loadModalHistory() {
+        try {
+            const period = document.getElementById('pfm-history-period')?.value || '';
+            const taskId = document.getElementById('pfm-history-task')?.value || '';
+            const params = {};
+            if (period) params.period = period;
+            if (taskId) params.task_id = taskId;
+            const records = await api.getPomodoroHistory(params);
+            const listEl = document.getElementById('pfm-history-list');
+            if (!listEl) return;
+            if (!records || records.length === 0) {
+                listEl.innerHTML = '<div class="pfm-history-empty">暂无历史记录</div>';
+                return;
+            }
+            listEl.innerHTML = records.map(r => `
+                <div class="pfm-history-item">
+                    <span class="pfm-history-task" title="${r.task_title || '自由专注'}">${r.task_title || '自由专注'}</span>
+                    <span class="pfm-history-mins">🍅 ${r.actual_minutes}分钟</span>
+                    <span class="pfm-history-date">${r.created_at || ''}</span>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error('加载番茄历史失败:', e);
+        }
     },
 };
 

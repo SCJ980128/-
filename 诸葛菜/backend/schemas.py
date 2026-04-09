@@ -60,6 +60,8 @@ class TaskCreate(BaseModel):
     reminders: Optional[str] = Field(None, description="提醒时间 JSON 列表")
     # 自动升级紧急时限，单选，如 15/30/60/1440 分钟
     auto_urgent_minutes: Optional[int] = Field(None, description="自动升级紧急时限（分钟）")
+    pomodoro_estimate: Optional[int] = Field(None, ge=0, description="预计番茄数")
+    pomodoro_completed: Optional[int] = Field(None, ge=0, description="已完成番茄数")
     # 重复属性
     recurrence_rule: Optional[str] = Field(None, description="重复规则: daily, weekly, monthly")
     recurrence_end_date: Optional[str] = Field(None, description="重复结束日期，格式 YYYY-MM-DD")
@@ -77,6 +79,8 @@ class TaskUpdate(BaseModel):
     due_time: Optional[str] = Field(None, description="截止时间；传空字符串清除")
     reminders: Optional[str] = Field(None, description="提醒时间 JSON 列表")
     auto_urgent_minutes: Optional[int] = Field(None, description="自动升级紧急时限（分钟）")
+    pomodoro_estimate: Optional[int] = Field(None, ge=0, description="预计番茄数")
+    pomodoro_completed: Optional[int] = Field(None, ge=0, description="已完成番茄数")
     # 重复属性（主要用于预留/标识）
     recurrence_rule: Optional[str] = Field(None, description="重复规则")
     recurrence_end_date: Optional[str] = Field(None, description="重复结束日期")
@@ -95,11 +99,35 @@ class TaskResponse(BaseModel):
     due_time: Optional[str] = None
     reminders: Optional[str] = None
     auto_urgent_minutes: Optional[int] = None
+    pomodoro_estimate: int = 0
+    pomodoro_completed: int = 0
     recurrence_rule: Optional[str] = None
     recurrence_end_date: Optional[str] = None
     recurrence_id: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
+ 
+
+class PomodoroCompleteRequest(BaseModel):
+    actual_minutes: Optional[int] = Field(None, ge=1, le=480)
+    auto_advance: bool = False
+
+
+class PomodoroSessionResponse(BaseModel):
+    id: int
+    task_id: int
+    task_title: str
+    actual_minutes: int
+    auto_advance: bool
+    task_status_after: Optional[str] = None
+    created_at: Optional[str] = None
+
+
+class PomodoroSummaryResponse(BaseModel):
+    today_completed: int
+    today_focus_minutes: int
+    total_completed: int
+    recent_sessions: List[PomodoroSessionResponse]
 
 
 # ── 统计相关 ─────────────────────────────────────────────────────

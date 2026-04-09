@@ -13901,3 +13901,1038 @@
 2026-04-01 19:31:18 | INFO     | db.py:50 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
 2026-04-01 19:31:18 | INFO     | tasks.py:296 | 查询到 11 条任务
 2026-04-01 19:31:18 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-02 18:11:30 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-02 18:13:23 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-02 18:19:02 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-02 18:19:14 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-02 18:31:11 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-02 18:31:33 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 12:07:33 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 12:07:56 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 12:08:16 | INFO     | logger.py:72 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 15:04:31 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 15:04:32 | INFO     | db.py:84 | 开始初始化数据库...
+2026-04-08 15:04:32 | INFO     | db.py:222 | 数据库初始化完成 (表: users, tasks, task_history, categories)
+2026-04-08 15:04:32 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-08 15:04:32 | INFO     | db.py:84 | 开始初始化数据库...
+2026-04-08 15:04:32 | INFO     | db.py:222 | 数据库初始化完成 (表: users, tasks, task_history, categories)
+2026-04-08 15:04:32 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-08 15:04:32 | INFO     | auth.py:131 | 收到用户注册请求: username=test_user
+2026-04-08 15:04:32 | INFO     | auth.py:157 | 用户注册成功: username=test_user, user_id=1
+2026-04-08 15:04:32 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-08 15:04:32 | INFO     | auth.py:165 | 收到用户登录请求: username=test_user
+2026-04-08 15:04:32 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-08 15:04:32 | INFO     | auth.py:179 | 用户登录成功: username=test_user, user_id=1
+2026-04-08 15:04:32 | INFO     | auth.py:75 | Token 验证成功, user_id=1
+2026-04-08 15:04:32 | INFO     | tasks.py:263 | 查询任务列表: user_id=1, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-08 15:04:32 | INFO     | tasks.py:296 | 查询到 8 条任务
+2026-04-08 15:04:32 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-08 15:04:50 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 15:05:46 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 15:05:46 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-08 15:05:46 | INFO     | db.py:84 | 开始初始化数据库...
+2026-04-08 15:05:46 | INFO     | db.py:222 | 数据库初始化完成 (表: users, tasks, task_history, categories)
+2026-04-08 15:05:46 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-08 15:05:46 | INFO     | db.py:84 | 开始初始化数据库...
+2026-04-08 15:05:46 | INFO     | db.py:222 | 数据库初始化完成 (表: users, tasks, task_history, categories)
+2026-04-08 15:05:46 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-08 15:05:46 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-08 15:05:46 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-08 15:05:46 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-08 15:05:46 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-08 15:05:46 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-08 15:05:46 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-08 15:05:46 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-08 15:05:46 | INFO     | tasks.py:263 | 查询任务列表: user_id=1, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-08 15:05:46 | INFO     | tasks.py:296 | 查询到 8 条任务
+2026-04-08 15:05:46 | INFO     | db.py:72 | 数据库连接已关闭
+2026-04-09 19:01:59 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 19:01:59 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 19:01:59 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 19:01:59 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:02:00 | INFO     | db.py:152 | tasks 表迁移：添加 pomodoro_estimate 列
+2026-04-09 19:02:00 | INFO     | db.py:156 | tasks 表迁移：添加 pomodoro_completed 列
+2026-04-09 19:02:00 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 19:02:00 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 19:02:35 | WARNING  | auth.py:84 | Token 已过期
+2026-04-09 19:02:35 | WARNING  | auth.py:84 | Token 已过期
+2026-04-09 19:03:01 | INFO     | auth.py:171 | 收到用户登录请求: username=shu
+2026-04-09 19:03:01 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:01 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:01 | INFO     | auth.py:185 | 用户登录成功: username=shu, user_id=4
+2026-04-09 19:03:01 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:01 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-09 19:03:01 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:01 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-09 19:03:01 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | tasks.py:882 | 查询统计数据: user_id=4
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | tasks.py:464 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | tasks.py:916 | 统计查询完成: user_id=4, total=11
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | tasks.py:497 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | tasks.py:417 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | tasks.py:1041 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | tasks.py:450 | 查询到 11 条任务
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | tasks.py:1082 | 查询到 3 条历史记录
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | tasks.py:693 | 日程概览查询: user_id=4
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | tasks.py:759 | 日程概览: 今日=0条, 本周=0条, 逾期=3条
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:03:02 | INFO     | tasks.py:1094 | 同步重复任务: user_id=4
+2026-04-09 19:03:02 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:03:02 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:03:02 | INFO     | tasks.py:1172 | 同步重复任务完成, user_id=4, 追加了 0 条记录
+2026-04-09 19:05:10 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:05:10 | INFO     | tasks.py:417 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 19:05:10 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:05:10 | INFO     | tasks.py:450 | 查询到 11 条任务
+2026-04-09 19:05:10 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:05:11 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:05:11 | INFO     | tasks.py:417 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=2026-03-01, end_date=2026-05-31
+2026-04-09 19:05:11 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:05:11 | INFO     | tasks.py:450 | 查询到 11 条任务
+2026-04-09 19:05:11 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:19:59 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 19:19:59 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 19:19:59 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 19:19:59 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:19:59 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 19:19:59 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 19:20:17 | INFO     | auth.py:171 | 收到用户登录请求: username=shu
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | auth.py:185 | 用户登录成功: username=shu, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:787 | 自动升级紧急任务检查: user_id=4
+2026-04-09 19:20:17 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:830 | 任务自动升级为紧急: task_id=35, title='owcs kr', 剩余-8840.3分钟 <= 阈值15分钟
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:841 | 自动升级完成: 共升级 1 条任务
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:882 | 查询统计数据: user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:464 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:417 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 19:20:17 | INFO     | tasks.py:693 | 日程概览查询: user_id=4
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | tasks.py:1041 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-09 19:20:17 | INFO     | tasks.py:450 | 查询到 11 条任务
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:1082 | 查询到 3 条历史记录
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:497 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:916 | 统计查询完成: user_id=4, total=11
+2026-04-09 19:20:17 | INFO     | tasks.py:759 | 日程概览: 今日=0条, 本周=0条, 逾期=3条
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:882 | 查询统计数据: user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:693 | 日程概览查询: user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:464 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-09 19:20:17 | INFO     | tasks.py:417 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 19:20:17 | INFO     | tasks.py:1041 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:1082 | 查询到 3 条历史记录
+2026-04-09 19:20:17 | INFO     | tasks.py:450 | 查询到 11 条任务
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:497 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:916 | 统计查询完成: user_id=4, total=11
+2026-04-09 19:20:17 | INFO     | tasks.py:759 | 日程概览: 今日=0条, 本周=0条, 逾期=3条
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | tasks.py:1094 | 同步重复任务: user_id=4
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:20:17 | INFO     | tasks.py:1172 | 同步重复任务完成, user_id=4, 追加了 0 条记录
+2026-04-09 19:20:17 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 19:20:17 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:20:17 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 19:43:22 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 19:43:22 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 19:43:22 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 19:43:22 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:43:22 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 19:43:22 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 19:44:10 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 19:44:10 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 19:44:10 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 19:44:10 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:44:10 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 19:44:10 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 19:56:09 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 19:56:09 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 19:56:09 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 19:56:09 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 19:56:09 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 19:56:09 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:08:25 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 20:08:25 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:08:25 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:08:25 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:08:25 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:08:25 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:12:19 | WARNING  | auth.py:84 | Token 已过期
+2026-04-09 20:12:19 | WARNING  | auth.py:84 | Token 已过期
+2026-04-09 20:12:47 | INFO     | auth.py:171 | 收到用户登录请求: username=shu
+2026-04-09 20:12:47 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:47 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | auth.py:185 | 用户登录成功: username=shu, user_id=4
+2026-04-09 20:12:48 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:48 | INFO     | categories.py:24 | 查询分类列表: user_id=4
+2026-04-09 20:12:48 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:48 | INFO     | categories.py:32 | 查询到 4 个分类
+2026-04-09 20:12:48 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:48 | INFO     | tasks.py:932 | 查询统计数据: user_id=4
+2026-04-09 20:12:48 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:48 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:48 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:48 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:48 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:48 | INFO     | tasks.py:474 | 查询分组任务: user_id=4, group_by=quadrant
+2026-04-09 20:12:48 | INFO     | tasks.py:427 | 查询任务列表: user_id=4, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 20:12:48 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:48 | INFO     | tasks.py:1091 | 查询历史记录: user_id=4, only_completed=True, limit=50
+2026-04-09 20:12:48 | INFO     | tasks.py:703 | 日程概览查询: user_id=4
+2026-04-09 20:12:48 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:48 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:48 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:48 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | tasks.py:966 | 统计查询完成: user_id=4, total=11
+2026-04-09 20:12:48 | INFO     | tasks.py:1132 | 查询到 3 条历史记录
+2026-04-09 20:12:48 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | tasks.py:460 | 查询到 11 条任务
+2026-04-09 20:12:48 | INFO     | tasks.py:507 | 分组查询完成: 4 个分组, 共 11 条任务
+2026-04-09 20:12:48 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:48 | INFO     | tasks.py:769 | 日程概览: 今日=0条, 本周=0条, 逾期=3条
+2026-04-09 20:12:49 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:12:49 | INFO     | tasks.py:1144 | 同步重复任务: user_id=4
+2026-04-09 20:12:49 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:12:49 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:12:49 | INFO     | tasks.py:1222 | 同步重复任务完成, user_id=4, 追加了 0 条记录
+2026-04-09 20:13:12 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:13:12 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:13:12 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:13:12 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:13:12 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:13:12 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:13:12 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:13:12 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:13:12 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:13:12 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:13:12 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:13:12 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:15:24 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:15:24 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:15:24 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:15:24 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:15:24 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:15:24 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:15:24 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:15:24 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:15:24 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:15:24 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:15:24 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:15:24 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:17:19 | INFO     | auth.py:81 | Token 验证成功, user_id=4
+2026-04-09 20:17:19 | INFO     | tasks.py:797 | 自动升级紧急任务检查: user_id=4
+2026-04-09 20:17:19 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:17:19 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:17:19 | INFO     | tasks.py:851 | 自动升级完成: 共升级 0 条任务
+2026-04-09 20:21:32 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:520 | 更新任务: task_id=9, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:575 | 任务状态变更: task_id=9, '待办' -> '已完成'
+2026-04-09 20:21:33 | INFO     | tasks.py:595 | 任务更新成功: task_id=9, fields=['status']
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | ERROR    | db.py:69 | 数据库操作异常，执行回滚: 400: 已完成的任务不能再记录番茄钟
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | ERROR    | db.py:69 | 数据库操作异常，执行回滚: 404: 任务不存在
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:33 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:33 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:33 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:33 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:33 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='汇总测试任务', rule='None'
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:33 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:33 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:34 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:34 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:34 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:34 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:34 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:34 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:34 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:34 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:34 | INFO     | tasks.py:932 | 查询统计数据: user_id=1
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | tasks.py:966 | 统计查询完成: user_id=1, total=8
+2026-04-09 20:21:34 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:34 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:34 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:34 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:34 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:34 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:34 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:34 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:34 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:34 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄预估测试', rule='None'
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:34 | INFO     | tasks.py:427 | 查询任务列表: user_id=1, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 20:21:34 | INFO     | tasks.py:460 | 查询到 9 条任务
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:34 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:34 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:21:34 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:21:34 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:21:34 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:21:34 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:21:34 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:21:34 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:34 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='CSV番茄测试', rule='None'
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:21:34 | INFO     | tasks.py:990 | CSV 导出: user_id=1, status=None, category=None, quadrant=None
+2026-04-09 20:21:34 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:21:34 | INFO     | tasks.py:1069 | CSV 导出完成: 9 条任务, 文件=诸葛菜任务_20260409_2021.csv
+2026-04-09 20:22:14 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:520 | 更新任务: task_id=9, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:575 | 任务状态变更: task_id=9, '待办' -> '已完成'
+2026-04-09 20:22:14 | INFO     | tasks.py:595 | 任务更新成功: task_id=9, fields=['status']
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | ERROR    | db.py:69 | 数据库操作异常，执行回滚: 400: 已完成的任务不能再记录番茄钟
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | ERROR    | db.py:69 | 数据库操作异常，执行回滚: 404: 任务不存在
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='汇总测试任务', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:932 | 查询统计数据: user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | tasks.py:966 | 统计查询完成: user_id=1, total=8
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄预估测试', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:427 | 查询任务列表: user_id=1, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 20:22:14 | INFO     | tasks.py:460 | 查询到 9 条任务
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:22:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:22:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:22:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:22:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:22:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='CSV番茄测试', rule='None'
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:22:14 | INFO     | tasks.py:990 | CSV 导出: user_id=1, status=None, category=None, quadrant=None
+2026-04-09 20:22:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:22:14 | INFO     | tasks.py:1069 | CSV 导出完成: 9 条任务, 文件=诸葛菜任务_20260409_2022.csv
+2026-04-09 20:23:42 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 20:23:42 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:23:42 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:23:42 | INFO     | db.py:52 | 获取数据库连接: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\productivity_manager.db
+2026-04-09 20:23:42 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:23:42 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | logger.py:73 | 日志系统初始化完成 (文件: C:\Users\admin\Desktop\code\vibe-codding\诸葛菜\backend\..\logs\zhugecai.log)
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:520 | 更新任务: task_id=9, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:575 | 任务状态变更: task_id=9, '待办' -> '已完成'
+2026-04-09 20:28:14 | INFO     | tasks.py:595 | 任务更新成功: task_id=9, fields=['status']
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | ERROR    | db.py:69 | 数据库操作异常，执行回滚: 400: 已完成的任务不能再记录番茄钟
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | ERROR    | db.py:69 | 数据库操作异常，执行回滚: 404: 任务不存在
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:14 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:14 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:14 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:14 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:14 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='汇总测试任务', rule='None'
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:14 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:14 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:932 | 查询统计数据: user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | tasks.py:966 | 统计查询完成: user_id=1, total=8
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='番茄预估测试', rule='None'
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:427 | 查询任务列表: user_id=1, status=None, category=None, quadrant=None, start_date=None, end_date=None
+2026-04-09 20:28:15 | INFO     | tasks.py:460 | 查询到 9 条任务
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='CSV番茄测试', rule='None'
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:990 | CSV 导出: user_id=1, status=None, category=None, quadrant=None
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | tasks.py:1069 | CSV 导出完成: 9 条任务, 文件=诸葛菜任务_20260409_2028.csv
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='历史测试任务', rule='None'
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='任务1', rule='None'
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='任务2', rule='None'
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | tasks.py:217 | 添加任务: user_id=1, title='历史测试任务', rule='None'
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:44 | 诸葛菜应用启动中...
+2026-04-09 20:28:15 | INFO     | db.py:86 | 开始初始化数据库...
+2026-04-09 20:28:15 | INFO     | db.py:276 | 数据库初始化完成 (表: users, tasks, task_history, categories, pomodoro_sessions)
+2026-04-09 20:28:15 | INFO     | main.py:46 | 数据库初始化完成，应用就绪
+2026-04-09 20:28:15 | INFO     | auth.py:137 | 收到用户注册请求: username=test_user
+2026-04-09 20:28:15 | INFO     | auth.py:163 | 用户注册成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:171 | 收到用户登录请求: username=test_user
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭
+2026-04-09 20:28:15 | INFO     | auth.py:185 | 用户登录成功: username=test_user, user_id=1
+2026-04-09 20:28:15 | INFO     | auth.py:81 | Token 验证成功, user_id=1
+2026-04-09 20:28:15 | INFO     | db.py:74 | 数据库连接已关闭

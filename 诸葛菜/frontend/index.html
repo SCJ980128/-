@@ -192,6 +192,62 @@
             </div>
 
             <!-- 完成率进度条 -->
+            <div class="dashboard-pomodoro" id="pomodoro-card">
+                <div class="pomodoro-visual">
+                    <div class="pomodoro-ring" id="pomodoro-ring" style="--pomodoro-progress:0;--pomodoro-accent:#f97316;">
+                        <div class="pomodoro-ring-core">
+                            <div class="pomodoro-stage" id="pomodoro-stage">专注模式</div>
+                            <div class="pomodoro-time" id="pomodoro-time">25:00</div>
+                            <div class="pomodoro-state" id="pomodoro-state">选择任务后开始计时</div>
+                        </div>
+                    </div>
+                    <div class="pomodoro-mini-stats">
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-today-completed">0</strong>
+                            <span>今日完成</span>
+                        </div>
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-total-completed">0</strong>
+                            <span>累计完成</span>
+                        </div>
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-focus-minutes">0</strong>
+                            <span>专注分钟</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pomodoro-content">
+                    <div class="pomodoro-header">
+                        <div>
+                            <div class="pomodoro-kicker">番茄钟工作法</div>
+                            <h3>围绕当前任务保持专注，完成后自动记录</h3>
+                        </div>
+                        <div class="pomodoro-badge" id="pomodoro-badge">专注待机</div>
+                    </div>
+                    <div class="pomodoro-field">
+                        <label for="pomodoro-task-select">选择任务</label>
+                        <select id="pomodoro-task-select"></select>
+                        <div class="pomodoro-field-hint" id="pomodoro-task-hint">会同步显示已完成 / 预计番茄数</div>
+                    </div>
+                    <div class="pomodoro-presets" id="pomodoro-presets">
+                        <button type="button" class="pomodoro-preset active" data-minutes="25">25 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-minutes="30">30 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-minutes="45">45 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-minutes="50">50 分钟</button>
+                    </div>
+                    <div class="pomodoro-actions">
+                        <button type="button" class="btn btn-primary" id="pomodoro-start-btn">开始专注</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-pause-btn">暂停</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-break-btn">切换短休息</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-reset-btn">重置</button>
+                    </div>
+                    <div class="pomodoro-footer">
+                        <span id="pomodoro-stage-text">当前阶段：专注</span>
+                        <span id="pomodoro-next-text">短休息默认 5 分钟</span>
+                    </div>
+                </div>
+            </div>
+
             <div class="dashboard-progress-card">
                 <div class="dashboard-progress-header">
                     <span class="dashboard-progress-title">📊 任务完成率</span>
@@ -329,6 +385,11 @@
                         <p>填写以下信息创建一个新任务</p>
                     </div>
                     <form id="add-task-form">
+                        <div class="form-group">
+                            <label>预计番茄数</label>
+                            <input type="number" id="new-pomodoro-estimate" min="0" max="99" step="1" value="1" placeholder="例如 3">
+                        </div>
+
                         <div class="add-form-row">
                             <div class="form-group" style="flex:2">
                                 <label>任务标题 *</label>
@@ -558,6 +619,110 @@
         </div>
         <div id="calendar-modal-tasks" style="padding:20px;overflow-y:auto;flex:1;background:var(--bg-secondary);">
             <!-- 渲染当日任务卡片 -->
+        </div>
+    </div>
+</div>
+
+
+<!-- 番茄钟专注全屏弹窗（双栏布局） -->
+<div id="pomodoro-focus-modal" class="pomodoro-focus-modal" aria-modal="true" aria-label="番茄钟专注中" style="display:none">
+    <div class="pfm-backdrop"></div>
+    <div class="pfm-layout">
+        <!-- ══ 左栏：计时器 ══ -->
+        <div class="pfm-timer-card">
+            <!-- 顶部彩条 -->
+            <div class="pfm-color-bar"></div>
+            <!-- 状态文字 -->
+            <div class="pfm-status-text" id="pfm-status-text">专注待机</div>
+            <!-- 超大倒计时 -->
+            <div class="pfm-time" id="pfm-time">25:00</div>
+            <!-- 模式切换 tabs -->
+            <div class="pfm-mode-tabs">
+                <button type="button" class="pfm-mode-tab active" data-mode="focus" data-minutes="25">工作 25分钟</button>
+                <button type="button" class="pfm-mode-tab" data-mode="short-break" data-minutes="5">短休息 5分钟</button>
+                <button type="button" class="pfm-mode-tab" data-mode="long-break" data-minutes="15">长休息 15分钟</button>
+            </div>
+            <!-- 操作按钮 -->
+            <div class="pfm-actions">
+                <button type="button" class="pfm-act-btn pfm-act-start" id="pfm-start-btn">开始</button>
+                <button type="button" class="pfm-act-btn pfm-act-pause" id="pfm-pause-btn">暂停</button>
+                <button type="button" class="pfm-act-btn pfm-act-reset" id="pfm-reset-btn">重置</button>
+            </div>
+            <!-- 任务选择 -->
+            <div class="pfm-task-section">
+                <div class="pfm-task-label">当前专注任务：</div>
+                <select id="pfm-task-select" class="pfm-task-select"></select>
+            </div>
+            <!-- 正在专注提示 -->
+            <div class="pfm-focusing-hint" id="pfm-focusing-hint" style="display:none">
+                <span class="pfm-focus-dot"></span>
+                <span id="pfm-focusing-text">正在专注</span>
+            </div>
+            <!-- 取消专注（两步确认） -->
+            <div class="pfm-cancel-section">
+                <div id="pfm-cancel-step1">
+                    <button type="button" class="pfm-btn-cancel" id="pfm-cancel-btn">✕ 放弃本次专注</button>
+                </div>
+                <div id="pfm-cancel-step2" style="display:none">
+                    <div class="pfm-confirm-text">❗ 放弃后本次番茄不会被记录，确定要放弃吗？</div>
+                    <div class="pfm-confirm-btns">
+                        <button type="button" class="pfm-act-btn pfm-act-danger" id="pfm-confirm-yes">确定放弃</button>
+                        <button type="button" class="pfm-act-btn pfm-act-start" id="pfm-confirm-no">继续专注</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ 右栏：统计面板 ══ -->
+        <div class="pfm-stats-col">
+            <!-- 今日统计 -->
+            <div class="pfm-stat-card">
+                <div class="pfm-stat-title">🍅 今日统计</div>
+                <div class="pfm-stat-row">
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-today-count">0</div>
+                        <div class="pfm-stat-label">完成番茄</div>
+                    </div>
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-today-mins">0</div>
+                        <div class="pfm-stat-label">专注分钟</div>
+                    </div>
+                </div>
+            </div>
+            <!-- 总体统计 -->
+            <div class="pfm-stat-card">
+                <div class="pfm-stat-title">📊 总体统计</div>
+                <div class="pfm-stat-row">
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-total-count">0</div>
+                        <div class="pfm-stat-label">总番茄数</div>
+                    </div>
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-week-count">0</div>
+                        <div class="pfm-stat-label">本周番茄</div>
+                    </div>
+                </div>
+            </div>
+            <!-- 历史记录 -->
+            <div class="pfm-stat-card pfm-history-card">
+                <div class="pfm-history-header">
+                    <div class="pfm-stat-title">📋 历史记录</div>
+                    <div class="pfm-history-filters">
+                        <select id="pfm-history-period" class="pfm-filter-select">
+                            <option value="">全部时间</option>
+                            <option value="today">今天</option>
+                            <option value="week">本周</option>
+                            <option value="month">本月</option>
+                        </select>
+                        <select id="pfm-history-task" class="pfm-filter-select">
+                            <option value="">全部任务</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pfm-history-list" id="pfm-history-list">
+                    <div class="pfm-history-empty">暂无历史记录</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

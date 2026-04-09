@@ -1,0 +1,31 @@
+version: '1.0'
+name: main-ci-pipeline
+displayName: MainCIPipeline
+triggers:
+  push:
+    branches:
+      include:
+        - main
+stages:
+  - name: compile
+    displayName: 编译
+    strategy: naturally
+    trigger: auto
+    executor: []
+    steps:
+      - step: build@python
+        name: build_python
+        displayName: Python 构建
+        pythonVersion: '3.9'
+        commands:
+          - set -e
+          - export LANG=en_US.UTF-8
+          - python3 -m pip install --upgrade pip
+          - pip3 config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+          - cd 诸葛菜
+          - mkdir -p .pytest-tmp
+          - export TMPDIR="$(pwd)/.pytest-tmp"
+          - export TEMP="$TMPDIR"
+          - export TMP="$TMPDIR"
+          - python3 -m pip install -r backend/requirements.txt pytest httpx
+          - python3 -m pytest tests/unit --tb=short -q
