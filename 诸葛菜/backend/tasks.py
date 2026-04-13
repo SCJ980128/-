@@ -123,7 +123,8 @@ def _calc_remaining(due_date: str, due_time: Optional[str] = None) -> Optional[s
 # 任务查询时 SELECT 的字段（包含新增的四个字段）
 _TASK_SELECT = """
     id, title, description, category, quadrant, status,
-    due_date, due_time, reminders, auto_urgent_minutes,
+    due_date, due_time, start_time, end_time,
+    reminders, auto_urgent_minutes,
     COALESCE(pomodoro_estimate, 0) AS pomodoro_estimate,
     COALESCE(pomodoro_completed, 0) AS pomodoro_completed,
     recurrence_rule, recurrence_end_date, recurrence_id,
@@ -247,13 +248,15 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
             cursor.execute("""
                 INSERT INTO tasks
                     (user_id, title, description, category, quadrant, status,
-                     due_date, due_time, reminders, auto_urgent_minutes,
+                     due_date, due_time, start_time, end_time,
+                     reminders, auto_urgent_minutes,
                      pomodoro_estimate, pomodoro_completed)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 user_id, data.title.strip(), data.description.strip(),
                 data.category, data.quadrant, todo_status,
                 data.due_date or None, data.due_time or None,
+                data.start_time or None, data.end_time or None,
                 data.reminders or None, data.auto_urgent_minutes,
                 pomodoro_estimate, pomodoro_completed,
             ))
@@ -285,6 +288,7 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
                 user_id, data.title.strip(), data.description.strip(),
                 data.category, data.quadrant, todo_status,
                 current_d.isoformat(), data.due_time or None,
+                data.start_time or None, data.end_time or None,
                 data.reminders or None, data.auto_urgent_minutes,
                 pomodoro_estimate, 0,
                 data.recurrence_rule, data.recurrence_end_date or None, rec_id,
@@ -297,10 +301,11 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
         cursor.executemany("""
             INSERT INTO tasks
                 (user_id, title, description, category, quadrant, status,
-                 due_date, due_time, reminders, auto_urgent_minutes,
+                 due_date, due_time, start_time, end_time,
+                 reminders, auto_urgent_minutes,
                  pomodoro_estimate, pomodoro_completed,
                  recurrence_rule, recurrence_end_date, recurrence_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, records)
         conn.commit()
         cursor.execute("SELECT id FROM tasks WHERE recurrence_id=? ORDER BY due_date ASC LIMIT 1", (rec_id,))
@@ -525,8 +530,8 @@ def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_curre
     for k, v in raw.items():
         if k not in TASK_UPDATABLE_FIELDS:
             continue
-        # 空字符串对 due_date/due_time 表示清除（设为 NULL）
-        if k in ("due_date", "due_time") and v == "":
+        # 空字符串对 due_date/due_time/start_time/end_time 表示清除（设为 NULL）
+        if k in ("due_date", "due_time", "start_time", "end_time") and v == "":
             fields[k] = None
             continue
         if v is not None:

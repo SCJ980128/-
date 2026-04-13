@@ -6,8 +6,8 @@
     <meta name="description" content="诸葛菜 — 个人能效管理工具，基于艾森豪威尔四象限法管理任务优先级">
     <title>诸葛菜 · 个人能效管理</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/calendar.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/calendar.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -16,6 +16,11 @@
      登录 / 注册
      ═══════════════════════════════════════════════════════════════ -->
 <section id="auth-section">
+    <!-- 视频背景层 -->
+    <video id="auth-bg-video" class="auth-bg-video" autoplay muted loop playsinline>
+        <source src="denglubeijing.mp4" type="video/mp4">
+    </video>
+    <div class="auth-bg-overlay"></div>
     <div class="auth-container">
         <div class="auth-card">
             <div class="auth-logo">🥬</div>
@@ -99,6 +104,18 @@
             <div id="search-results"></div>
         </div>
 
+        <!-- 快捷导航 -->
+        <div class="sidebar-section sidebar-quick-nav">
+            <div class="sidebar-section-title">⚡ 快捷导航</div>
+            <div class="sidebar-nav-list">
+                <button class="sidebar-nav-item" data-goto="tab-stats">🍅 番茄钟和统计</button>
+                <button class="sidebar-nav-item" data-goto="tab-add">➕ 添加任务</button>
+                <button class="sidebar-nav-item" data-goto="tab-quadrant">🎯 四象限视图</button>
+                <button class="sidebar-nav-item" data-goto="tab-weekly-report">📊 周报</button>
+                <button class="sidebar-nav-item" data-goto="tab-export">📥 导出数据</button>
+                <button class="sidebar-nav-item" data-goto="tab-history">🏆 完成历史</button>
+            </div>
+        </div>
 
         <!-- 侧边栏统计 -->
         <div class="sidebar-stats">
@@ -122,14 +139,14 @@
             <button class="tab-btn active" data-tab="tab-home">🏠 首页</button>
             <button class="tab-btn" data-tab="tab-tasks">📋 任务列表</button>
             <button class="tab-btn" data-tab="tab-quadrant">🎯 四象限视图</button>
-            <button class="tab-btn" data-tab="tab-calendar">📅 日历视图</button>
+            <button class="tab-btn" data-tab="tab-stats">🍅 番茄钟和统计</button>
             <button class="tab-btn" data-tab="tab-add">➕ 添加任务</button>
             <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
             <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
             <button class="tab-btn" data-tab="tab-weekly-report">📊 周报</button>
         </div>
 
-        <!-- Tab: 首页仪表盘 -->
+        <!-- Tab: 首页（任务数量卡片 + 日历视图） -->
         <div id="tab-home" class="tab-content active">
             <!-- 欢迎区 -->
             <div class="dashboard-welcome">
@@ -140,7 +157,7 @@
                 <div class="dashboard-date" id="dashboard-date"></div>
             </div>
 
-            <!-- 数字概览 -->
+            <!-- 数字概览（保留在首页） -->
             <div class="dashboard-numbers">
                 <div class="dash-num-card dash-total" data-goto="tab-tasks" data-filter-status="" title="查看全部任务">
                     <div class="dash-num-icon">📋</div>
@@ -168,164 +185,33 @@
                 </div>
             </div>
 
-            <!-- 快捷操作入口 -->
-            <div class="quick-actions">
-                <div class="quick-action-card qa-add" data-goto="tab-add">
-                    <div class="qa-icon">➕</div>
-                    <div class="qa-text">添加任务</div>
+            <!-- 日历视图（从原 tab-calendar 迁移到首页） -->
+            <div class="home-calendar-section">
+                <div class="calendar-section-header">
+                    <h2 style="font-size:1.2rem;font-weight:700;margin:0">📅 日历视图</h2>
+                    <button class="cal-view-toggle-btn" id="cal-view-toggle-btn">🗓️ 切换到周视图</button>
                 </div>
-                <div class="quick-action-card qa-quadrant" data-goto="tab-quadrant">
-                    <div class="qa-icon">🎯</div>
-                    <div class="qa-text">四象限视图</div>
-                </div>
-                <div class="quick-action-card qa-calendar" data-goto="tab-calendar">
-                    <div class="qa-icon">📅</div>
-                    <div class="qa-text">日历视图</div>
-                </div>
-                <div class="quick-action-card qa-export" data-goto="tab-export">
-                    <div class="qa-icon">📥</div>
-                    <div class="qa-text">导出数据</div>
-                </div>
-                <div class="quick-action-card qa-history" data-goto="tab-history">
-                    <div class="qa-icon">🏆</div>
-                    <div class="qa-text">完成历史</div>
-                </div>
-            </div>
-
-            <!-- 完成率进度条 -->
-            <div class="dashboard-pomodoro" id="pomodoro-card">
-                <div class="pomodoro-visual">
-                    <div class="pomodoro-ring" id="pomodoro-ring" style="--pomodoro-progress:0;--pomodoro-accent:#f97316;">
-                        <div class="pomodoro-ring-core">
-                            <div class="pomodoro-stage" id="pomodoro-stage">专注模式</div>
-                            <div class="pomodoro-time" id="pomodoro-time">25:00</div>
-                            <div class="pomodoro-state" id="pomodoro-state">选择任务后开始计时</div>
-                        </div>
-                    </div>
-                    <div class="pomodoro-mini-stats">
-                        <div class="pomodoro-mini-stat">
-                            <strong id="pomodoro-today-completed">0</strong>
-                            <span>今日完成</span>
-                        </div>
-                        <div class="pomodoro-mini-stat">
-                            <strong id="pomodoro-total-completed">0</strong>
-                            <span>累计完成</span>
-                        </div>
-                        <div class="pomodoro-mini-stat">
-                            <strong id="pomodoro-focus-minutes">0</strong>
-                            <span>专注分钟</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="pomodoro-content">
-                    <div class="pomodoro-header">
-                        <div>
-                            <div class="pomodoro-kicker">番茄钟工作法</div>
-                            <h3>围绕当前任务保持专注，完成后自动记录</h3>
-                        </div>
-                        <div class="pomodoro-badge" id="pomodoro-badge">专注待机</div>
-                    </div>
-                    <div class="pomodoro-field">
-                        <label for="pomodoro-task-select">选择任务</label>
-                        <select id="pomodoro-task-select"></select>
-                        <div class="pomodoro-field-hint" id="pomodoro-task-hint">会同步显示已完成 / 预计番茄数</div>
-                    </div>
-                    <div class="pomodoro-presets" id="pomodoro-presets">
-                        <button type="button" class="pomodoro-preset active" data-minutes="25">25 分钟</button>
-                        <button type="button" class="pomodoro-preset" data-minutes="30">30 分钟</button>
-                        <button type="button" class="pomodoro-preset" data-minutes="45">45 分钟</button>
-                        <button type="button" class="pomodoro-preset" data-minutes="50">50 分钟</button>
-                    </div>
-                    <div class="pomodoro-actions">
-                        <button type="button" class="btn btn-primary" id="pomodoro-start-btn">开始专注</button>
-                        <button type="button" class="btn btn-secondary" id="pomodoro-pause-btn">暂停</button>
-                        <button type="button" class="btn btn-secondary" id="pomodoro-break-btn">切换短休息</button>
-                        <button type="button" class="btn btn-secondary" id="pomodoro-reset-btn">重置</button>
-                    </div>
-                    <div class="pomodoro-footer">
-                        <span id="pomodoro-stage-text">当前阶段：专注</span>
-                        <span id="pomodoro-next-text">短休息默认 5 分钟</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="dashboard-progress-card">
-                <div class="dashboard-progress-header">
-                    <span class="dashboard-progress-title">📊 任务完成率</span>
-                    <span class="dashboard-progress-pct" id="dash-pct">0%</span>
-                </div>
-                <div class="dashboard-progress-bar">
-                    <div class="dashboard-progress-fill" id="dash-pct-fill" style="width:0%"></div>
-                </div>
-                <div class="dashboard-progress-detail" id="dash-progress-detail"></div>
-            </div>
-
-            <!-- 图表区 -->
-            <div class="dashboard-charts">
-                <div class="dashboard-chart-card">
-                    <h3>📂 按分类统计</h3>
-                    <canvas id="chart-category"></canvas>
-                </div>
-                <div class="dashboard-chart-card">
-                    <h3>🎯 按象限统计</h3>
-                    <canvas id="chart-quadrant"></canvas>
-                </div>
-                <div class="dashboard-chart-card">
-                    <h3>📈 按状态统计</h3>
-                    <canvas id="chart-status"></canvas>
-                </div>
-            </div>
-
-            <!-- 日程概览板块 -->
-            <div class="schedule-overview">
-                <div class="schedule-header">
-                    <h3 class="schedule-title">📅 日程概览</h3>
-                    <button class="btn btn-secondary btn-sm" id="btn-refresh-schedule">↻ 刷新</button>
+                <div class="calendar-controls">
+                    <button class="btn btn-outline" id="cal-prev-btn">❮ 上一段</button>
+                    <h3 id="cal-month-display" style="margin:0 1rem;min-width:160px;text-align:center;"></h3>
+                    <button class="btn btn-outline" id="cal-today-btn">今天</button>
+                    <button class="btn btn-outline" id="cal-next-btn" style="margin-left:auto">下一段 ❯</button>
                 </div>
 
-                <!-- 逾期任务警示区 -->
-                <div id="overdue-alert" class="overdue-alert hidden">
-                    <span class="overdue-icon">⚠️</span>
-                    <span id="overdue-alert-text">您有逾期未完成的任务</span>
+                <!-- 月视图容器 -->
+                <div id="calendar-month-view">
+                    <div class="calendar-header">
+                        <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
                 </div>
 
-                <!-- 三块概览卡片 -->
-                <div class="schedule-grid">
-                    <!-- 今日任务 -->
-                    <div class="schedule-section">
-                        <div class="schedule-section-header">
-                            <span class="schedule-section-icon">☀️</span>
-                            <span class="schedule-section-title">今日任务</span>
-                            <span class="schedule-count" id="today-count">0</span>
-                        </div>
-                        <div id="today-tasks-list" class="schedule-task-list">
-                            <div class="schedule-empty">今日暂无截止任务 🎉</div>
-                        </div>
-                    </div>
+                <!-- 周视图容器 -->
+                <div id="calendar-week-view" style="display:none"></div>
 
-                    <!-- 本周任务 -->
-                    <div class="schedule-section">
-                        <div class="schedule-section-header">
-                            <span class="schedule-section-icon">📆</span>
-                            <span class="schedule-section-title">本周任务</span>
-                            <span class="schedule-count" id="week-count">0</span>
-                        </div>
-                        <div id="week-tasks-list" class="schedule-task-list">
-                            <div class="schedule-empty">本周暂无截止任务</div>
-                        </div>
-                    </div>
-
-                    <!-- 逾期任务 -->
-                    <div class="schedule-section">
-                        <div class="schedule-section-header">
-                            <span class="schedule-section-icon">🔴</span>
-                            <span class="schedule-section-title">逾期任务</span>
-                            <span class="schedule-count overdue-count" id="overdue-count">0</span>
-                        </div>
-                        <div id="overdue-tasks-list" class="schedule-task-list">
-                            <div class="schedule-empty">暂无逾期任务 ✅</div>
-                        </div>
-                    </div>
+                <div class="undated-tasks-accordion" style="margin-top:20px;">
+                    <button class="accordion-btn" id="undated-accordion-btn">📥 无期限任务 (0) ▾</button>
+                    <div class="accordion-content" id="undated-tasks-container" style="display:none;"></div>
                 </div>
             </div>
         </div>
@@ -417,6 +303,18 @@
                             <div class="form-group" style="flex:1">
                                 <label>⏰ 截止时间（可选）</label>
                                 <input type="time" id="new-due-time">
+                            </div>
+                        </div>
+
+                        <!-- 时段开始 / 结束时间 -->
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>▶️ 开始时间（可选，用于周视图）</label>
+                                <input type="time" id="new-start-time">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>⏹️ 结束时间（可选，用于周视图）</label>
+                                <input type="time" id="new-end-time">
                             </div>
                         </div>
 
@@ -552,25 +450,146 @@
             </div>
         </div>
 
-        <!-- Tab: 日历视图 -->
-        <div id="tab-calendar" class="tab-content">
-            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📅 日历视图</h2>
-            <div class="calendar-controls">
-                <button class="btn btn-outline" id="cal-prev-btn">❮ 上个月</button>
-                <h3 id="cal-month-display" style="margin:0 1rem;min-width:120px;text-align:center;"></h3>
-                <button class="btn btn-outline" id="cal-today-btn">今天</button>
-                <button class="btn btn-outline" id="cal-next-btn" style="margin-left:auto">下个月 ❯</button>
-            </div>
-            
-            <div class="calendar-header">
-                <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
-            </div>
-            
-            <div class="calendar-grid" id="calendar-grid"></div>
+        <!-- Tab: 番茄钟和统计（原日历视图页改造） -->
+        <div id="tab-stats" class="tab-content">
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">🍅 番茄钟和统计</h2>
 
-            <div class="undated-tasks-accordion" style="margin-top:20px;">
-                <button class="accordion-btn" id="undated-accordion-btn">📥 无期限任务 (0) ▾</button>
-                <div class="accordion-content" id="undated-tasks-container" style="display:none;"></div>
+            <!-- 番茄钟 -->
+            <div class="dashboard-pomodoro" id="pomodoro-card">
+                <div class="pomodoro-visual">
+                    <div class="pomodoro-ring" id="pomodoro-ring" style="--pomodoro-progress:0;--pomodoro-accent:#f97316;">
+                        <div class="pomodoro-ring-core">
+                            <div class="pomodoro-stage" id="pomodoro-stage">专注模式</div>
+                            <div class="pomodoro-time" id="pomodoro-time">25:00</div>
+                            <div class="pomodoro-state" id="pomodoro-state">选择任务后开始计时</div>
+                        </div>
+                    </div>
+                    <div class="pomodoro-mini-stats">
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-today-completed">0</strong>
+                            <span>今日完成</span>
+                        </div>
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-total-completed">0</strong>
+                            <span>累计完成</span>
+                        </div>
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-focus-minutes">0</strong>
+                            <span>专注分钟</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pomodoro-content">
+                    <div class="pomodoro-header">
+                        <div>
+                            <div class="pomodoro-kicker">番茄钟工作法</div>
+                            <h3>围绕当前任务保持专注，完成后自动记录</h3>
+                        </div>
+                        <div class="pomodoro-badge" id="pomodoro-badge">专注待机</div>
+                    </div>
+                    <div class="pomodoro-field">
+                        <label for="pomodoro-task-select">选择任务</label>
+                        <select id="pomodoro-task-select"></select>
+                        <div class="pomodoro-field-hint" id="pomodoro-task-hint">会同步显示已完成 / 预计番茄数</div>
+                    </div>
+                    <div class="pomodoro-presets" id="pomodoro-presets">
+                        <button type="button" class="pomodoro-preset active" data-minutes="25">25 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-minutes="30">30 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-minutes="45">45 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-minutes="50">50 分钟</button>
+                    </div>
+                    <div class="pomodoro-actions">
+                        <button type="button" class="btn btn-primary" id="pomodoro-start-btn">开始专注</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-pause-btn">暂停</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-break-btn">切换短休息</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-reset-btn">重置</button>
+                    </div>
+                    <div class="pomodoro-footer">
+                        <span id="pomodoro-stage-text">当前阶段：专注</span>
+                        <span id="pomodoro-next-text">短休息默认 5 分钟</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 任务完成率 -->
+            <div class="dashboard-progress-card">
+                <div class="dashboard-progress-header">
+                    <span class="dashboard-progress-title">📊 任务完成率</span>
+                    <span class="dashboard-progress-pct" id="dash-pct">0%</span>
+                </div>
+                <div class="dashboard-progress-bar">
+                    <div class="dashboard-progress-fill" id="dash-pct-fill" style="width:0%"></div>
+                </div>
+                <div class="dashboard-progress-detail" id="dash-progress-detail"></div>
+            </div>
+
+            <!-- 图表区 -->
+            <div class="dashboard-charts">
+                <div class="dashboard-chart-card">
+                    <h3>📂 按分类统计</h3>
+                    <canvas id="chart-category"></canvas>
+                </div>
+                <div class="dashboard-chart-card">
+                    <h3>🎯 按象限统计</h3>
+                    <canvas id="chart-quadrant"></canvas>
+                </div>
+                <div class="dashboard-chart-card">
+                    <h3>📈 按状态统计</h3>
+                    <canvas id="chart-status"></canvas>
+                </div>
+            </div>
+
+            <!-- 日程概览板块 -->
+            <div class="schedule-overview">
+                <div class="schedule-header">
+                    <h3 class="schedule-title">📅 日程概览</h3>
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh-schedule">↻ 刷新</button>
+                </div>
+
+                <!-- 逾期任务警示区 -->
+                <div id="overdue-alert" class="overdue-alert hidden">
+                    <span class="overdue-icon">⚠️</span>
+                    <span id="overdue-alert-text">您有逾期未完成的任务</span>
+                </div>
+
+                <!-- 三块概览卡片 -->
+                <div class="schedule-grid">
+                    <!-- 今日任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">☀️</span>
+                            <span class="schedule-section-title">今日任务</span>
+                            <span class="schedule-count" id="today-count">0</span>
+                        </div>
+                        <div id="today-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">今日暂无截止任务 🎉</div>
+                        </div>
+                    </div>
+
+                    <!-- 本周任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">📆</span>
+                            <span class="schedule-section-title">本周任务</span>
+                            <span class="schedule-count" id="week-count">0</span>
+                        </div>
+                        <div id="week-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">本周暂无截止任务</div>
+                        </div>
+                    </div>
+
+                    <!-- 逾期任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">🔴</span>
+                            <span class="schedule-section-title">逾期任务</span>
+                            <span class="schedule-count overdue-count" id="overdue-count">0</span>
+                        </div>
+                        <div id="overdue-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">暂无逾期任务 ✅</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -824,7 +843,7 @@
 
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
-<script src="js/app.js"></script>
-<script src="js/calendar.js"></script>
+<script src="js/app.js?v=2"></script>
+<script src="js/calendar.js?v=2"></script>
 </body>
 </html>

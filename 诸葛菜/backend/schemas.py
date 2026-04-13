@@ -56,6 +56,9 @@ class TaskCreate(BaseModel):
     # 截止日期/时间（可选）
     due_date: Optional[str] = Field(None, description="截止日期，格式 YYYY-MM-DD")
     due_time: Optional[str] = Field(None, description="截止时间，格式 HH:MM")
+    # 时段字段（可选，用于周视图时间块展示）
+    start_time: Optional[str] = Field(None, description="时段开始时间，格式 HH:MM")
+    end_time: Optional[str] = Field(None, description="时段结束时间，格式 HH:MM")
     # 提醒时间可多选，存入 JSON 字符串，如 '["15m","30m","2h","1d"]'
     reminders: Optional[str] = Field(None, description="提醒时间 JSON 列表")
     # 自动升级紧急时限，单选，如 15/30/60/1440 分钟
@@ -77,6 +80,9 @@ class TaskUpdate(BaseModel):
     # 截止日期/时间（可选）
     due_date: Optional[str] = Field(None, description="截止日期；传空字符串清除")
     due_time: Optional[str] = Field(None, description="截止时间；传空字符串清除")
+    # 时段字段（可选）
+    start_time: Optional[str] = Field(None, description="时段开始时间；传空字符串清除")
+    end_time: Optional[str] = Field(None, description="时段结束时间；传空字符串清除")
     reminders: Optional[str] = Field(None, description="提醒时间 JSON 列表")
     auto_urgent_minutes: Optional[int] = Field(None, description="自动升级紧急时限（分钟）")
     pomodoro_estimate: Optional[int] = Field(None, ge=0, description="预计番茄数")
@@ -94,9 +100,11 @@ class TaskResponse(BaseModel):
     category: str
     quadrant: int
     status: str
-    # 截止日期/时间/提醒/自动升级字段
+    # 截止日期/时间/时段/提醒/自动升级字段
     due_date: Optional[str] = None
     due_time: Optional[str] = None
+    start_time: Optional[str] = None
+    end_time: Optional[str] = None
     reminders: Optional[str] = None
     auto_urgent_minutes: Optional[int] = None
     pomodoro_estimate: int = 0

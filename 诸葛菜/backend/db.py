@@ -35,6 +35,8 @@ TASK_UPDATABLE_FIELDS = frozenset({
     "title", "description", "category", "quadrant", "status",
     "due_date",            # 截止日期 YYYY-MM-DD（可为空）
     "due_time",            # 截止时间 HH:MM（可为空）
+    "start_time",          # 时段开始时间 HH:MM（可为空，用于周视图时间块）
+    "end_time",            # 时段结束时间 HH:MM（可为空，用于周视图时间块）
     "reminders",           # 提醒时间 JSON 数组字符串（可为空）
     "auto_urgent_minutes", # 自动升级紧急的时限（分钟，可为空）
     "pomodoro_estimate",   # 预计番茄数
@@ -114,6 +116,8 @@ def init_db():
             status               TEXT    NOT NULL DEFAULT '待办',
             due_date             TEXT    DEFAULT NULL,  -- 截止日期 YYYY-MM-DD
             due_time             TEXT    DEFAULT NULL,  -- 截止时间 HH:MM
+            start_time           TEXT    DEFAULT NULL,  -- 时段开始时间 HH:MM（用于周视图）
+            end_time             TEXT    DEFAULT NULL,  -- 时段结束时间 HH:MM（用于周视图）
             reminders            TEXT    DEFAULT NULL,  -- 提醒时间 JSON 数组，如 '["15m","2h"]'
             auto_urgent_minutes  INTEGER DEFAULT NULL,  -- 自动升级紧急时限（分钟）
             pomodoro_estimate    INTEGER NOT NULL DEFAULT 0,   -- 预计番茄数
@@ -139,6 +143,14 @@ def init_db():
     if not _column_exists(cursor, "tasks", "due_time"):
         logger.info("tasks 表迁移：添加 due_time 列")
         cursor.execute("ALTER TABLE tasks ADD COLUMN due_time TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "start_time"):
+        logger.info("tasks 表迁移：添加 start_time 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN start_time TEXT DEFAULT NULL")
+
+    if not _column_exists(cursor, "tasks", "end_time"):
+        logger.info("tasks 表迁移：添加 end_time 列")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN end_time TEXT DEFAULT NULL")
 
     if not _column_exists(cursor, "tasks", "reminders"):
         logger.info("tasks 表迁移：添加 reminders 列")

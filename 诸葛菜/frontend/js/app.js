@@ -103,7 +103,7 @@ window.app = {
                 this.loadHistory(),
                 this.loadSchedule(),   // 日程概览
             ]);
-            if (window.calendarApp && document.getElementById('tab-calendar').classList.contains('active')) {
+            if (window.calendarApp && document.getElementById('tab-home').classList.contains('active')) {
                 window.calendarApp.refresh();
             }
         } catch (err) {
@@ -202,10 +202,14 @@ window.app = {
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 btn.classList.add('active');
                 document.getElementById(btn.dataset.tab).classList.add('active');
+                // 更新侧边栏快捷导航激活状态
+                this._updateSidebarNavActive(btn.dataset.tab);
                 // 切换到四象限时刷新
                 if (btn.dataset.tab === 'tab-quadrant') this.loadQuadrantView();
-                // 切换到日历视图时局部刷新日历
-                if (btn.dataset.tab === 'tab-calendar' && window.calendarApp) window.calendarApp.refresh();
+                // 切换到首页时刷新日历
+                if (btn.dataset.tab === 'tab-home' && window.calendarApp) window.calendarApp.refresh();
+                // 切换到番茄钟和统计页时加载统计数据
+                if (btn.dataset.tab === 'tab-stats') this.loadStats();
                 // 切换到周报时加载数据
                 if (btn.dataset.tab === 'tab-weekly-report') this.loadWeeklyReport();
             });
@@ -221,9 +225,9 @@ window.app = {
         // 日程刷新按钮
         document.getElementById('btn-refresh-schedule')?.addEventListener('click', () => this.loadSchedule());
 
-        // 日程概览标题点击跳转日历视图
+        // 日程概览标题点击跳转番茄钟和统计页
         document.querySelector('.schedule-title')?.addEventListener('click', () => {
-            this._switchTab('tab-calendar');
+            this._switchTab('tab-stats');
         });
 
         // 快捷操作入口 + 数字卡片跳转
@@ -258,6 +262,17 @@ window.app = {
     _switchTab(tabId) {
         const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
         if (btn) btn.click();
+    },
+
+    /** 更新侧边栏快捷导航的激活状态 */
+    _updateSidebarNavActive(tabId) {
+        document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+            if (item.dataset.goto === tabId) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
     },
 
     // 子 Tab 状态（'all' | 'today' | 'week'）
@@ -587,6 +602,7 @@ window.app = {
                     </span>
                     <span class="tag tag-status ${statusClass}">${esc(t.status)}</span>
                     <span class="tag-quad">${qLabel}</span>
+                    ${t.start_time && t.end_time ? `<span class="tag tag-time-period">⏱️ ${t.start_time}-${t.end_time}</span>` : ''}
                     ${dueBadge}
                     ${recBadge}
                     <span class="tag-time">创建于 ${t.created_at || ''}</span>
@@ -669,6 +685,16 @@ window.app = {
                     <input type="time" id="edit-due-time" value="${task.due_time || ''}">
                 </div>
             </div>
+            <div style="display:flex;gap:12px">
+                <div class="form-group" style="flex:1">
+                    <label>▶️ 开始时间</label>
+                    <input type="time" id="edit-start-time" value="${task.start_time || ''}">
+                </div>
+                <div class="form-group" style="flex:1">
+                    <label>⏹️ 结束时间</label>
+                    <input type="time" id="edit-end-time" value="${task.end_time || ''}">
+                </div>
+            </div>
             <div class="edit-actions">
                 <button class="btn btn-secondary btn-sm btn-cancel-edit">取消</button>
                 <button class="btn btn-primary btn-sm btn-save-edit" style="width:auto">保存</button>
@@ -681,13 +707,29 @@ window.app = {
             try {
                 const dueDateVal = document.getElementById('edit-due-date').value;
                 const dueTimeVal = document.getElementById('edit-due-time').value;
+                const startTimeVal = document.getElementById('edit-start-time').value;
+                const endTimeVal = document.getElementById('edit-end-time').value;
+
+                // 时段验证
+                if ((startTimeVal && !endTimeVal) || (!startTimeVal && endTimeVal)) {
+                    return toast.error('开始时间和结束时间必须同时填写');
+                }
+                if (startTimeVal && endTimeVal && endTimeVal <= startTimeVal) {
+                    return toast.error('结束时间必须晚于开始时间');
+                }
+                if (startTimeVal && endTimeVal && !dueDateVal) {
+                    return toast.error('填写时段任务时，必须同时填写截止日期');
+                }
+
                 await api.updateTask(taskId, {
                     title:       document.getElementById('edit-title').value,
                     description: document.getElementById('edit-desc').value,
                     category:    document.getElementById('edit-cat').value,
                     quadrant:    parseInt(document.getElementById('edit-quad').value),
-                    due_date:    dueDateVal || '',    // 传空字符串清除
-                    due_time:    dueTimeVal || '',    // 传空字符串清除
+                    due_date:    dueDateVal || '',
+                    due_time:    dueTimeVal || '',
+                    start_time:  startTimeVal || '',
+                    end_time:    endTimeVal || '',
                 });
                 toast.success('任务已更新');
                 panel.remove();
@@ -720,12 +762,27 @@ window.app = {
             quadrant:            parseInt(document.getElementById('new-quad').value),
             due_date:            document.getElementById('new-due-date')?.value || null,
             due_time:            document.getElementById('new-due-time')?.value || null,
+            start_time:          document.getElementById('new-start-time')?.value || null,
+            end_time:            document.getElementById('new-end-time')?.value || null,
             reminders:           remindersJson,
             auto_urgent_minutes: autoUrgentVal,
             recurrence_rule:     recRule,
             recurrence_end_date: recEndDate,
         };
         if (!data.title) return toast.error('请输入任务标题');
+
+        // 时段验证：start_time 和 end_time 必须成对出现
+        if ((data.start_time && !data.end_time) || (!data.start_time && data.end_time)) {
+            return toast.error('开始时间和结束时间必须同时填写');
+        }
+        if (data.start_time && data.end_time) {
+            if (data.end_time <= data.start_time) {
+                return toast.error('结束时间必须晚于开始时间');
+            }
+            if (!data.due_date) {
+                return toast.error('填写时段任务时，必须同时填写截止日期');
+            }
+        }
 
         try {
             const res = await api.addTask(data);
