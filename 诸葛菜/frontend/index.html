@@ -126,6 +126,7 @@
             <button class="tab-btn" data-tab="tab-add">➕ 添加任务</button>
             <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
             <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
+            <button class="tab-btn" data-tab="tab-weekly-report">📊 周报</button>
         </div>
 
         <!-- Tab: 首页仪表盘 -->
@@ -606,6 +607,100 @@
                 <span style="font-size:.78rem;color:var(--text-muted)" id="history-count"></span>
             </div>
             <div id="history-list"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Tab: 个人统计周报 -->
+        <div id="tab-weekly-report" class="tab-content">
+            <div class="wr-header">
+                <h2 class="wr-title">📊 个人统计周报</h2>
+                <div class="wr-nav">
+                    <button class="btn btn-outline btn-sm" id="wr-prev-btn">❮ 上一周</button>
+                    <span class="wr-week-label" id="wr-week-label">加载中...</span>
+                    <button class="btn btn-outline btn-sm" id="wr-this-week-btn">本周</button>
+                    <button class="btn btn-outline btn-sm" id="wr-next-btn">下一周 ❯</button>
+                </div>
+            </div>
+
+            <!-- 数字概览 -->
+            <div class="wr-summary-cards" id="wr-summary-cards">
+                <div class="wr-card wr-card-created">
+                    <div class="wr-card-icon">📝</div>
+                    <div class="wr-card-value" id="wr-tasks-created">0</div>
+                    <div class="wr-card-label">新建任务</div>
+                    <div class="wr-card-diff" id="wr-diff-created"></div>
+                </div>
+                <div class="wr-card wr-card-completed">
+                    <div class="wr-card-icon">✅</div>
+                    <div class="wr-card-value" id="wr-tasks-completed">0</div>
+                    <div class="wr-card-label">完成任务</div>
+                    <div class="wr-card-diff" id="wr-diff-completed"></div>
+                </div>
+                <div class="wr-card wr-card-rate">
+                    <div class="wr-card-icon">📈</div>
+                    <div class="wr-card-value" id="wr-completion-rate">0%</div>
+                    <div class="wr-card-label">完成率</div>
+                    <div class="wr-card-diff" id="wr-diff-rate"></div>
+                </div>
+                <div class="wr-card wr-card-focus">
+                    <div class="wr-card-icon">🍅</div>
+                    <div class="wr-card-value" id="wr-pomodoro-count">0</div>
+                    <div class="wr-card-label">番茄钟</div>
+                    <div class="wr-card-diff" id="wr-diff-pomodoro"></div>
+                </div>
+                <div class="wr-card wr-card-minutes">
+                    <div class="wr-card-icon">⏱️</div>
+                    <div class="wr-card-value" id="wr-focus-minutes">0</div>
+                    <div class="wr-card-label">专注分钟</div>
+                    <div class="wr-card-diff" id="wr-diff-focus"></div>
+                </div>
+            </div>
+
+            <!-- 每日趋势图表 -->
+            <div class="wr-charts-row">
+                <div class="wr-chart-card wr-chart-trend">
+                    <h3>📈 每日完成趋势</h3>
+                    <canvas id="wr-chart-daily-trend"></canvas>
+                </div>
+                <div class="wr-chart-card">
+                    <h3>📂 分类分布</h3>
+                    <canvas id="wr-chart-category"></canvas>
+                </div>
+                <div class="wr-chart-card">
+                    <h3>🎯 象限分布</h3>
+                    <canvas id="wr-chart-quadrant"></canvas>
+                </div>
+            </div>
+
+            <!-- 亮点高光 -->
+            <div class="wr-highlights" id="wr-highlights">
+                <div class="wr-highlight-card" id="wr-hl-productive">
+                    <div class="wr-hl-icon">🏆</div>
+                    <div class="wr-hl-content">
+                        <div class="wr-hl-title">最高产日</div>
+                        <div class="wr-hl-desc" id="wr-hl-productive-text">暂无数据</div>
+                    </div>
+                </div>
+                <div class="wr-highlight-card" id="wr-hl-focus">
+                    <div class="wr-hl-icon">🧘</div>
+                    <div class="wr-hl-content">
+                        <div class="wr-hl-title">最长专注日</div>
+                        <div class="wr-hl-desc" id="wr-hl-focus-text">暂无数据</div>
+                    </div>
+                </div>
+                <div class="wr-highlight-card" id="wr-hl-category">
+                    <div class="wr-hl-icon">⭐</div>
+                    <div class="wr-hl-content">
+                        <div class="wr-hl-title">TOP 分类</div>
+                        <div class="wr-hl-desc" id="wr-hl-category-text">暂无数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 周报空状态 -->
+            <div id="wr-empty" class="empty-state" style="display:none">
+                <div class="icon">📊</div>
+                <p>本周暂无数据，快去添加任务吧！</p>
+            </div>
         </div>
     </main>
 </section>

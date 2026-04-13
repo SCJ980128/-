@@ -167,3 +167,50 @@ class CategoryResponse(BaseModel):
     id: int
     name: str
     color: str
+
+
+# ── 周报相关 ─────────────────────────────────────────────────────
+
+class WeeklyDayStat(BaseModel):
+    date: str
+    weekday: str
+    tasks_completed: int = 0
+    pomodoro_count: int = 0
+    focus_minutes: int = 0
+
+
+class WeeklySummary(BaseModel):
+    tasks_created: int = 0
+    tasks_completed: int = 0
+    completion_rate: float = 0.0
+    tasks_in_progress: int = 0
+    tasks_overdue: int = 0
+    pomodoro_count: int = 0
+    focus_minutes: int = 0
+    avg_daily_focus: float = 0.0
+
+
+class WeeklyComparison(BaseModel):
+    tasks_completed_diff: int = 0
+    completion_rate_diff: float = 0.0
+    pomodoro_count_diff: int = 0
+    focus_minutes_diff: int = 0
+    trend: str = "same"
+
+
+class WeeklyHighlights(BaseModel):
+    most_productive_day: Optional[dict] = None
+    longest_focus_day: Optional[dict] = None
+    top_category: Optional[str] = None
+
+
+class WeeklyReportResponse(BaseModel):
+    week_start: str
+    week_end: str
+    week_label: str
+    summary: WeeklySummary
+    comparison: WeeklyComparison
+    daily_stats: List[WeeklyDayStat]
+    category_distribution: dict
+    quadrant_distribution: dict
+    highlights: WeeklyHighlights

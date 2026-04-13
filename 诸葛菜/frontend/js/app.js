@@ -206,6 +206,8 @@ window.app = {
                 if (btn.dataset.tab === 'tab-quadrant') this.loadQuadrantView();
                 // 切换到日历视图时局部刷新日历
                 if (btn.dataset.tab === 'tab-calendar' && window.calendarApp) window.calendarApp.refresh();
+                // 切换到周报时加载数据
+                if (btn.dataset.tab === 'tab-weekly-report') this.loadWeeklyReport();
             });
         });
 
@@ -1884,7 +1886,276 @@ window.app = {
             console.error('加载番茄历史失败:', e);
         }
     },
+
+    // ── 周报功能 ─────────────────────────────────────────────────
+
+    _wrOffset: 0,
+    _wrBound: false,
+
+    _bindWeeklyReportEvents() {
+        if (this._wrBound) return;
+        this._wrBound = true;
+
+        document.getElementById('wr-prev-btn')?.addEventListener('click', () => {
+            this._wrOffset--;
+            this.loadWeeklyReport();
+        });
+        document.getElementById('wr-next-btn')?.addEventListener('click', () => {
+            this._wrOffset++;
+            this.loadWeeklyReport();
+        });
+        document.getElementById('wr-this-week-btn')?.addEventListener('click', () => {
+            this._wrOffset = 0;
+            this.loadWeeklyReport();
+        });
+    },
+
+    async loadWeeklyReport() {
+        this._bindWeeklyReportEvents();
+        try {
+            const data = await api.getWeeklyReport(this._wrOffset);
+            this._renderWeeklyReport(data);
+        } catch (err) {
+            console.error('加载周报失败:', err);
+            toast.error('加载周报失败: ' + err.message);
+        }
+    },
+
+    _renderWeeklyReport(data) {
+        // 周标签
+        const labelEl = document.getElementById('wr-week-label');
+        if (labelEl) labelEl.textContent = data.week_label;
+
+        const s = data.summary;
+        const c = data.comparison;
+        const isEmpty = s.tasks_created === 0 && s.pomodoro_count === 0;
+
+        // 空状态
+        const emptyEl = document.getElementById('wr-empty');
+        const cardsEl = document.getElementById('wr-summary-cards');
+        const chartsRow = document.querySelector('.wr-charts-row');
+        const hlRow = document.getElementById('wr-highlights');
+
+        if (isEmpty) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            if (cardsEl) cardsEl.style.display = 'none';
+            if (chartsRow) chartsRow.style.display = 'none';
+            if (hlRow) hlRow.style.display = 'none';
+            return;
+        }
+
+        if (emptyEl) emptyEl.style.display = 'none';
+        if (cardsEl) cardsEl.style.display = '';
+        if (chartsRow) chartsRow.style.display = '';
+        if (hlRow) hlRow.style.display = '';
+
+        // 数字卡片
+        this._setWrValue('wr-tasks-created', s.tasks_created);
+        this._setWrValue('wr-tasks-completed', s.tasks_completed);
+        this._setWrValue('wr-completion-rate', s.completion_rate + '%');
+        this._setWrValue('wr-pomodoro-count', s.pomodoro_count);
+        this._setWrValue('wr-focus-minutes', s.focus_minutes);
+
+        // 环比标签
+        this._setWrDiff('wr-diff-completed', c.tasks_completed_diff);
+        this._setWrDiff('wr-diff-rate', c.completion_rate_diff, '%');
+        this._setWrDiff('wr-diff-pomodoro', c.pomodoro_count_diff);
+        this._setWrDiff('wr-diff-focus', c.focus_minutes_diff, '分钟');
+        // 新建任务没有比较基线，留空
+        const createdDiffEl = document.getElementById('wr-diff-created');
+        if (createdDiffEl) createdDiffEl.innerHTML = '';
+
+        // 图表
+        this._renderWeeklyTrendChart(data.daily_stats);
+        this._renderWeeklyCategoryChart(data.category_distribution);
+        this._renderWeeklyQuadrantChart(data.quadrant_distribution);
+
+        // 亮点
+        const hl = data.highlights;
+        const prodEl = document.getElementById('wr-hl-productive-text');
+        if (prodEl) {
+            prodEl.textContent = hl.most_productive_day
+                ? `${hl.most_productive_day.weekday} (${hl.most_productive_day.date}) · 完成 ${hl.most_productive_day.completed} 个任务`
+                : '暂无数据';
+        }
+        const focusEl = document.getElementById('wr-hl-focus-text');
+        if (focusEl) {
+            focusEl.textContent = hl.longest_focus_day
+                ? `${hl.longest_focus_day.weekday} (${hl.longest_focus_day.date}) · 专注 ${hl.longest_focus_day.minutes} 分钟`
+                : '暂无数据';
+        }
+        const catEl = document.getElementById('wr-hl-category-text');
+        if (catEl) {
+            catEl.textContent = hl.top_category || '暂无数据';
+        }
+    },
+
+    _setWrValue(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    },
+
+    _setWrDiff(id, diff, unit = '') {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (diff > 0) {
+            el.className = 'wr-card-diff diff-up';
+            el.textContent = `↑ +${diff}${unit}`;
+        } else if (diff < 0) {
+            el.className = 'wr-card-diff diff-down';
+            el.textContent = `↓ ${diff}${unit}`;
+        } else {
+            el.className = 'wr-card-diff diff-same';
+            el.textContent = `— 持平`;
+        }
+    },
+
+    _renderWeeklyTrendChart(dailyStats) {
+        const canvasId = 'wr-chart-daily-trend';
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (this.charts[canvasId]) this.charts[canvasId].destroy();
+
+        const labels = dailyStats.map(d => d.weekday);
+        const completedData = dailyStats.map(d => d.tasks_completed);
+        const pomodoroData = dailyStats.map(d => d.pomodoro_count);
+        const focusData = dailyStats.map(d => d.focus_minutes);
+
+        this.charts[canvasId] = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: '完成任务',
+                        data: completedData,
+                        borderColor: '#21c354',
+                        backgroundColor: 'rgba(33, 195, 84, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    },
+                    {
+                        label: '番茄钟',
+                        data: pomodoroData,
+                        borderColor: '#f97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top', labels: { font: { size: 11 }, padding: 12 } },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { size: 11 } },
+                        grid: { color: 'rgba(0,0,0,0.04)' },
+                    },
+                    x: {
+                        ticks: { font: { size: 11 } },
+                        grid: { display: false },
+                    },
+                },
+            },
+        });
+    },
+
+    _renderWeeklyCategoryChart(catData) {
+        const canvasId = 'wr-chart-category';
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (this.charts[canvasId]) this.charts[canvasId].destroy();
+
+        const labels = Object.keys(catData);
+        const totals = labels.map(k => catData[k].total);
+        const completed = labels.map(k => catData[k].completed);
+
+        if (labels.length === 0) {
+            this.charts[canvasId] = new Chart(canvas, {
+                type: 'doughnut',
+                data: { labels: ['暂无数据'], datasets: [{ data: [1], backgroundColor: ['#e5e7eb'] }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+            });
+            return;
+        }
+
+        const colors = ['#667eea', '#f7971e', '#21c354', '#ff4b4b', '#764ba2', '#00b4d8', '#e91e63', '#ff9800'];
+        this.charts[canvasId] = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels,
+                datasets: [{
+                    data: totals,
+                    backgroundColor: colors.slice(0, labels.length),
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '55%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 10 }, padding: 8 } },
+                },
+            },
+        });
+    },
+
+    _renderWeeklyQuadrantChart(quadData) {
+        const canvasId = 'wr-chart-quadrant';
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (this.charts[canvasId]) this.charts[canvasId].destroy();
+
+        const qColors = { '1': '#ff4b4b', '2': '#ffa500', '3': '#21c354', '4': '#aaaaaa' };
+        const qLabels = { '1': '重要且紧急', '2': '重要不紧急', '3': '紧急不重要', '4': '不重要不紧急' };
+        const keys = Object.keys(quadData);
+
+        if (keys.length === 0) {
+            this.charts[canvasId] = new Chart(canvas, {
+                type: 'doughnut',
+                data: { labels: ['暂无数据'], datasets: [{ data: [1], backgroundColor: ['#e5e7eb'] }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+            });
+            return;
+        }
+
+        this.charts[canvasId] = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: keys.map(k => qLabels[k] || `象限${k}`),
+                datasets: [{
+                    data: keys.map(k => quadData[k].total),
+                    backgroundColor: keys.map(k => qColors[k] || '#ccc'),
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '55%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 10 }, padding: 8 } },
+                },
+            },
+        });
+    },
 };
 
 /* ── 启动 ────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => window.app.init());
+

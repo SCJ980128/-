@@ -1221,3 +1221,266 @@ def sync_recurring(user_id: int = Depends(get_current_user_id)):
 
     logger.info("同步重复任务完成, user_id=%d, 追加了 %d 条记录", user_id, added_count)
     return {"message": f"成功同步并生成了 {added_count} 条重复任务记录", "added_count": added_count}
+
+
+# ── 周报统计 ─────────────────────────────────────────────────────
+
+_WEEKDAY_NAMES = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+
+def _get_week_range_by_offset(offset: int = 0) -> tuple[str, str, str]:
+    """
+    根据偏移量计算目标周的起止日期。
+
+    Args:
+        offset: 0=本周, -1=上周, -2=上上周...
+
+    Returns:
+        (week_start, week_end, week_label)
+    """
+    today = date.today()
+    # 本周一
+    week_start = today - timedelta(days=today.weekday()) + timedelta(weeks=offset)
+    week_end = week_start + timedelta(days=6)
+
+    # 计算 ISO 周号
+    iso_year, iso_week, _ = week_start.isocalendar()
+    label = (
+        f"{iso_year}年第{iso_week}周 "
+        f"({week_start.strftime('%m/%d')} - {week_end.strftime('%m/%d')})"
+    )
+    return week_start.isoformat(), week_end.isoformat(), label
+
+
+def _collect_week_stats(cursor, user_id: int, week_start: str, week_end: str) -> dict:
+    """聚合指定周的任务和番茄钟统计数据（供周报主体和环比对比共用）。"""
+
+    # 本周新建任务数
+    cursor.execute("""
+        SELECT COUNT(*) FROM tasks
+        WHERE user_id = ? AND date(created_at) BETWEEN ? AND ?
+    """, (user_id, week_start, week_end))
+    tasks_created = cursor.fetchone()[0]
+
+    # 本周完成任务数（通过 task_history 统计）
+    cursor.execute("""
+        SELECT COUNT(DISTINCT task_id) FROM task_history
+        WHERE user_id = ? AND new_status = '已完成'
+          AND date(changed_at) BETWEEN ? AND ?
+    """, (user_id, week_start, week_end))
+    tasks_completed = cursor.fetchone()[0]
+
+    # 本周进行中任务数
+    cursor.execute("""
+        SELECT COUNT(DISTINCT task_id) FROM task_history
+        WHERE user_id = ? AND new_status = '进行中'
+          AND date(changed_at) BETWEEN ? AND ?
+          AND task_id NOT IN (
+              SELECT DISTINCT task_id FROM task_history
+              WHERE user_id = ? AND new_status = '已完成'
+                AND date(changed_at) BETWEEN ? AND ?
+          )
+    """, (user_id, week_start, week_end, user_id, week_start, week_end))
+    tasks_in_progress = cursor.fetchone()[0]
+
+    # 逾期任务（截止日期在本周范围内，到周末仍未完成）
+    cursor.execute("""
+        SELECT COUNT(*) FROM tasks
+        WHERE user_id = ? AND due_date BETWEEN ? AND ?
+          AND status != '已完成' AND due_date < date('now','localtime')
+    """, (user_id, week_start, week_end))
+    tasks_overdue = cursor.fetchone()[0]
+
+    # 番茄钟统计
+    cursor.execute("""
+        SELECT COUNT(*) AS cnt,
+               COALESCE(SUM(COALESCE(actual_minutes, 25)), 0) AS mins
+        FROM pomodoro_sessions
+        WHERE user_id = ? AND date(created_at) BETWEEN ? AND ?
+    """, (user_id, week_start, week_end))
+    pomo_row = cursor.fetchone()
+    pomodoro_count = pomo_row["cnt"] if pomo_row else 0
+    focus_minutes = pomo_row["mins"] if pomo_row else 0
+
+    completion_rate = round(tasks_completed / tasks_created * 100, 1) if tasks_created > 0 else 0.0
+    avg_daily_focus = round(focus_minutes / 7, 1)
+
+    return {
+        "tasks_created": tasks_created,
+        "tasks_completed": tasks_completed,
+        "completion_rate": completion_rate,
+        "tasks_in_progress": tasks_in_progress,
+        "tasks_overdue": tasks_overdue,
+        "pomodoro_count": pomodoro_count,
+        "focus_minutes": focus_minutes,
+        "avg_daily_focus": avg_daily_focus,
+    }
+
+
+@router.get("/weekly-report", response_model=dict)
+def get_weekly_report(
+    week_offset: int = Query(0, description="周偏移量，0=本周，-1=上周"),
+    user_id: int = Depends(get_current_user_id),
+):
+    """
+    个人统计周报接口。
+
+    聚合本周（或指定周）的任务完成、番茄钟专注、分类/象限分布等数据，
+    并与上一周进行环比对比。
+    """
+    logger.info("周报查询: user_id=%d, week_offset=%d", user_id, week_offset)
+
+    week_start, week_end, week_label = _get_week_range_by_offset(week_offset)
+    prev_start, prev_end, _ = _get_week_range_by_offset(week_offset - 1)
+
+    with db_connection() as conn:
+        cursor = conn.cursor()
+
+        # ── 本周汇总 ───────────────────────────────────────
+        summary = _collect_week_stats(cursor, user_id, week_start, week_end)
+
+        # ── 上周汇总（用于环比） ──────────────────────────
+        prev_summary = _collect_week_stats(cursor, user_id, prev_start, prev_end)
+
+        completed_diff = summary["tasks_completed"] - prev_summary["tasks_completed"]
+        rate_diff = round(summary["completion_rate"] - prev_summary["completion_rate"], 1)
+        pomo_diff = summary["pomodoro_count"] - prev_summary["pomodoro_count"]
+        focus_diff = summary["focus_minutes"] - prev_summary["focus_minutes"]
+
+        if rate_diff > 0:
+            trend = "up"
+        elif rate_diff < 0:
+            trend = "down"
+        else:
+            trend = "same"
+
+        comparison = {
+            "tasks_completed_diff": completed_diff,
+            "completion_rate_diff": rate_diff,
+            "pomodoro_count_diff": pomo_diff,
+            "focus_minutes_diff": focus_diff,
+            "trend": trend,
+        }
+
+        # ── 每日明细 ───────────────────────────────────────
+        daily_stats = []
+        ws = datetime.strptime(week_start, "%Y-%m-%d").date()
+        for i in range(7):
+            d = ws + timedelta(days=i)
+            d_str = d.isoformat()
+            weekday_name = _WEEKDAY_NAMES[d.weekday()]
+
+            # 当日完成任务数
+            cursor.execute("""
+                SELECT COUNT(DISTINCT task_id) FROM task_history
+                WHERE user_id = ? AND new_status = '已完成'
+                  AND date(changed_at) = ?
+            """, (user_id, d_str))
+            day_completed = cursor.fetchone()[0]
+
+            # 当日番茄钟
+            cursor.execute("""
+                SELECT COUNT(*) AS cnt,
+                       COALESCE(SUM(COALESCE(actual_minutes, 25)), 0) AS mins
+                FROM pomodoro_sessions
+                WHERE user_id = ? AND date(created_at) = ?
+            """, (user_id, d_str))
+            pomo = cursor.fetchone()
+
+            daily_stats.append({
+                "date": d_str,
+                "weekday": weekday_name,
+                "tasks_completed": day_completed,
+                "pomodoro_count": pomo["cnt"] if pomo else 0,
+                "focus_minutes": pomo["mins"] if pomo else 0,
+            })
+
+        # ── 分类分布 ───────────────────────────────────────
+        cursor.execute("""
+            SELECT category,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN status = '已完成' THEN 1 ELSE 0 END) AS completed
+            FROM tasks
+            WHERE user_id = ? AND date(created_at) BETWEEN ? AND ?
+            GROUP BY category
+        """, (user_id, week_start, week_end))
+        category_distribution = {}
+        for row in cursor.fetchall():
+            category_distribution[row["category"]] = {
+                "total": row["total"],
+                "completed": row["completed"],
+            }
+
+        # ── 象限分布 ───────────────────────────────────────
+        cursor.execute("""
+            SELECT quadrant,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN status = '已完成' THEN 1 ELSE 0 END) AS completed
+            FROM tasks
+            WHERE user_id = ? AND date(created_at) BETWEEN ? AND ?
+            GROUP BY quadrant
+        """, (user_id, week_start, week_end))
+        quadrant_distribution = {}
+        for row in cursor.fetchall():
+            q = row["quadrant"]
+            quadrant_distribution[str(q)] = {
+                "total": row["total"],
+                "completed": row["completed"],
+                "label": QUADRANT_LABELS.get(q, f"象限{q}"),
+            }
+
+        # ── 亮点 ───────────────────────────────────────────
+        # 最高产日
+        most_productive = None
+        max_completed = 0
+        for ds in daily_stats:
+            if ds["tasks_completed"] > max_completed:
+                max_completed = ds["tasks_completed"]
+                most_productive = {
+                    "date": ds["date"],
+                    "weekday": ds["weekday"],
+                    "completed": ds["tasks_completed"],
+                }
+
+        # 最长专注日
+        longest_focus = None
+        max_focus = 0
+        for ds in daily_stats:
+            if ds["focus_minutes"] > max_focus:
+                max_focus = ds["focus_minutes"]
+                longest_focus = {
+                    "date": ds["date"],
+                    "weekday": ds["weekday"],
+                    "minutes": ds["focus_minutes"],
+                }
+
+        # TOP 分类
+        top_category = None
+        if category_distribution:
+            top_category = max(
+                category_distribution,
+                key=lambda k: category_distribution[k]["completed"],
+            )
+
+        highlights = {
+            "most_productive_day": most_productive,
+            "longest_focus_day": longest_focus,
+            "top_category": top_category,
+        }
+
+    logger.info(
+        "周报查询完成: user_id=%d, week=%s, created=%d, completed=%d",
+        user_id, week_label, summary["tasks_created"], summary["tasks_completed"],
+    )
+
+    return {
+        "week_start": week_start,
+        "week_end": week_end,
+        "week_label": week_label,
+        "summary": summary,
+        "comparison": comparison,
+        "daily_stats": daily_stats,
+        "category_distribution": category_distribution,
+        "quadrant_distribution": quadrant_distribution,
+        "highlights": highlights,
+    }

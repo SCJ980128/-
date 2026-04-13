@@ -208,4 +208,8 @@ const api = {
     deleteCategory(id) {
         return this.request(`/categories/${id}`, { method: 'DELETE' });
     },
+
+    getWeeklyReport(weekOffset = 0) {
+        return this.request(`/weekly-report?week_offset=${weekOffset}`);
+    },
 };
