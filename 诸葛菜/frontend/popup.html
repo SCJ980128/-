@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="诸葛菜 — 今日任务桌面弹窗">
+    <title>诸葛菜 · 今日任务</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
+    <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- 紧凑头部栏 -->
+        <div class="popup-header">
+            <div class="popup-title-row">
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                    <div class="popup-title">🥬 今日任务</div>
+                    <span class="popup-date" id="popup-date-label"></span>
+                </div>
+                <button class="popup-refresh-btn" id="popup-refresh-btn" title="刷新">↻</button>
+            </div>
+            <div class="popup-stats">
+                <div class="popup-stat-card popup-stat-pending">
+                    <div class="popup-stat-num" id="popup-pending-count">0</div>
+                    <div class="popup-stat-label">待完成</div>
+                </div>
+                <div class="popup-stat-card popup-stat-done">
+                    <div class="popup-stat-num" id="popup-done-count">0</div>
+                    <div class="popup-stat-label">已完成</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务列表 -->
+        <div class="popup-task-list-wrap" id="popup-task-list">
+            <div class="popup-loading">
+                <div class="popup-spinner"></div>
+                <div>加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/popup.js"></script>
+</body>
+</html>

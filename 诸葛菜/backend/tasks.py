@@ -801,6 +801,64 @@ def get_schedule(user_id: int = Depends(get_current_user_id)):
     }
 
 
+# ── 今日任务弹窗接口 ─────────────────────────────────────────────
+
+@router.get("/tasks/today-popup", response_model=dict)
+def get_today_popup_tasks(user_id: int = Depends(get_current_user_id)):
+    """
+    桌面弹窗专用接口：获取今日任务列表及统计。
+
+    "今日任务"判定规则：
+      - 任务的 [task_date, task_end_date] 日期区间覆盖今天
+      - 即 task_date <= 今天 <= task_end_date
+      - 跨天任务若覆盖今天，也计入
+      - 无 task_date 的任务不计入今日任务
+
+    返回：
+      - pending_count:  今日未完成任务数
+      - completed_count: 今日已完成任务数
+      - tasks: 今日任务列表（未完成在前，已完成在后）
+    """
+    logger.info("今日弹窗任务查询: user_id=%d", user_id)
+    today_str = _get_today_str()
+
+    with db_connection() as conn:
+        cursor = conn.cursor()
+
+        # 查询所有今日覆盖的任务：task_date <= today <= task_end_date
+        cursor.execute(f"""
+            SELECT {_TASK_SELECT}
+            FROM tasks
+            WHERE user_id = ?
+              AND COALESCE(task_date, due_date) IS NOT NULL
+              AND COALESCE(task_date, due_date) <= ?
+              AND COALESCE(task_end_date, task_date, due_date) >= ?
+            ORDER BY
+              CASE WHEN status = '已完成' THEN 1 ELSE 0 END ASC,
+              quadrant ASC,
+              CASE WHEN due_time IS NULL THEN 1 ELSE 0 END,
+              due_time ASC
+        """, (user_id, today_str, today_str))
+        tasks = [dict(row) for row in cursor.fetchall()]
+
+    # 为每条任务附加剩余时间描述
+    for task in tasks:
+        if task.get("due_date"):
+            task["remaining_desc"] = _calc_remaining(task["due_date"], task.get("due_time"))
+        else:
+            task["remaining_desc"] = None
+
+    pending = [t for t in tasks if t["status"] != "已完成"]
+    completed = [t for t in tasks if t["status"] == "已完成"]
+
+    logger.info("今日弹窗: 待完成=%d, 已完成=%d", len(pending), len(completed))
+    return {
+        "pending_count": len(pending),
+        "completed_count": len(completed),
+        "tasks": pending + completed,
+    }
+
+
 # ── 自动升级紧急任务 ─────────────────────────────────────────────
 
 @router.post("/tasks/check-urgent", response_model=dict)

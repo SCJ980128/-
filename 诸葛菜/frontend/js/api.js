@@ -212,4 +212,8 @@ const api = {
     getWeeklyReport(weekOffset = 0) {
         return this.request(`/weekly-report?week_offset=${weekOffset}`);
     },
+
+    getTodayPopup() {
+        return this.request('/tasks/today-popup');
+    },
 };

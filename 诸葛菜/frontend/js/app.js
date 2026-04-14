@@ -106,6 +106,8 @@ window.app = {
             if (window.calendarApp && document.getElementById('tab-home').classList.contains('active')) {
                 window.calendarApp.refresh();
             }
+            // 通知桌面弹窗同步刷新
+            this._notifyPopup();
         } catch (err) {
             console.error('刷新失败:', err);
         }
@@ -270,6 +272,12 @@ window.app = {
 
         // 登录后立即检查并启动5分钟定时自动升级
         this._startUrgentChecker();
+
+        // 桌面弹窗按钮
+        document.getElementById('btn-desktop-popup')?.addEventListener('click', () => this.openDesktopPopup());
+
+        // BroadcastChannel：监听弹窗发来的任务更新通知
+        this._initBroadcastChannel();
     },
 
     /** 统一 Tab 切换工具方法 */
@@ -1588,6 +1596,103 @@ window.app = {
                 toast.success('密码修改成功');
             } catch (err) { toast.error(err.message); }
         });
+    },
+
+
+    // ── 桌面弹窗（今日任务面板） ───────────────────────────────────
+
+    _popupWindow: null,
+    _broadcastChannel: null,
+
+    /** 初始化 BroadcastChannel，监听弹窗发来的任务状态变更 */
+    _initBroadcastChannel() {
+        try {
+            this._broadcastChannel = new BroadcastChannel('zhugecai_sync');
+            this._broadcastChannel.onmessage = (e) => {
+                if (e.data && e.data.type === 'task_updated') {
+                    // 弹窗中完成了任务，主页面同步刷新
+                    console.log('收到弹窗任务更新通知, taskId:', e.data.taskId);
+                    this.refresh();
+                }
+            };
+        } catch (err) {
+            console.warn('BroadcastChannel 不可用:', err);
+        }
+    },
+
+    /** 通知弹窗刷新数据（主页面操作后调用） */
+    _notifyPopup() {
+        if (this._broadcastChannel) {
+            try {
+                this._broadcastChannel.postMessage({ type: 'task_updated' });
+            } catch (e) { /* 静默 */ }
+        }
+    },
+
+    /**
+     * 打开桌面弹窗（独立 popup 小窗）
+     * - 不重复打开多个实例（closed 检测 + 聚焦复用）
+     * - 定位到屏幕右下角
+     * - 被浏览器拦截时给出明确提示
+     */
+    openDesktopPopup() {
+        // 检查是否已有该弹窗且未关闭
+        if (this._popupWindow && !this._popupWindow.closed) {
+            // 复用已有弹窗：聚焦并通知刷新
+            this._popupWindow.focus();
+            this._notifyPopup();
+            toast.info('今日任务弹窗已在运行中，已聚焦');
+            return;
+        }
+
+        const token = api.getToken();
+        if (!token) {
+            toast.error('未登录，无法打开弹窗');
+            return;
+        }
+
+        // 弹窗尺寸
+        const popupWidth = 380;
+        const popupHeight = 560;
+
+        // 尝试定位到右下角
+        const screenW = window.screen.availWidth || screen.width;
+        const screenH = window.screen.availHeight || screen.height;
+        const left = Math.max(0, screenW - popupWidth - 20);
+        const top = Math.max(0, screenH - popupHeight - 60);
+
+        const features = [
+            `width=${popupWidth}`,
+            `height=${popupHeight}`,
+            `left=${left}`,
+            `top=${top}`,
+            'scrollbars=yes',
+            'resizable=yes',
+            'status=no',
+            'menubar=no',
+            'toolbar=no',
+            'location=no',
+        ].join(',');
+
+        const popupUrl = `popup.html?token=${encodeURIComponent(token)}`;
+
+        try {
+            this._popupWindow = window.open(popupUrl, 'zhugecai_today_popup', features);
+
+            if (!this._popupWindow || this._popupWindow.closed || typeof this._popupWindow.closed === 'undefined') {
+                // 弹窗被浏览器拦截
+                toast.warning('⚠️ 弹窗被浏览器拦截！请允许本站点的弹窗权限，然后重试。');
+                return;
+            }
+
+            // 保存启用状态到 localStorage
+            localStorage.setItem('zhugecai_popup_enabled', 'true');
+            toast.success('📌 今日任务弹窗已开启');
+
+        } catch (err) {
+            console.error('打开弹窗失败:', err);
+            toast.error('打开弹窗失败: ' + err.message);
+        }
     },
 
 
