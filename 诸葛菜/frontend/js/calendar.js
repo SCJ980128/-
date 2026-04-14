@@ -282,7 +282,23 @@ class CalendarView {
         }
 
         cell.appendChild(tasksDiv);
-        cell.addEventListener('click', () => this.showModalForDate(fullDateStr, dayTasks || []));
+
+        // 单击查看详情（延时等待以区分双击）
+        let clickTimer = null;
+        cell.addEventListener('click', () => {
+            if (clickTimer) return; // 已在等待中，忽略
+            clickTimer = setTimeout(() => {
+                clickTimer = null;
+                this.showModalForDate(fullDateStr, dayTasks || []);
+            }, 250);
+        });
+        // 双击创建任务（预填 task_date）
+        cell.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
+            this._openAddTaskWithDate(fullDateStr);
+        });
         return cell;
     }
 
@@ -381,7 +397,16 @@ class CalendarView {
                 cell.appendChild(chip);
             });
 
-            cell.addEventListener('click', () => this.showModalForDate(dStr, dateTasks));
+            let alClickTimer = null;
+            cell.addEventListener('click', () => {
+                if (alClickTimer) return;
+                alClickTimer = setTimeout(() => { alClickTimer = null; this.showModalForDate(dStr, dateTasks); }, 250);
+            });
+            cell.addEventListener('dblclick', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (alClickTimer) { clearTimeout(alClickTimer); alClickTimer = null; }
+                this._openAddTaskWithDate(dStr);
+            });
             allDayRow.appendChild(cell);
         });
         container.appendChild(allDayRow);
@@ -460,7 +485,30 @@ class CalendarView {
                 dayCol.appendChild(block);
             });
 
-            dayCol.addEventListener('click', () => this.showModalForDate(dStr, dateTasks));
+            // 单击查看详情（延时区分双击）
+            let dcClickTimer = null;
+            dayCol.addEventListener('click', (e) => {
+                if (e.target.closest('.wv-task-block')) return; // 点击任务块不触发
+                if (dcClickTimer) return;
+                dcClickTimer = setTimeout(() => { dcClickTimer = null; this.showModalForDate(dStr, dateTasks); }, 250);
+            });
+            // 双击创建任务，预填 task_date + start_time
+            dayCol.addEventListener('dblclick', (e) => {
+                if (e.target.closest('.wv-task-block')) return;
+                e.preventDefault(); e.stopPropagation();
+                if (dcClickTimer) { clearTimeout(dcClickTimer); dcClickTimer = null; }
+                // 计算双击位置对应的小时
+                const rect = dayCol.getBoundingClientRect();
+                const scrollWrap = dayCol.closest('.wv-scroll-wrap');
+                const scrollTop = scrollWrap ? scrollWrap.scrollTop : 0;
+                const relativeY = e.clientY - rect.top + scrollTop;
+                const clickedHour = Math.floor(relativeY / HOUR_HEIGHT);
+                const safeHour = Math.max(0, Math.min(23, clickedHour));
+                const startTime = `${String(safeHour).padStart(2, '0')}:00`;
+                const endHour = Math.min(23, safeHour + 1);
+                const endTime = `${String(endHour).padStart(2, '0')}:00`;
+                this._openAddTaskWithDate(dStr, startTime, endTime);
+            });
             gridBody.appendChild(dayCol);
         });
 
@@ -562,16 +610,18 @@ class CalendarView {
     groupTasksByDate() {
         const map = {};
         this.tasksData.forEach(task => {
-            if (task.due_date) {
-                if (!map[task.due_date]) map[task.due_date] = [];
-                map[task.due_date].push(task);
+            // 优先按 task_date 分组显示，兼容旧数据回退到 due_date
+            const dateKey = task.task_date || task.due_date;
+            if (dateKey) {
+                if (!map[dateKey]) map[dateKey] = [];
+                map[dateKey].push(task);
             }
         });
         return map;
     }
 
     getUndatedTasks() {
-        return this.tasksData.filter(t => !t.due_date);
+        return this.tasksData.filter(t => !t.task_date && !t.due_date);
     }
 
     renderUndatedTasks() {
@@ -623,6 +673,34 @@ class CalendarView {
     formatDateStr(d) {
         const pad = n => n.toString().padStart(2, '0');
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    /**
+     * 双击日历创建任务：跳转到添加任务Tab并预填 task_date（及可选时间）
+     */
+    _openAddTaskWithDate(dateStr, startTime, endTime) {
+        // 切换到添加任务 Tab
+        if (window.app && typeof window.app._switchTab === 'function') {
+            window.app._switchTab('tab-add');
+        }
+        // 预填 task_date
+        const taskDateInput = document.getElementById('new-task-date');
+        if (taskDateInput) taskDateInput.value = dateStr;
+        // 预填 start_time / end_time（如果提供）
+        if (startTime) {
+            const stInput = document.getElementById('new-start-time');
+            if (stInput) stInput.value = startTime;
+        }
+        if (endTime) {
+            const etInput = document.getElementById('new-end-time');
+            if (etInput) etInput.value = endTime;
+        }
+        // 聚焦标题输入框
+        setTimeout(() => {
+            const titleInput = document.getElementById('new-title');
+            if (titleInput) titleInput.focus();
+        }, 100);
+        if (window.toast) window.toast.info(`已预填任务日期：${dateStr}，请填写任务信息后提交`);
     }
 
     // 给外部app.js调用的钩子

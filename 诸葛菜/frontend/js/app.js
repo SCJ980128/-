@@ -496,13 +496,14 @@ window.app = {
                 ? tasks.filter(t => t.status !== '已完成')
                 : tasks;
 
-            // 子Tab筛选：今日/本周 只显示有截止日期的任务
+            // 子Tab筛选：今日/本周 按 task_date（回退 due_date）显示
             if (subTab === 'today') {
-                filtered = filtered.filter(t => t.due_date === todayStr);
+                filtered = filtered.filter(t => (t.task_date || t.due_date) === todayStr);
             } else if (subTab === 'week') {
-                filtered = filtered.filter(t =>
-                    t.due_date && t.due_date >= weekStartStr && t.due_date <= weekEndStr
-                );
+                filtered = filtered.filter(t => {
+                    const d = t.task_date || t.due_date;
+                    return d && d >= weekStartStr && d <= weekEndStr;
+                });
             }
 
             if (filtered.length === 0) continue;
@@ -675,9 +676,13 @@ window.app = {
             <div class="form-group"><label>描述</label><textarea id="edit-desc" rows="2">${esc(task.description)}</textarea></div>
             <div class="form-group"><label>分类</label><select id="edit-cat">${catOptions}</select></div>
             <div class="form-group"><label>象限</label><select id="edit-quad">${quadOptions}</select></div>
+            <div class="form-group">
+                <label>📅 任务日期（决定显示在哪天的日历中）</label>
+                <input type="date" id="edit-task-date" value="${task.task_date || ''}">
+            </div>
             <div style="display:flex;gap:12px">
                 <div class="form-group" style="flex:1">
-                    <label>📅 截止日期</label>
+                    <label>⏳ 截止日期</label>
                     <input type="date" id="edit-due-date" value="${task.due_date || ''}">
                 </div>
                 <div class="form-group" style="flex:1">
@@ -705,6 +710,7 @@ window.app = {
         panel.querySelector('.btn-cancel-edit').addEventListener('click', () => panel.remove());
         panel.querySelector('.btn-save-edit').addEventListener('click', async () => {
             try {
+                const taskDateVal = document.getElementById('edit-task-date').value;
                 const dueDateVal = document.getElementById('edit-due-date').value;
                 const dueTimeVal = document.getElementById('edit-due-time').value;
                 const startTimeVal = document.getElementById('edit-start-time').value;
@@ -717,15 +723,13 @@ window.app = {
                 if (startTimeVal && endTimeVal && endTimeVal <= startTimeVal) {
                     return toast.error('结束时间必须晚于开始时间');
                 }
-                if (startTimeVal && endTimeVal && !dueDateVal) {
-                    return toast.error('填写时段任务时，必须同时填写截止日期');
-                }
 
                 await api.updateTask(taskId, {
                     title:       document.getElementById('edit-title').value,
                     description: document.getElementById('edit-desc').value,
                     category:    document.getElementById('edit-cat').value,
                     quadrant:    parseInt(document.getElementById('edit-quad').value),
+                    task_date:   taskDateVal || '',
                     due_date:    dueDateVal || '',
                     due_time:    dueTimeVal || '',
                     start_time:  startTimeVal || '',
@@ -760,6 +764,7 @@ window.app = {
             description:         document.getElementById('new-desc').value.trim(),
             category:            document.getElementById('new-cat').value,
             quadrant:            parseInt(document.getElementById('new-quad').value),
+            task_date:           document.getElementById('new-task-date')?.value || null,
             due_date:            document.getElementById('new-due-date')?.value || null,
             due_time:            document.getElementById('new-due-time')?.value || null,
             start_time:          document.getElementById('new-start-time')?.value || null,
@@ -779,8 +784,13 @@ window.app = {
             if (data.end_time <= data.start_time) {
                 return toast.error('结束时间必须晚于开始时间');
             }
-            if (!data.due_date) {
-                return toast.error('填写时段任务时，必须同时填写截止日期');
+            // 时段任务需要 task_date 才能在日历上找到位置
+            if (!data.task_date && !data.due_date) {
+                return toast.error('填写时段任务时，必须填写任务日期或截止日期');
+            }
+            // 自动补全：如果只填了 due_date 没有 task_date，将 task_date 设为 due_date
+            if (!data.task_date && data.due_date) {
+                data.task_date = data.due_date;
             }
         }
 
@@ -1056,10 +1066,20 @@ window.app = {
         return `${weekDays[d.getDay()]} (${mStr})`;
     },
 
-    // ── 四象限拖拽视图 ───────────────────────────────────────────
+    // ── 四象限泡泡视图 ───────────────────────────────────────────
+
+    _quadBubbles: {},     // { quadrant: [ { el, task, vx, vy, x, y } ] }
+    _quadAnimFrame: null, // requestAnimationFrame ID
 
     async loadQuadrantView() {
         try {
+            // 清除之前的动画循环
+            if (this._quadAnimFrame) {
+                cancelAnimationFrame(this._quadAnimFrame);
+                this._quadAnimFrame = null;
+            }
+            this._quadBubbles = {};
+
             const tasks = await api.getTasks();
             const grouped = { 1: [], 2: [], 3: [], 4: [] };
             for (const t of tasks) {
@@ -1069,50 +1089,149 @@ window.app = {
             for (let q = 1; q <= 4; q++) {
                 const container = document.getElementById(`quad-tasks-${q}`);
                 if (!container) continue;
+                container.innerHTML = '';
+                container.style.position = 'relative';
+                container.style.overflow = 'hidden';
+                this._quadBubbles[q] = [];
+
                 if (grouped[q].length === 0) {
                     container.innerHTML = '<div class="quadrant-empty">暂无任务</div>';
                 } else {
-                    container.innerHTML = grouped[q].map(t => this._renderQuadCard(t)).join('');
+                    grouped[q].forEach((t, idx) => {
+                        const bubble = this._createBubble(t, q, container, idx, grouped[q].length);
+                        this._quadBubbles[q].push(bubble);
+                    });
                 }
             }
+            this._startBubbleAnimation();
             this._bindQuadDragEvents();
         } catch (err) {
             console.error('四象限加载失败:', err);
         }
     },
 
-    _renderQuadCard(t) {
-        const statusClass = t.status === '已完成' ? 'done' : t.status === '进行中' ? 'doing' : '';
-        const completedClass = t.status === '已完成' ? ' quad-completed' : '';
-        const catColor = this._getCatColor(t.category);
-        return `<div class="quad-card${completedClass}" draggable="true" data-task-id="${t.id}" data-quadrant="${t.quadrant}"
-                     style="border-left-color: ${catColor}">
-            <div class="quad-card-title">${esc(t.title)}</div>
-            ${t.description ? `<div class="quad-card-desc">${esc(t.description)}</div>` : ''}
-            <div class="quad-card-footer">
-                <div class="quad-card-meta">
-                    <span class="tag tag-status ${statusClass}">${esc(t.status)}</span>
-                    <span class="tag tag-cat">${esc(t.category)}</span>
-                </div>
-                <div class="quad-card-time">${t.created_at || ''}</div>
-            </div>
-            <div class="quad-card-actions">
-                <button class="btn-edit-quad" data-id="${t.id}">编辑</button>
-                <button class="btn-del btn-del-quad" data-id="${t.id}">删除</button>
-            </div>
-        </div>`;
+    _createBubble(t, quadrant, container, idx, total) {
+        const isDone = t.status === '已完成';
+        const urgencyColor = isDone ? '#9ca3af' : (QUADRANT_COLORS[t.quadrant] || '#aaa');
+
+        // 泡泡大小：根据标题长度动态调整，最小50px，最大100px
+        const radius = Math.max(28, Math.min(50, 20 + t.title.length * 3));
+        const size = radius * 2;
+
+        const el = document.createElement('div');
+        el.className = 'quad-bubble' + (isDone ? ' quad-bubble-done' : '');
+        el.dataset.taskId = t.id;
+        el.dataset.quadrant = quadrant;
+        el.draggable = true;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.setProperty('--bubble-color', urgencyColor);
+
+        // 泡泡内容
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'quad-bubble-title';
+        titleSpan.textContent = t.title.length > 8 ? t.title.slice(0, 7) + '…' : t.title;
+        el.appendChild(titleSpan);
+
+        // Hover 浮层
+        const tooltip = document.createElement('div');
+        tooltip.className = 'quad-bubble-tooltip';
+        tooltip.innerHTML = `
+            <div class="qbt-title">${esc(t.title)}</div>
+            <div class="qbt-meta">${esc(t.category)} · ${esc(t.status)}</div>
+            ${!isDone ? '<button class="qbt-complete-btn">✅ 已完成</button>' : '<span class="qbt-done-label">已完成</span>'}
+        `;
+        el.appendChild(tooltip);
+
+        // 完成按钮事件
+        const completeBtn = tooltip.querySelector('.qbt-complete-btn');
+        if (completeBtn) {
+            completeBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                try {
+                    await api.updateTask(t.id, { status: '已完成' });
+                    toast.success('任务已完成 ✅');
+                    await this.refresh();
+                } catch (err) { toast.error(err.message); }
+            });
+        }
+
+        container.appendChild(el);
+
+        // 初始位置：在容器内随机分布
+        const cw = container.clientWidth || 300;
+        const ch = container.clientHeight || 200;
+        const x = Math.random() * Math.max(0, cw - size - 10) + 5;
+        const y = Math.random() * Math.max(0, ch - size - 10) + 5;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+
+        // 随机速度（已完成的不运动）
+        const speed = isDone ? 0 : (0.3 + Math.random() * 0.5);
+        const angle = Math.random() * Math.PI * 2;
+
+        return {
+            el, task: t, quadrant,
+            x, y, size,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            hovered: false, dragging: false, done: isDone
+        };
+    },
+
+    _startBubbleAnimation() {
+        const animate = () => {
+            for (const q of Object.keys(this._quadBubbles)) {
+                const container = document.getElementById(`quad-tasks-${q}`);
+                if (!container) continue;
+                const cw = container.clientWidth || 300;
+                const ch = container.clientHeight || 200;
+
+                for (const b of this._quadBubbles[q]) {
+                    if (b.hovered || b.dragging || b.done) continue;
+
+                    b.x += b.vx;
+                    b.y += b.vy;
+
+                    // 边界反弹
+                    if (b.x <= 0) { b.x = 0; b.vx = Math.abs(b.vx); }
+                    if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+                    if (b.x + b.size >= cw) { b.x = cw - b.size; b.vx = -Math.abs(b.vx); }
+                    if (b.y + b.size >= ch) { b.y = ch - b.size; b.vy = -Math.abs(b.vy); }
+
+                    b.el.style.left = `${b.x}px`;
+                    b.el.style.top = `${b.y}px`;
+                }
+            }
+            this._quadAnimFrame = requestAnimationFrame(animate);
+        };
+        this._quadAnimFrame = requestAnimationFrame(animate);
     },
 
     _bindQuadDragEvents() {
-        // 卡片 dragstart
-        document.querySelectorAll('.quad-card').forEach(card => {
-            card.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/plain', card.dataset.taskId);
-                e.dataTransfer.effectAllowed = 'move';
-                card.classList.add('dragging');
+        // Bubble hover: stop movement
+        document.querySelectorAll('.quad-bubble').forEach(el => {
+            const taskId = el.dataset.taskId;
+            const qKey = el.dataset.quadrant;
+            const bubbleData = (this._quadBubbles[qKey] || []).find(b => String(b.task.id) === taskId);
+
+            el.addEventListener('mouseenter', () => {
+                if (bubbleData) bubbleData.hovered = true;
             });
-            card.addEventListener('dragend', () => {
-                card.classList.remove('dragging');
+            el.addEventListener('mouseleave', () => {
+                if (bubbleData) bubbleData.hovered = false;
+            });
+
+            // Drag start
+            el.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', taskId);
+                e.dataTransfer.effectAllowed = 'move';
+                el.classList.add('dragging');
+                if (bubbleData) bubbleData.dragging = true;
+            });
+            el.addEventListener('dragend', () => {
+                el.classList.remove('dragging');
+                if (bubbleData) bubbleData.dragging = false;
                 document.querySelectorAll('.quadrant-cell').forEach(c => c.classList.remove('drag-over'));
             });
         });
@@ -1134,8 +1253,15 @@ window.app = {
                 const newQuadrant = parseInt(zone.dataset.quadrant);
                 if (!taskId || !newQuadrant) return;
 
-                const card = document.querySelector(`.quad-card[data-task-id="${taskId}"]`);
-                if (card && parseInt(card.dataset.quadrant) === newQuadrant) return;
+                // 从 bubble data 查找原象限
+                let originalQuadrant = null;
+                for (const q of Object.keys(this._quadBubbles)) {
+                    if ((this._quadBubbles[q] || []).find(b => String(b.task.id) === taskId)) {
+                        originalQuadrant = parseInt(q);
+                        break;
+                    }
+                }
+                if (originalQuadrant === newQuadrant) return;
 
                 try {
                     await api.updateTask(taskId, { quadrant: newQuadrant });
@@ -1144,32 +1270,6 @@ window.app = {
                 } catch (err) {
                     toast.error(err.message);
                 }
-            });
-        });
-
-        // 编辑按钮
-        document.querySelectorAll('.btn-edit-quad').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                // 切换到任务列表 Tab 并打开编辑
-                document.querySelector('[data-tab="tab-tasks"]').click();
-                setTimeout(() => {
-                    const container = document.getElementById('task-list');
-                    this.openEditPanel(btn.dataset.id, container);
-                }, 200);
-            });
-        });
-
-        // 删除按钮
-        document.querySelectorAll('.btn-del-quad').forEach(btn => {
-            btn.addEventListener('click', async (e) => {
-                e.stopPropagation();
-                if (!confirm('确定要删除此任务吗？')) return;
-                try {
-                    await api.deleteTask(btn.dataset.id);
-                    toast.success('任务已删除');
-                    await this.refresh();
-                } catch (err) { toast.error(err.message); }
             });
         });
     },

@@ -294,10 +294,17 @@
                             <textarea id="new-desc" placeholder="可选，补充任务说明…" rows="3"></textarea>
                         </div>
 
-                        <!-- 截止日期 / 时间 -->
+                        <!-- 任务日期：决定任务显示在哪一天 -->
                         <div class="add-form-row">
                             <div class="form-group" style="flex:1">
-                                <label>📅 截止日期（可选）</label>
+                                <label>📅 任务日期（决定任务显示在哪天的日历中）</label>
+                                <input type="date" id="new-task-date">
+                            </div>
+                        </div>
+                        <!-- 截止日期 / 时间：仅用于逾期判断 -->
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>⏳ 截止日期（用于逾期提醒，可选）</label>
                                 <input type="date" id="new-due-date">
                             </div>
                             <div class="form-group" style="flex:1">
@@ -446,7 +453,7 @@
                 <div class="axis-label axis-bottom">↓ 不重要</div>
             </div>
             <div class="quadrant-legend">
-                💡 拖拽任务卡片到其他象限即可修改优先级
+                💡 拖拽泡泡到其他象限即可修改优先级 · 悬停查看详情和完成任务
             </div>
         </div>
 
