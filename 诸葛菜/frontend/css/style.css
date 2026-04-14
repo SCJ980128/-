@@ -655,6 +655,7 @@ html, body {
 .tag-quad { font-size: 0.72rem; color: var(--text-muted); }
 .tag-time { font-size: 0.7rem; color: var(--text-muted); }
 .tag-recurrence { background: #e0e7ff; color: #3730a3; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #c7d2fe; }
+.tag-multi-day { background: #fef3c7; color: #92400e; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #fcd34d; }
 
 .task-actions {
     display: flex;

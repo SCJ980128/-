@@ -33,7 +33,8 @@ STATUS_OPTIONS = ["待办", "进行中", "已完成"]
 # 任务可更新字段白名单（包含新增的截止日期/时间/提醒/自动升级字段及重复字段）
 TASK_UPDATABLE_FIELDS = frozenset({
     "title", "description", "category", "quadrant", "status",
-    "task_date",            # 任务日期 YYYY-MM-DD（决定任务在哪天日历中显示）
+    "task_date",            # 任务开始日期 YYYY-MM-DD（决定任务在哪天日历中开始显示）
+    "task_end_date",       # 任务结束日期 YYYY-MM-DD（跨天任务的结束日期，单日任务与task_date相同）
     "due_date",            # 截止日期 YYYY-MM-DD（仅用于逾期/截止判断）
     "due_time",            # 截止时间 HH:MM（可为空）
     "start_time",          # 时段开始时间 HH:MM（可为空，用于周视图时间块）
@@ -115,7 +116,8 @@ def init_db():
             category             TEXT    NOT NULL,
             quadrant             INTEGER NOT NULL DEFAULT 2,
             status               TEXT    NOT NULL DEFAULT '待办',
-            task_date            TEXT    DEFAULT NULL,  -- 任务日期 YYYY-MM-DD（决定显示在哪天）
+            task_date            TEXT    DEFAULT NULL,  -- 任务开始日期 YYYY-MM-DD（决定从哪天开始显示）
+            task_end_date        TEXT    DEFAULT NULL,  -- 任务结束日期 YYYY-MM-DD（跨天任务结束日期）
             due_date             TEXT    DEFAULT NULL,  -- 截止日期 YYYY-MM-DD（用于逾期判断）
             due_time             TEXT    DEFAULT NULL,  -- 截止时间 HH:MM
             start_time           TEXT    DEFAULT NULL,  -- 时段开始时间 HH:MM（用于周视图）
@@ -144,6 +146,13 @@ def init_db():
         # 数据迁移：旧数据的 task_date 默认取 due_date 值，确保向后兼容
         cursor.execute("UPDATE tasks SET task_date = due_date WHERE task_date IS NULL AND due_date IS NOT NULL")
         logger.info("数据迁移完成：已将旧任务的 due_date 复制到 task_date")
+
+    if not _column_exists(cursor, "tasks", "task_end_date"):
+        logger.info("tasks 表迁移：添加 task_end_date 列（跨天任务结束日期）")
+        cursor.execute("ALTER TABLE tasks ADD COLUMN task_end_date TEXT DEFAULT NULL")
+        # 数据迁移：旧任务为单日任务，task_end_date = task_date
+        cursor.execute("UPDATE tasks SET task_end_date = task_date WHERE task_end_date IS NULL AND task_date IS NOT NULL")
+        logger.info("数据迁移完成：已将旧任务的 task_date 复制到 task_end_date")
 
     if not _column_exists(cursor, "tasks", "due_date"):
         logger.info("tasks 表迁移：添加 due_date 列")
@@ -195,6 +204,8 @@ def init_db():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks (created_at)")
     # 任务日期索引（日历/日程概览查询使用）
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_task_date  ON tasks (task_date)")
+    # 任务结束日期索引（跨天任务查询使用）
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_task_end_date ON tasks (task_end_date)")
     # 截止日期索引（逾期判断使用）
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_tasks_due_date   ON tasks (due_date)")
     # 重复批次ID索引

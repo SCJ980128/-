@@ -123,7 +123,7 @@ def _calc_remaining(due_date: str, due_time: Optional[str] = None) -> Optional[s
 # 任务查询时 SELECT 的字段（包含 task_date 和 due_date 拆分字段）
 _TASK_SELECT = """
     id, title, description, category, quadrant, status,
-    task_date, due_date, due_time, start_time, end_time,
+    task_date, task_end_date, due_date, due_time, start_time, end_time,
     reminders, auto_urgent_minutes,
     COALESCE(pomodoro_estimate, 0) AS pomodoro_estimate,
     COALESCE(pomodoro_completed, 0) AS pomodoro_completed,
@@ -246,19 +246,26 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
         todo_status = "\u5f85\u529e"
         # 计算 task_date：优先使用用户指定的 task_date，其次 fallback 到 due_date
         resolved_task_date = data.task_date or data.due_date or None
+        # 计算 task_end_date：优先使用用户指定的 task_end_date，否则默认与 task_date 相同（单日任务）
+        resolved_task_end_date = data.task_end_date or resolved_task_date
+
+        # 日期校验：task_end_date 不能早于 task_date
+        if resolved_task_date and resolved_task_end_date and resolved_task_end_date < resolved_task_date:
+            raise HTTPException(400, "任务结束日期不能早于开始日期")
 
         if not data.recurrence_rule or data.recurrence_rule not in ('daily', 'weekly', 'monthly'):
             cursor.execute("""
                 INSERT INTO tasks
                     (user_id, title, description, category, quadrant, status,
-                     task_date, due_date, due_time, start_time, end_time,
+                     task_date, task_end_date, due_date, due_time, start_time, end_time,
                      reminders, auto_urgent_minutes,
                      pomodoro_estimate, pomodoro_completed)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 user_id, data.title.strip(), data.description.strip(),
                 data.category, data.quadrant, todo_status,
-                resolved_task_date, data.due_date or None, data.due_time or None,
+                resolved_task_date, resolved_task_end_date,
+                data.due_date or None, data.due_time or None,
                 data.start_time or None, data.end_time or None,
                 data.reminders or None, data.auto_urgent_minutes,
                 pomodoro_estimate, pomodoro_completed,
@@ -291,7 +298,7 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
             records.append((
                 user_id, data.title.strip(), data.description.strip(),
                 data.category, data.quadrant, todo_status,
-                date_iso, date_iso, data.due_time or None,
+                date_iso, date_iso, date_iso, data.due_time or None,
                 data.start_time or None, data.end_time or None,
                 data.reminders or None, data.auto_urgent_minutes,
                 pomodoro_estimate, 0,
@@ -305,11 +312,11 @@ def add_task(data: TaskCreate, user_id: int = Depends(get_current_user_id)):
         cursor.executemany("""
             INSERT INTO tasks
                 (user_id, title, description, category, quadrant, status,
-                 task_date, due_date, due_time, start_time, end_time,
+                 task_date, task_end_date, due_date, due_time, start_time, end_time,
                  reminders, auto_urgent_minutes,
                  pomodoro_estimate, pomodoro_completed,
                  recurrence_rule, recurrence_end_date, recurrence_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, records)
         conn.commit()
         cursor.execute("SELECT id FROM tasks WHERE recurrence_id=? ORDER BY task_date ASC LIMIT 1", (rec_id,))
@@ -450,11 +457,21 @@ def get_tasks(
             conditions.append("quadrant = ?")
             params.append(quadrant)
         
-        # 处理日期区间（按 task_date 筛选，回退到 due_date）
-        if start_date:
-            conditions.append("(COALESCE(task_date, due_date) >= ? OR (task_date IS NULL AND due_date IS NULL))")
+        # 处理日期区间（按任务显示日期区间筛选，支持跨天任务）
+        # 查询逻辑：任务的 [task_date, task_end_date] 与查询的 [start_date, end_date] 有交集
+        if start_date and end_date:
+            conditions.append("""
+                (
+                    (COALESCE(task_end_date, task_date, due_date) >= ? AND COALESCE(task_date, due_date) <= ?)
+                    OR (task_date IS NULL AND task_end_date IS NULL AND due_date IS NULL)
+                )
+            """)
             params.append(start_date)
-        if end_date:
+            params.append(end_date)
+        elif start_date:
+            conditions.append("(COALESCE(task_end_date, task_date, due_date) >= ? OR (task_date IS NULL AND due_date IS NULL))")
+            params.append(start_date)
+        elif end_date:
             conditions.append("(COALESCE(task_date, due_date) <= ? OR (task_date IS NULL AND due_date IS NULL))")
             params.append(end_date)
 
@@ -534,8 +551,8 @@ def update_task(task_id: int, data: TaskUpdate, user_id: int = Depends(get_curre
     for k, v in raw.items():
         if k not in TASK_UPDATABLE_FIELDS:
             continue
-        # 空字符串对 task_date/due_date/due_time/start_time/end_time 表示清除（设为 NULL）
-        if k in ("task_date", "due_date", "due_time", "start_time", "end_time") and v == "":
+        # 空字符串对 task_date/task_end_date/due_date/due_time/start_time/end_time 表示清除（设为 NULL）
+        if k in ("task_date", "task_end_date", "due_date", "due_time", "start_time", "end_time") and v == "":
             fields[k] = None
             continue
         if v is not None:
@@ -1017,7 +1034,7 @@ def export_csv(
         cursor.execute(f"""
             SELECT id, title, description, category,
                    quadrant, status,
-                   task_date, due_date, due_time,
+                   task_date, task_end_date, due_date, due_time,
                    COALESCE(pomodoro_estimate, 0) AS pomodoro_estimate,
                    COALESCE(pomodoro_completed, 0) AS pomodoro_completed,
                    strftime('%Y-%m-%d %H:%M', created_at) AS created_at,
@@ -1043,7 +1060,7 @@ def export_csv(
     output = io.StringIO()
     fieldnames = ["id", "title", "description", "category", "quadrant",
                   "status", "pomodoro_estimate", "pomodoro_completed",
-                  "task_date", "due_date", "due_time", "created_at", "updated_at"]
+                  "task_date", "task_end_date", "due_date", "due_time", "created_at", "updated_at"]
     '''
     header_cn = {
         "id": "编号", "title": "任务标题", "description": "任务描述",
@@ -1059,7 +1076,8 @@ def export_csv(
         "category": "\u5206\u7c7b",
         "quadrant": "\u8c61\u9650",
         "status": "\u72b6\u6001",
-        "task_date": "\u4efb\u52a1\u65e5\u671f",
+        "task_date": "\u4efb\u52a1\u5f00\u59cb\u65e5\u671f",
+        "task_end_date": "\u4efb\u52a1\u7ed3\u675f\u65e5\u671f",
         "due_date": "\u622a\u6b62\u65e5\u671f",
         "due_time": "\u622a\u6b62\u65f6\u95f4",
         "created_at": "\u521b\u5efa\u65f6\u95f4",
@@ -1209,7 +1227,7 @@ def sync_recurring(user_id: int = Depends(get_current_user_id)):
                 records_to_add.append((
                     user_id, base_task["title"], base_task["description"],
                     base_task["category"], base_task["quadrant"], '待办',
-                    date_iso, date_iso, base_task["due_time"],
+                    date_iso, date_iso, date_iso, base_task["due_time"],
                     base_task["reminders"], base_task["auto_urgent_minutes"],
                     base_task["pomodoro_estimate"], 0,
                     rule, None, rec_id
@@ -1220,10 +1238,10 @@ def sync_recurring(user_id: int = Depends(get_current_user_id)):
                 cursor.executemany("""
                     INSERT INTO tasks
                         (user_id, title, description, category, quadrant, status,
-                         task_date, due_date, due_time, reminders, auto_urgent_minutes,
+                         task_date, task_end_date, due_date, due_time, reminders, auto_urgent_minutes,
                          pomodoro_estimate, pomodoro_completed,
                          recurrence_rule, recurrence_end_date, recurrence_id)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, records_to_add)
                 added_count += len(records_to_add)
 

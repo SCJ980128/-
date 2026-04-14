@@ -53,8 +53,9 @@ class TaskCreate(BaseModel):
     description: str = ""
     category: str = "工作"
     quadrant: int = Field(2, ge=1, le=4)
-    # 任务日期（决定任务在哪天的日历中显示）
-    task_date: Optional[str] = Field(None, description="任务日期，格式 YYYY-MM-DD（决定显示在哪天）")
+    # 任务日期区间（决定任务在哪些天的日历中显示）
+    task_date: Optional[str] = Field(None, description="任务开始日期，格式 YYYY-MM-DD（决定从哪天开始显示）")
+    task_end_date: Optional[str] = Field(None, description="任务结束日期，格式 YYYY-MM-DD（跨天任务结束日期，单日任务与task_date相同）")
     # 截止日期/时间（可选）
     due_date: Optional[str] = Field(None, description="截止日期，格式 YYYY-MM-DD（用于逾期判断）")
     due_time: Optional[str] = Field(None, description="截止时间，格式 HH:MM")
@@ -79,8 +80,9 @@ class TaskUpdate(BaseModel):
     category: Optional[str] = None
     quadrant: Optional[int] = Field(None, ge=1, le=4)
     status: Optional[str] = None
-    # 任务日期（可选）
-    task_date: Optional[str] = Field(None, description="任务日期；传空字符串清除")
+    # 任务日期区间（可选）
+    task_date: Optional[str] = Field(None, description="任务开始日期；传空字符串清除")
+    task_end_date: Optional[str] = Field(None, description="任务结束日期；传空字符串清除")
     # 截止日期/时间（可选）
     due_date: Optional[str] = Field(None, description="截止日期；传空字符串清除")
     due_time: Optional[str] = Field(None, description="截止时间；传空字符串清除")
@@ -104,8 +106,9 @@ class TaskResponse(BaseModel):
     category: str
     quadrant: int
     status: str
-    # 任务日期/截止日期/时间/时段/提醒/自动升级字段
+    # 任务日期区间/截止日期/时间/时段/提醒/自动升级字段
     task_date: Optional[str] = None
+    task_end_date: Optional[str] = None
     due_date: Optional[str] = None
     due_time: Optional[str] = None
     start_time: Optional[str] = None

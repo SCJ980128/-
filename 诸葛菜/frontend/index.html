@@ -294,11 +294,22 @@
                             <textarea id="new-desc" placeholder="可选，补充任务说明…" rows="3"></textarea>
                         </div>
 
-                        <!-- 任务日期：决定任务显示在哪一天 -->
+                        <!-- 任务日期区间：决定任务显示在日历中的日期范围 -->
                         <div class="add-form-row">
                             <div class="form-group" style="flex:1">
-                                <label>📅 任务日期（决定任务显示在哪天的日历中）</label>
+                                <label>📅 开始日期（任务从哪天开始显示在日历中）</label>
                                 <input type="date" id="new-task-date">
+                            </div>
+                            <div class="form-group" style="flex:0 0 auto;display:flex;align-items:flex-end;padding-bottom:8px;">
+                                <label class="toggle-switch" style="white-space:nowrap;font-size:.82rem;">
+                                    <input type="checkbox" id="new-multi-day-toggle">
+                                    <span class="toggle-slider"></span>
+                                    跨天任务
+                                </label>
+                            </div>
+                            <div class="form-group" style="flex:1;display:none" id="new-task-end-date-group">
+                                <label>📅 结束日期（任务显示到哪天）</label>
+                                <input type="date" id="new-task-end-date">
                             </div>
                         </div>
                         <!-- 截止日期 / 时间：仅用于逾期判断 -->
@@ -406,7 +417,7 @@
 
         <!-- Tab: 四象限视图 -->
         <div id="tab-quadrant" class="tab-content">
-            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📋 任务矩阵（四象限）</h2>
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📋 本周任务矩阵（四象限）</h2>
             <div class="quadrant-wrapper">
                 <!-- 上方轴标签 -->
                 <div class="axis-label axis-top">↑ 重要</div>

@@ -183,6 +183,20 @@ window.app = {
             });
         }
 
+        // 监听跨天任务开关
+        const multiDayToggle = document.getElementById('new-multi-day-toggle');
+        const taskEndDateGroup = document.getElementById('new-task-end-date-group');
+        if (multiDayToggle && taskEndDateGroup) {
+            multiDayToggle.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    taskEndDateGroup.style.display = 'block';
+                } else {
+                    taskEndDateGroup.style.display = 'none';
+                    document.getElementById('new-task-end-date').value = '';
+                }
+            });
+        }
+
         // 搜索
         let searchTimer;
         document.getElementById('search-input').addEventListener('input', (e) => {
@@ -496,13 +510,18 @@ window.app = {
                 ? tasks.filter(t => t.status !== '已完成')
                 : tasks;
 
-            // 子Tab筛选：今日/本周 按 task_date（回退 due_date）显示
+            // 子Tab筛选：今日/本周 按任务显示日期区间判断
             if (subTab === 'today') {
-                filtered = filtered.filter(t => (t.task_date || t.due_date) === todayStr);
+                filtered = filtered.filter(t => {
+                    const sd = t.task_date || t.due_date;
+                    const ed = t.task_end_date || sd;
+                    return sd && todayStr >= sd && todayStr <= (ed || sd);
+                });
             } else if (subTab === 'week') {
                 filtered = filtered.filter(t => {
-                    const d = t.task_date || t.due_date;
-                    return d && d >= weekStartStr && d <= weekEndStr;
+                    const sd = t.task_date || t.due_date;
+                    const ed = t.task_end_date || sd;
+                    return sd && (ed || sd) >= weekStartStr && sd <= weekEndStr;
                 });
             }
 
@@ -592,6 +611,11 @@ window.app = {
             recBadge = `<span class="tag tag-recurrence">🔄 ${ruleText}</span>`;
         }
 
+        let multiDayBadge = '';
+        if (t.task_date && t.task_end_date && t.task_end_date !== t.task_date) {
+            multiDayBadge = `<span class="tag tag-multi-day">📅 ${t.task_date} ~ ${t.task_end_date}</span>`;
+        }
+
         return `
         <div class="task-card ${qClass}${completedClass}${overdueClass}" data-id="${t.id}">
             <div class="task-body">
@@ -605,6 +629,7 @@ window.app = {
                     <span class="tag-quad">${qLabel}</span>
                     ${t.start_time && t.end_time ? `<span class="tag tag-time-period">⏱️ ${t.start_time}-${t.end_time}</span>` : ''}
                     ${dueBadge}
+                    ${multiDayBadge}
                     ${recBadge}
                     <span class="tag-time">创建于 ${t.created_at || ''}</span>
                 </div>
@@ -677,8 +702,19 @@ window.app = {
             <div class="form-group"><label>分类</label><select id="edit-cat">${catOptions}</select></div>
             <div class="form-group"><label>象限</label><select id="edit-quad">${quadOptions}</select></div>
             <div class="form-group">
-                <label>📅 任务日期（决定显示在哪天的日历中）</label>
+                <label>📅 开始日期（任务从哪天开始显示在日历中）</label>
                 <input type="date" id="edit-task-date" value="${task.task_date || ''}">
+            </div>
+            <div class="form-group">
+                <label class="toggle-switch" style="white-space:nowrap;font-size:.82rem;margin-bottom:6px;">
+                    <input type="checkbox" id="edit-multi-day-toggle" ${(task.task_end_date && task.task_end_date !== task.task_date) ? 'checked' : ''}>
+                    <span class="toggle-slider"></span>
+                    跨天任务
+                </label>
+            </div>
+            <div class="form-group" id="edit-task-end-date-group" style="${(task.task_end_date && task.task_end_date !== task.task_date) ? '' : 'display:none'}">
+                <label>📅 结束日期（任务显示到哪天）</label>
+                <input type="date" id="edit-task-end-date" value="${task.task_end_date || ''}">
             </div>
             <div style="display:flex;gap:12px">
                 <div class="form-group" style="flex:1">
@@ -708,13 +744,34 @@ window.app = {
         card.after(panel);
 
         panel.querySelector('.btn-cancel-edit').addEventListener('click', () => panel.remove());
+
+        // 编辑面板 - 跨天开关
+        const editMultiDayToggle = panel.querySelector('#edit-multi-day-toggle');
+        const editEndDateGroup = panel.querySelector('#edit-task-end-date-group');
+        if (editMultiDayToggle && editEndDateGroup) {
+            editMultiDayToggle.addEventListener('change', (e) => {
+                editEndDateGroup.style.display = e.target.checked ? '' : 'none';
+                if (!e.target.checked) {
+                    const endInput = document.getElementById('edit-task-end-date');
+                    if (endInput) endInput.value = '';
+                }
+            });
+        }
+
         panel.querySelector('.btn-save-edit').addEventListener('click', async () => {
             try {
                 const taskDateVal = document.getElementById('edit-task-date').value;
+                const isMultiDay = document.getElementById('edit-multi-day-toggle')?.checked;
+                const taskEndDateVal = isMultiDay ? (document.getElementById('edit-task-end-date')?.value || '') : '';
                 const dueDateVal = document.getElementById('edit-due-date').value;
                 const dueTimeVal = document.getElementById('edit-due-time').value;
                 const startTimeVal = document.getElementById('edit-start-time').value;
                 const endTimeVal = document.getElementById('edit-end-time').value;
+
+                // 跨天日期校验
+                if (isMultiDay && taskDateVal && taskEndDateVal && taskEndDateVal < taskDateVal) {
+                    return toast.error('任务结束日期不能早于开始日期');
+                }
 
                 // 时段验证
                 if ((startTimeVal && !endTimeVal) || (!startTimeVal && endTimeVal)) {
@@ -724,16 +781,20 @@ window.app = {
                     return toast.error('结束时间必须晚于开始时间');
                 }
 
+                // 计算实际的 task_end_date：非跨天时设为空（后端会设为与 task_date 相同）
+                const finalTaskEndDate = isMultiDay ? (taskEndDateVal || taskDateVal || '') : (taskDateVal || '');
+
                 await api.updateTask(taskId, {
-                    title:       document.getElementById('edit-title').value,
-                    description: document.getElementById('edit-desc').value,
-                    category:    document.getElementById('edit-cat').value,
-                    quadrant:    parseInt(document.getElementById('edit-quad').value),
-                    task_date:   taskDateVal || '',
-                    due_date:    dueDateVal || '',
-                    due_time:    dueTimeVal || '',
-                    start_time:  startTimeVal || '',
-                    end_time:    endTimeVal || '',
+                    title:          document.getElementById('edit-title').value,
+                    description:    document.getElementById('edit-desc').value,
+                    category:       document.getElementById('edit-cat').value,
+                    quadrant:       parseInt(document.getElementById('edit-quad').value),
+                    task_date:      taskDateVal || '',
+                    task_end_date:  finalTaskEndDate,
+                    due_date:       dueDateVal || '',
+                    due_time:       dueTimeVal || '',
+                    start_time:     startTimeVal || '',
+                    end_time:       endTimeVal || '',
                 });
                 toast.success('任务已更新');
                 panel.remove();
@@ -765,6 +826,7 @@ window.app = {
             category:            document.getElementById('new-cat').value,
             quadrant:            parseInt(document.getElementById('new-quad').value),
             task_date:           document.getElementById('new-task-date')?.value || null,
+            task_end_date:       null,
             due_date:            document.getElementById('new-due-date')?.value || null,
             due_time:            document.getElementById('new-due-time')?.value || null,
             start_time:          document.getElementById('new-start-time')?.value || null,
@@ -774,7 +836,21 @@ window.app = {
             recurrence_rule:     recRule,
             recurrence_end_date: recEndDate,
         };
+
+        // 处理跨天任务结束日期
+        const isMultiDay = document.getElementById('new-multi-day-toggle')?.checked;
+        if (isMultiDay) {
+            data.task_end_date = document.getElementById('new-task-end-date')?.value || data.task_date;
+        } else {
+            data.task_end_date = data.task_date; // 单日任务 end = start
+        }
+
         if (!data.title) return toast.error('请输入任务标题');
+
+        // 跨天日期校验
+        if (data.task_date && data.task_end_date && data.task_end_date < data.task_date) {
+            return toast.error('任务结束日期不能早于开始日期');
+        }
 
         // 时段验证：start_time 和 end_time 必须成对出现
         if ((data.start_time && !data.end_time) || (!data.start_time && data.end_time)) {
@@ -799,6 +875,11 @@ window.app = {
             if (res.warning) toast.warning(res.warning);
             toast.success('任务已添加 ✅');
             document.getElementById('add-task-form').reset();
+            // form.reset() 不会触发 change 事件，手动隐藏跨天结束日期和重复结束日期面板
+            const endDateGrp = document.getElementById('new-task-end-date-group');
+            if (endDateGrp) endDateGrp.style.display = 'none';
+            const recEndGrp = document.getElementById('recurrence-end-date-group');
+            if (recEndGrp) recEndGrp.style.display = 'none';
 
             const resultEl = document.getElementById('add-task-result');
             if (resultEl) {
@@ -1081,8 +1162,30 @@ window.app = {
             this._quadBubbles = {};
 
             const tasks = await api.getTasks();
+
+            // ── 只显示本周任务（包含已完成和未完成） ──
+            // 本周范围：周一到周日
+            const now = new Date();
+            const dayOfWeek = now.getDay() || 7; // 1=周一, 7=周日
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - dayOfWeek + 1);
+            weekStart.setHours(0, 0, 0, 0);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            const weekStartStr = weekStart.toISOString().slice(0, 10);
+            const weekEndStr = weekEnd.toISOString().slice(0, 10);
+
+            // 筛选逻辑：任务的 [task_date, task_end_date] 与本周 [weekStartStr, weekEndStr] 有交集
+            const weekTasks = tasks.filter(t => {
+                const sd = t.task_date || t.due_date;
+                const ed = t.task_end_date || sd;
+                if (!sd) return false; // 无日期任务不显示在四象限周视图中
+                // 交集条件：task_end >= weekStart && task_start <= weekEnd
+                return (ed || sd) >= weekStartStr && sd <= weekEndStr;
+            });
+
             const grouped = { 1: [], 2: [], 3: [], 4: [] };
-            for (const t of tasks) {
+            for (const t of weekTasks) {
                 const q = t.quadrant >= 1 && t.quadrant <= 4 ? t.quadrant : 4;
                 grouped[q].push(t);
             }

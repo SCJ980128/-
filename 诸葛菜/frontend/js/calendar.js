@@ -611,17 +611,35 @@ class CalendarView {
         const map = {};
         this.tasksData.forEach(task => {
             // 优先按 task_date 分组显示，兼容旧数据回退到 due_date
-            const dateKey = task.task_date || task.due_date;
-            if (dateKey) {
-                if (!map[dateKey]) map[dateKey] = [];
-                map[dateKey].push(task);
+            const startDate = task.task_date || task.due_date;
+            const endDate = task.task_end_date || startDate;
+            if (!startDate) return;
+
+            if (!endDate || endDate === startDate) {
+                // 单日任务
+                if (!map[startDate]) map[startDate] = [];
+                map[startDate].push(task);
+            } else {
+                // 跨天任务：在覃盖区间内的每一天都显示
+                const sd = new Date(startDate + 'T00:00:00');
+                const ed = new Date(endDate + 'T00:00:00');
+                const maxDays = 100; // 防止数据异常导致无限循环
+                let currentD = new Date(sd);
+                let count = 0;
+                while (currentD <= ed && count < maxDays) {
+                    const dateKey = this.formatDateStr(currentD);
+                    if (!map[dateKey]) map[dateKey] = [];
+                    map[dateKey].push(task);
+                    currentD.setDate(currentD.getDate() + 1);
+                    count++;
+                }
             }
         });
         return map;
     }
 
     getUndatedTasks() {
-        return this.tasksData.filter(t => !t.task_date && !t.due_date);
+        return this.tasksData.filter(t => !t.task_date && !t.task_end_date && !t.due_date);
     }
 
     renderUndatedTasks() {
@@ -683,9 +701,16 @@ class CalendarView {
         if (window.app && typeof window.app._switchTab === 'function') {
             window.app._switchTab('tab-add');
         }
-        // 预填 task_date
+        // 预填 task_date（开始日期）
         const taskDateInput = document.getElementById('new-task-date');
         if (taskDateInput) taskDateInput.value = dateStr;
+        // 跨天开关默认关闭，结束日期清空
+        const multiDayToggle = document.getElementById('new-multi-day-toggle');
+        if (multiDayToggle) multiDayToggle.checked = false;
+        const endDateGroup = document.getElementById('new-task-end-date-group');
+        if (endDateGroup) endDateGroup.style.display = 'none';
+        const endDateInput = document.getElementById('new-task-end-date');
+        if (endDateInput) endDateInput.value = '';
         // 预填 start_time / end_time（如果提供）
         if (startTime) {
             const stInput = document.getElementById('new-start-time');
