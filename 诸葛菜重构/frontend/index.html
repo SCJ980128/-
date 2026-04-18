@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="诸葛菜 — 个人能效管理工具，基于艾森豪威尔四象限法管理任务优先级">
+    <title>诸葛菜 · 个人能效管理</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
+    <link rel="stylesheet" href="assets/css/style.css?v=2">
+    <link rel="stylesheet" href="assets/css/calendar.css?v=2">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     登录 / 注册
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="auth-section">
+    <!-- 视频背景层 -->
+    <video id="auth-bg-video" class="auth-bg-video" autoplay muted loop playsinline>
+        <source src="assets/media/denglubeijing.mp4" type="video/mp4">
+    </video>
+    <div class="auth-bg-overlay"></div>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">🥬</div>
+            <div class="auth-title">诸葛菜</div>
+            <div class="auth-subtitle">个人能效管理 · 专注当下，掌控全局</div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">🔑 登录</button>
+                <button class="auth-tab" data-tab="register">📝 注册</button>
+            </div>
+
+            <!-- 登录表单 -->
+            <div id="login-form-wrap">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">登 录</button>
+                </form>
+            </div>
+
+            <!-- 注册表单 -->
+            <div id="register-form-wrap" class="hidden">
+                <form id="register-form">
+                    <div class="form-group">
+                        <label>用户名 *</label>
+                        <input type="text" id="reg-username" placeholder="3~20 个字符，支持中文/字母/数字/下划线" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label>密码 *</label>
+                        <input type="password" id="reg-password" placeholder="至少 6 位" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label>确认密码 *</label>
+                        <input type="password" id="reg-password2" placeholder="再次输入密码" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label>昵称（可选）</label>
+                        <input type="text" id="reg-nickname" placeholder="设置一个昵称">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱（可选）</label>
+                        <input type="email" id="reg-email" placeholder="example@mail.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary">注 册</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     主应用
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="app-section" class="hidden">
+    <!-- ── 侧边栏 ──────────────────────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-user-label">当前用户</div>
+            <div class="sidebar-user-name" id="user-display-name"></div>
+            <div class="sidebar-user-handle" id="user-handle"></div>
+        </div>
+
+        <div class="sidebar-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-categories">📁 分类管理</button>
+            <button class="btn btn-secondary btn-sm" id="btn-profile">👤 个人设置</button>
+            <button class="btn btn-secondary btn-sm" id="btn-logout">🚪 退出登录</button>
+        </div>
+        <div class="sidebar-actions" style="padding-top:0">
+            <button class="btn btn-secondary btn-sm" id="btn-desktop-popup" style="flex:1;background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.08));color:var(--primary);border:1px solid rgba(102,126,234,0.2);font-weight:700">📌 今日任务弹窗</button>
+        </div>
+
+        <!-- 搜索 -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">🔍 任务搜索</div>
+            <div class="form-group">
+                <input type="text" id="search-input" placeholder="输入标题或描述关键词…">
+            </div>
+            <div id="search-results"></div>
+        </div>
+
+        <!-- 快捷导航 -->
+        <div class="sidebar-section sidebar-quick-nav">
+            <div class="sidebar-section-title">⚡ 快捷导航</div>
+            <div class="sidebar-nav-list">
+                <button class="sidebar-nav-item" data-goto="tab-stats">🍅 番茄钟和统计</button>
+                <button class="sidebar-nav-item" data-goto="tab-add">➕ 添加任务</button>
+                <button class="sidebar-nav-item" data-goto="tab-quadrant">🎯 四象限视图</button>
+                <button class="sidebar-nav-item" data-goto="tab-weekly-report">📊 周报</button>
+                <button class="sidebar-nav-item" data-goto="tab-export">📥 导出数据</button>
+                <button class="sidebar-nav-item" data-goto="tab-history">🏆 完成历史</button>
+            </div>
+        </div>
+
+        <!-- 侧边栏统计 -->
+        <div class="sidebar-stats">
+            <div style="font-size:.82rem;font-weight:600;margin-bottom:6px" id="sidebar-total">共 0 条任务</div>
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:4px">分类概览</div>
+            <div id="sidebar-cat-stats"></div>
+        </div>
+    </aside>
+
+    <!-- ── 主内容区 ────────────────────────────────────────────── -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🥬 诸葛菜</h1>
+                <div class="page-subtitle">个人能效管理 · 专注当下，掌控全局</div>
+            </div>
+        </div>
+
+        <!-- Tab 导航 -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="tab-home">🏠 首页</button>
+            <button class="tab-btn" data-tab="tab-tasks">📋 任务列表</button>
+            <button class="tab-btn" data-tab="tab-quadrant">🎯 四象限视图</button>
+            <button class="tab-btn" data-tab="tab-stats">🍅 番茄钟和统计</button>
+            <button class="tab-btn" data-tab="tab-add">➕ 添加任务</button>
+            <button class="tab-btn" data-tab="tab-export">📥 导出 CSV</button>
+            <button class="tab-btn" data-tab="tab-history">🏆 完成历史</button>
+            <button class="tab-btn" data-tab="tab-weekly-report">📊 周报</button>
+        </div>
+
+        <!-- Tab: 首页（任务数量卡片 + 日历视图） -->
+        <div id="tab-home" class="tab-content active">
+            <!-- 欢迎区 -->
+            <div class="dashboard-welcome">
+                <div>
+                    <h2 id="dashboard-greeting">您好</h2>
+                    <p class="dashboard-welcome-sub">以下是您的任务概览</p>
+                </div>
+                <div class="dashboard-date" id="dashboard-date"></div>
+            </div>
+
+            <!-- 数字概览（保留在首页） -->
+            <div class="dashboard-numbers">
+                <div class="dash-num-card dash-total" data-goto="tab-tasks" data-filter-status="" title="查看全部任务">
+                    <div class="dash-num-icon">📋</div>
+                    <div class="dash-num-value" id="dash-total">0</div>
+                    <div class="dash-num-label">总任务</div>
+                    <div class="dash-num-hint">点击查看 →</div>
+                </div>
+                <div class="dash-num-card dash-todo" data-goto="tab-tasks" data-filter-status="uncompleted" title="查看待办任务">
+                    <div class="dash-num-icon">📝</div>
+                    <div class="dash-num-value" id="dash-todo">0</div>
+                    <div class="dash-num-label">待办</div>
+                    <div class="dash-num-hint">点击查看 →</div>
+                </div>
+                <div class="dash-num-card dash-doing" data-goto="tab-tasks" data-filter-status="进行中" title="查看进行中任务">
+                    <div class="dash-num-icon">🔄</div>
+                    <div class="dash-num-value" id="dash-doing">0</div>
+                    <div class="dash-num-label">进行中</div>
+                    <div class="dash-num-hint">点击查看 →</div>
+                </div>
+                <div class="dash-num-card dash-done" data-goto="tab-tasks" data-filter-status="已完成" title="查看已完成任务">
+                    <div class="dash-num-icon">✅</div>
+                    <div class="dash-num-value" id="dash-done">0</div>
+                    <div class="dash-num-label">已完成</div>
+                    <div class="dash-num-hint">点击查看 →</div>
+                </div>
+            </div>
+
+            <!-- 日历视图（从原 tab-calendar 迁移到首页） -->
+            <div class="home-calendar-section">
+                <div class="calendar-section-header">
+                    <h2 style="font-size:1.2rem;font-weight:700;margin:0">📅 日历视图</h2>
+                    <button class="cal-view-toggle-btn" id="cal-view-toggle-btn">🗓️ 切换到周视图</button>
+                </div>
+                <div class="calendar-controls">
+                    <button class="btn btn-outline" id="cal-prev-btn">❮ 上一段</button>
+                    <h3 id="cal-month-display" style="margin:0 1rem;min-width:160px;text-align:center;"></h3>
+                    <button class="btn btn-outline" id="cal-today-btn">今天</button>
+                    <button class="btn btn-outline" id="cal-next-btn" style="margin-left:auto">下一段 ❯</button>
+                </div>
+
+                <!-- 月视图容器 -->
+                <div id="calendar-month-view">
+                    <div class="calendar-header">
+                        <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+
+                <!-- 周视图容器 -->
+                <div id="calendar-week-view" style="display:none"></div>
+
+                <div class="undated-tasks-accordion" style="margin-top:20px;">
+                    <button class="accordion-btn" id="undated-accordion-btn">📥 无期限任务 (0) ▾</button>
+                    <div class="accordion-content" id="undated-tasks-container" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: 任务列表 -->
+        <div id="tab-tasks" class="tab-content">
+            <!-- 筛选栏 -->
+            <div class="filter-bar">
+                <div class="form-group">
+                    <label>状态筛选</label>
+                    <select id="filter-status">
+                        <option value="uncompleted" selected>未完成</option>
+                        <option value="">全部</option>
+                        <option value="已完成">已完成</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>分类筛选</label>
+                    <select id="filter-category">
+                        <option value="">全部</option>
+                        <!-- 动态填充 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>象限筛选</label>
+                    <select id="filter-quadrant">
+                        <option value="">全部</option>
+                        <option value="1">🔴 重要且紧急</option>
+                        <option value="2">🟡 重要不紧急</option>
+                        <option value="3">🟢 紧急不重要</option>
+                        <option value="4">⚪ 不重要不紧急</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>分组方式</label>
+                    <select id="group-by">
+                        <option value="quadrant">按象限</option>
+                        <option value="category">按分类</option>
+                        <option value="status">按状态</option>
+                    </select>
+                </div>
+            </div>
+            <!-- 子 Tab 导航：全部 / 今日 / 本周 -->
+            <div class="sub-tab-nav" id="task-sub-tabs">
+                <button class="sub-tab-btn active" data-sub="all">📋 全部</button>
+                <button class="sub-tab-btn" data-sub="today">☀️ 今日</button>
+                <button class="sub-tab-btn" data-sub="week">📆 本周</button>
+            </div>
+            <div id="task-list"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Tab: 添加任务 -->
+        <div id="tab-add" class="tab-content">
+            <div class="add-task-page">
+                <div class="add-task-card">
+                    <div class="add-task-header">
+                        <h2>➕ 添加新任务</h2>
+                        <p>填写以下信息创建一个新任务</p>
+                    </div>
+                    <form id="add-task-form">
+                        <div class="form-group">
+                            <label>预计番茄数</label>
+                            <input type="number" id="new-pomodoro-estimate" min="0" max="99" step="1" value="1" placeholder="例如 3">
+                        </div>
+
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:2">
+                                <label>任务标题 *</label>
+                                <input type="text" id="new-title" placeholder="输入任务名称（2~50字符）…" required>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>分类</label>
+                                <select id="new-cat">
+                                    <!-- 动态填充 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>任务描述</label>
+                            <textarea id="new-desc" placeholder="可选，补充任务说明…" rows="3"></textarea>
+                        </div>
+
+                        <!-- 任务日期区间：决定任务显示在日历中的日期范围 -->
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>📅 开始日期（任务从哪天开始显示在日历中）</label>
+                                <input type="date" id="new-task-date">
+                            </div>
+                            <div class="form-group" style="flex:0 0 auto;display:flex;align-items:flex-end;padding-bottom:8px;">
+                                <label class="toggle-switch" style="white-space:nowrap;font-size:.82rem;">
+                                    <input type="checkbox" id="new-multi-day-toggle">
+                                    <span class="toggle-slider"></span>
+                                    跨天任务
+                                </label>
+                            </div>
+                            <div class="form-group" style="flex:1;display:none" id="new-task-end-date-group">
+                                <label>📅 结束日期（任务显示到哪天）</label>
+                                <input type="date" id="new-task-end-date">
+                            </div>
+                        </div>
+                        <!-- 截止日期 / 时间：仅用于逾期判断 -->
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>⏳ 截止日期（用于逾期提醒，可选）</label>
+                                <input type="date" id="new-due-date">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>⏰ 截止时间（可选）</label>
+                                <input type="time" id="new-due-time">
+                            </div>
+                        </div>
+
+                        <!-- 时段开始 / 结束时间 -->
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>▶️ 开始时间（可选，用于周视图）</label>
+                                <input type="time" id="new-start-time">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>⏹️ 结束时间（可选，用于周视图）</label>
+                                <input type="time" id="new-end-time">
+                            </div>
+                        </div>
+
+                        <!-- 提醒时间（多选） -->
+                        <div class="form-group">
+                            <label>🔔 提醒时间（可多选）</label>
+                            <div class="reminder-options" id="reminder-options">
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="15m"> 15分钟前
+                                </label>
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="30m"> 30分钟前
+                                </label>
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="2h"> 2小时前
+                                </label>
+                                <label class="reminder-item">
+                                    <input type="checkbox" value="1d"> 1天前
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 自动升级紧急（单选，仅在未完成且非紧急状态时生效） -->
+                        <div class="form-group">
+                            <label>⚡ 自动升级为紧急任务（单选，仅坛象限 2/3/4 时有效）</label>
+                            <div class="auto-urgent-options" id="auto-urgent-options">
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value=""> 不设置
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="15"> 15分钟内
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="30"> 30分钟内
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="120"> 2小时内
+                                </label>
+                                <label class="auto-urgent-item">
+                                    <input type="radio" name="auto-urgent" value="1440"> 1天内
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 重复规则 -->
+                        <div class="add-form-row" style="background:var(--bg-tertiary); padding:12px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:16px;">
+                            <div class="form-group" style="flex:1; margin-bottom:0">
+                                <label>🔄 重复规则（可选）</label>
+                                <select id="new-recurrence-rule">
+                                    <option value="">不重复</option>
+                                    <option value="daily">每天重复</option>
+                                    <option value="weekly">每周重复</option>
+                                    <option value="monthly">每月重复</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1; margin-bottom:0; display:none" id="recurrence-end-date-group">
+                                <label>🏁 结束重复日期（默认1年后）</label>
+                                <input type="date" id="new-recurrence-end-date">
+                            </div>
+                        </div>
+
+                        <div class="add-form-row">
+                            <div class="form-group" style="flex:1">
+                                <label>所属象限</label>
+                                <select id="new-quad">
+                                    <option value="1">🔴 A象限 · 重要且紧急</option>
+                                    <option value="2" selected>🟡 B象限 · 重要不紧急</option>
+                                    <option value="3">🟢 C象限 · 紧急不重要</option>
+                                    <option value="4">⚪ D象限 · 不重要不紧急</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-primary">✅ 添加任务</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="add-task-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: 四象限视图 -->
+        <div id="tab-quadrant" class="tab-content">
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📋 本周任务矩阵（四象限）</h2>
+            <div class="quadrant-wrapper">
+                <!-- 上方轴标签 -->
+                <div class="axis-label axis-top">↑ 重要</div>
+                <!-- 左方轴标签 -->
+                <div class="axis-label axis-left">← 不紧急</div>
+                <!-- 右方轴标签 -->
+                <div class="axis-label axis-right">紧急 →</div>
+                <!-- 2×2 网格 -->
+                <div class="quadrant-grid">
+                    <!-- 左上: B象限 = Q2 重要不紧急 -->
+                    <div class="quadrant-cell quad-b" data-quadrant="2" id="quad-zone-2">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">B象限</div>
+                            <div class="quadrant-hint">重要但不紧急的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-2"></div>
+                    </div>
+                    <!-- 右上: A象限 = Q1 重要且紧急 -->
+                    <div class="quadrant-cell quad-a" data-quadrant="1" id="quad-zone-1">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">A象限</div>
+                            <div class="quadrant-hint">重要且紧急的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-1"></div>
+                    </div>
+                    <!-- 左下: D象限 = Q4 不重要不紧急 -->
+                    <div class="quadrant-cell quad-d" data-quadrant="4" id="quad-zone-4">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">D象限</div>
+                            <div class="quadrant-hint">不重要且不紧急的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-4"></div>
+                    </div>
+                    <!-- 右下: C象限 = Q3 紧急不重要 -->
+                    <div class="quadrant-cell quad-c" data-quadrant="3" id="quad-zone-3">
+                        <div class="quadrant-header">
+                            <div class="quadrant-title">C象限</div>
+                            <div class="quadrant-hint">紧急不重要的事情</div>
+                        </div>
+                        <div class="quadrant-tasks" id="quad-tasks-3"></div>
+                    </div>
+                </div>
+                <!-- 下方轴标签 -->
+                <div class="axis-label axis-bottom">↓ 不重要</div>
+            </div>
+            <div class="quadrant-legend">
+                💡 拖拽泡泡到其他象限即可修改优先级 · 悬停查看详情和完成任务
+            </div>
+        </div>
+
+        <!-- Tab: 番茄钟和统计（原日历视图页改造） -->
+        <div id="tab-stats" class="tab-content">
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">🍅 番茄钟和统计</h2>
+
+            <!-- 番茄钟 -->
+            <div class="dashboard-pomodoro" id="pomodoro-card">
+                <div class="pomodoro-visual">
+                    <div class="pomodoro-ring" id="pomodoro-ring" style="--pomodoro-progress:0;--pomodoro-accent:#f97316;">
+                        <div class="pomodoro-ring-core">
+                            <div class="pomodoro-stage" id="pomodoro-stage">专注模式</div>
+                            <div class="pomodoro-time" id="pomodoro-time">25:00</div>
+                            <div class="pomodoro-state" id="pomodoro-state">选择任务后开始计时</div>
+                        </div>
+                    </div>
+                    <div class="pomodoro-mini-stats">
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-today-completed">0</strong>
+                            <span>今日完成</span>
+                        </div>
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-total-completed">0</strong>
+                            <span>累计完成</span>
+                        </div>
+                        <div class="pomodoro-mini-stat">
+                            <strong id="pomodoro-focus-minutes">0</strong>
+                            <span>专注分钟</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pomodoro-content">
+                    <div class="pomodoro-header">
+                        <div>
+                            <div class="pomodoro-kicker">番茄钟工作法</div>
+                            <h3>围绕当前任务保持专注，完成后自动记录</h3>
+                        </div>
+                        <div class="pomodoro-badge" id="pomodoro-badge">专注待机</div>
+                    </div>
+                    <div class="pomodoro-field">
+                        <label for="pomodoro-task-select">选择任务</label>
+                        <select id="pomodoro-task-select"></select>
+                        <div class="pomodoro-field-hint" id="pomodoro-task-hint">会同步显示已完成 / 预计番茄数</div>
+                    </div>
+                    <div class="pomodoro-presets" id="pomodoro-presets">
+                        <button type="button" class="pomodoro-preset active" data-mode="focus" data-minutes="25">25 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-mode="focus" data-minutes="5">5 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-mode="focus" data-minutes="30">30 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-mode="focus" data-minutes="45">45 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-mode="focus" data-minutes="50">50 分钟</button>
+                        <button type="button" class="pomodoro-preset" data-mode="short-break" data-minutes="5">5 分钟短休息</button>
+                        <button type="button" class="pomodoro-preset" data-mode="long-break" data-minutes="15">15 分钟长休息</button>
+                    </div>
+                    <div class="pomodoro-actions">
+                        <button type="button" class="btn btn-primary" id="pomodoro-start-btn">开始专注</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-pause-btn">暂停</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-break-btn">切换短休息</button>
+                        <button type="button" class="btn btn-secondary" id="pomodoro-reset-btn">重置</button>
+                    </div>
+                    <div class="pomodoro-footer">
+                        <span id="pomodoro-stage-text">当前阶段：专注</span>
+                        <span id="pomodoro-next-text">短休息默认 5 分钟</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 任务完成率 -->
+            <div class="dashboard-progress-card">
+                <div class="dashboard-progress-header">
+                    <span class="dashboard-progress-title">📊 任务完成率</span>
+                    <span class="dashboard-progress-pct" id="dash-pct">0%</span>
+                </div>
+                <div class="dashboard-progress-bar">
+                    <div class="dashboard-progress-fill" id="dash-pct-fill" style="width:0%"></div>
+                </div>
+                <div class="dashboard-progress-detail" id="dash-progress-detail"></div>
+            </div>
+
+            <!-- 图表区 -->
+            <div class="dashboard-charts">
+                <div class="dashboard-chart-card">
+                    <h3>📂 按分类统计</h3>
+                    <canvas id="chart-category"></canvas>
+                </div>
+                <div class="dashboard-chart-card">
+                    <h3>🎯 按象限统计</h3>
+                    <canvas id="chart-quadrant"></canvas>
+                </div>
+                <div class="dashboard-chart-card">
+                    <h3>📈 按状态统计</h3>
+                    <canvas id="chart-status"></canvas>
+                </div>
+            </div>
+
+            <!-- 日程概览板块 -->
+            <div class="schedule-overview">
+                <div class="schedule-header">
+                    <h3 class="schedule-title">📅 日程概览</h3>
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh-schedule">↻ 刷新</button>
+                </div>
+
+                <!-- 逾期任务警示区 -->
+                <div id="overdue-alert" class="overdue-alert hidden">
+                    <span class="overdue-icon">⚠️</span>
+                    <span id="overdue-alert-text">您有逾期未完成的任务</span>
+                </div>
+
+                <!-- 三块概览卡片 -->
+                <div class="schedule-grid">
+                    <!-- 今日任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">☀️</span>
+                            <span class="schedule-section-title">今日任务</span>
+                            <span class="schedule-count" id="today-count">0</span>
+                        </div>
+                        <div id="today-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">今日暂无截止任务 🎉</div>
+                        </div>
+                    </div>
+
+                    <!-- 本周任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">📆</span>
+                            <span class="schedule-section-title">本周任务</span>
+                            <span class="schedule-count" id="week-count">0</span>
+                        </div>
+                        <div id="week-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">本周暂无截止任务</div>
+                        </div>
+                    </div>
+
+                    <!-- 逾期任务 -->
+                    <div class="schedule-section">
+                        <div class="schedule-section-header">
+                            <span class="schedule-section-icon">🔴</span>
+                            <span class="schedule-section-title">逾期任务</span>
+                            <span class="schedule-count overdue-count" id="overdue-count">0</span>
+                        </div>
+                        <div id="overdue-tasks-list" class="schedule-task-list">
+                            <div class="schedule-empty">暂无逾期任务 ✅</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: 导出 CSV -->
+        <div id="tab-export" class="tab-content">
+            <div class="export-card">
+                <div class="export-info">
+                    <div>
+                        <h3 style="margin-bottom:8px">📥 导出任务数据</h3>
+                        <p style="font-size:.82rem;color:var(--text-secondary)">导出范围与当前筛选条件联动，可按需筛选后再导出。</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-export-csv" style="width:auto;white-space:nowrap">⬇️ 下载 CSV</button>
+                </div>
+                <div id="export-preview"></div>
+            </div>
+        </div>
+
+        <!-- Tab: 完成历史 -->
+        <div id="tab-history" class="tab-content">
+            <h3 style="margin-bottom:12px">🏆 任务完成历史</h3>
+            <div class="history-controls">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="hist-only-done" checked>
+                    <span class="toggle-slider"></span>
+                    仅显示「已完成」记录
+                </label>
+                <div class="form-group" style="margin-bottom:0">
+                    <select id="hist-limit" style="padding:6px 10px;font-size:.8rem">
+                        <option value="50">50 条</option>
+                        <option value="100">100 条</option>
+                        <option value="200">200 条</option>
+                    </select>
+                </div>
+                <span style="font-size:.78rem;color:var(--text-muted)" id="history-count"></span>
+            </div>
+            <div id="history-list"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Tab: 个人统计周报 -->
+        <div id="tab-weekly-report" class="tab-content">
+            <div class="wr-header">
+                <h2 class="wr-title">📊 个人统计周报</h2>
+                <div class="wr-nav">
+                    <button class="btn btn-outline btn-sm" id="wr-prev-btn">❮ 上一周</button>
+                    <span class="wr-week-label" id="wr-week-label">加载中...</span>
+                    <button class="btn btn-outline btn-sm" id="wr-this-week-btn">本周</button>
+                    <button class="btn btn-outline btn-sm" id="wr-next-btn">下一周 ❯</button>
+                </div>
+            </div>
+
+            <!-- 数字概览 -->
+            <div class="wr-summary-cards" id="wr-summary-cards">
+                <div class="wr-card wr-card-created">
+                    <div class="wr-card-icon">📝</div>
+                    <div class="wr-card-value" id="wr-tasks-created">0</div>
+                    <div class="wr-card-label">新建任务</div>
+                    <div class="wr-card-diff" id="wr-diff-created"></div>
+                </div>
+                <div class="wr-card wr-card-completed">
+                    <div class="wr-card-icon">✅</div>
+                    <div class="wr-card-value" id="wr-tasks-completed">0</div>
+                    <div class="wr-card-label">完成任务</div>
+                    <div class="wr-card-diff" id="wr-diff-completed"></div>
+                </div>
+                <div class="wr-card wr-card-rate">
+                    <div class="wr-card-icon">📈</div>
+                    <div class="wr-card-value" id="wr-completion-rate">0%</div>
+                    <div class="wr-card-label">完成率</div>
+                    <div class="wr-card-diff" id="wr-diff-rate"></div>
+                </div>
+                <div class="wr-card wr-card-focus">
+                    <div class="wr-card-icon">🍅</div>
+                    <div class="wr-card-value" id="wr-pomodoro-count">0</div>
+                    <div class="wr-card-label">番茄钟</div>
+                    <div class="wr-card-diff" id="wr-diff-pomodoro"></div>
+                </div>
+                <div class="wr-card wr-card-minutes">
+                    <div class="wr-card-icon">⏱️</div>
+                    <div class="wr-card-value" id="wr-focus-minutes">0</div>
+                    <div class="wr-card-label">专注分钟</div>
+                    <div class="wr-card-diff" id="wr-diff-focus"></div>
+                </div>
+            </div>
+
+            <!-- 每日趋势图表 -->
+            <div class="wr-charts-row">
+                <div class="wr-chart-card wr-chart-trend">
+                    <h3>📈 每日完成趋势</h3>
+                    <canvas id="wr-chart-daily-trend"></canvas>
+                </div>
+                <div class="wr-chart-card">
+                    <h3>📂 分类分布</h3>
+                    <canvas id="wr-chart-category"></canvas>
+                </div>
+                <div class="wr-chart-card">
+                    <h3>🎯 象限分布</h3>
+                    <canvas id="wr-chart-quadrant"></canvas>
+                </div>
+            </div>
+
+            <!-- 亮点高光 -->
+            <div class="wr-highlights" id="wr-highlights">
+                <div class="wr-highlight-card" id="wr-hl-productive">
+                    <div class="wr-hl-icon">🏆</div>
+                    <div class="wr-hl-content">
+                        <div class="wr-hl-title">最高产日</div>
+                        <div class="wr-hl-desc" id="wr-hl-productive-text">暂无数据</div>
+                    </div>
+                </div>
+                <div class="wr-highlight-card" id="wr-hl-focus">
+                    <div class="wr-hl-icon">🧘</div>
+                    <div class="wr-hl-content">
+                        <div class="wr-hl-title">最长专注日</div>
+                        <div class="wr-hl-desc" id="wr-hl-focus-text">暂无数据</div>
+                    </div>
+                </div>
+                <div class="wr-highlight-card" id="wr-hl-category">
+                    <div class="wr-hl-icon">⭐</div>
+                    <div class="wr-hl-content">
+                        <div class="wr-hl-title">TOP 分类</div>
+                        <div class="wr-hl-desc" id="wr-hl-category-text">暂无数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 周报点评区域 -->
+            <div class="wr-ai-section" id="wr-ai-section">
+                <div class="wr-ai-header">
+                    <div class="wr-ai-title-row">
+                        <span class="wr-ai-icon">🤖</span>
+                        <h3 class="wr-ai-title">AI 周报点评</h3>
+                    </div>
+                    <div class="wr-ai-actions">
+                        <button class="btn btn-primary btn-sm" id="wr-ai-generate-btn">✨ 生成 AI 点评</button>
+                        <button class="btn btn-secondary btn-sm" id="wr-ai-refresh-btn" style="display:none">🔄 重新生成</button>
+                    </div>
+                </div>
+                <!-- 空状态 -->
+                <div class="wr-ai-empty" id="wr-ai-empty">
+                    <div class="wr-ai-empty-icon">🤖</div>
+                    <p>点击「生成 AI 点评」按钮，获取本周的个性化效率分析</p>
+                </div>
+                <!-- 加载状态 -->
+                <div class="wr-ai-loading" id="wr-ai-loading" style="display:none">
+                    <div class="wr-ai-spinner"></div>
+                    <p>AI 正在分析您的周报数据，请稍候…</p>
+                </div>
+                <!-- 错误状态 -->
+                <div class="wr-ai-error" id="wr-ai-error" style="display:none"></div>
+                <!-- 点评内容 -->
+                <div class="wr-ai-content" id="wr-ai-content" style="display:none"></div>
+                <!-- 底部信息 -->
+                <div class="wr-ai-footer" id="wr-ai-footer" style="display:none"></div>
+            </div>
+
+            <!-- 周报空状态 -->
+            <div id="wr-empty" class="empty-state" style="display:none">
+                <div class="icon">📊</div>
+                <p>本周暂无数据，快去添加任务吧！</p>
+            </div>
+        </div>
+    </main>
+</section>
+
+<!-- 日历详情弹窗 (Modal) -->
+<div id="calendar-modal-overlay" class="modal-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+    <div class="calendar-modal" style="background:#fff;border-radius:12px;width:90%;max-width:500px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+            <h3 id="calendar-modal-date" style="margin:0;font-size:1.1rem;color:var(--text-color);"></h3>
+            <button id="calendar-modal-close" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-muted);">&times;</button>
+        </div>
+        <div id="calendar-modal-tasks" style="padding:20px;overflow-y:auto;flex:1;background:var(--bg-secondary);">
+            <!-- 渲染当日任务卡片 -->
+        </div>
+    </div>
+</div>
+
+
+<!-- 番茄钟专注全屏弹窗（双栏布局） -->
+<div id="pomodoro-focus-modal" class="pomodoro-focus-modal" aria-modal="true" aria-label="番茄钟专注中" style="display:none">
+    <div class="pfm-backdrop"></div>
+    <div class="pfm-layout">
+        <!-- ══ 左栏：计时器 ══ -->
+        <div class="pfm-timer-card">
+            <!-- 顶部彩条 -->
+            <div class="pfm-color-bar"></div>
+            <!-- 状态文字 -->
+            <div class="pfm-status-text" id="pfm-status-text">专注待机</div>
+            <!-- 超大倒计时 -->
+            <div class="pfm-time" id="pfm-time">25:00</div>
+            <!-- 模式切换 tabs -->
+            <div class="pfm-mode-tabs">
+                <button type="button" class="pfm-mode-tab active" data-mode="focus" data-minutes="25">专注</button>
+                <button type="button" class="pfm-mode-tab" data-mode="short-break" data-minutes="5">短休息 5分钟</button>
+                <button type="button" class="pfm-mode-tab" data-mode="long-break" data-minutes="15">长休息 15分钟</button>
+            </div>
+            <!-- 专注时长预设（仅专注模式下可见） -->
+            <div class="pfm-focus-presets" id="pfm-focus-presets">
+                <button type="button" class="pfm-focus-preset active" data-minutes="25">25分钟</button>
+                <button type="button" class="pfm-focus-preset" data-minutes="5">5分钟</button>
+                <button type="button" class="pfm-focus-preset" data-minutes="30">30分钟</button>
+                <button type="button" class="pfm-focus-preset" data-minutes="45">45分钟</button>
+                <button type="button" class="pfm-focus-preset" data-minutes="50">50分钟</button>
+            </div>
+            <!-- 操作按钮 -->
+            <div class="pfm-actions">
+                <button type="button" class="pfm-act-btn pfm-act-start" id="pfm-start-btn">开始</button>
+                <button type="button" class="pfm-act-btn pfm-act-pause" id="pfm-pause-btn">暂停</button>
+                <button type="button" class="pfm-act-btn pfm-act-reset" id="pfm-reset-btn">重置</button>
+            </div>
+            <!-- 任务选择 -->
+            <div class="pfm-task-section">
+                <div class="pfm-task-label">当前专注任务：</div>
+                <select id="pfm-task-select" class="pfm-task-select"></select>
+            </div>
+            <!-- 正在专注提示 -->
+            <div class="pfm-focusing-hint" id="pfm-focusing-hint" style="display:none">
+                <span class="pfm-focus-dot"></span>
+                <span id="pfm-focusing-text">正在专注</span>
+            </div>
+            <!-- 取消专注（两步确认） -->
+            <div class="pfm-cancel-section">
+                <div id="pfm-cancel-step1">
+                    <button type="button" class="pfm-btn-cancel" id="pfm-cancel-btn">✕ 放弃本次专注</button>
+                </div>
+                <div id="pfm-cancel-step2" style="display:none">
+                    <div class="pfm-confirm-text">❗ 放弃后本次番茄不会被记录，确定要放弃吗？</div>
+                    <div class="pfm-confirm-btns">
+                        <button type="button" class="pfm-act-btn pfm-act-danger" id="pfm-confirm-yes">确定放弃</button>
+                        <button type="button" class="pfm-act-btn pfm-act-start" id="pfm-confirm-no">继续专注</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ 右栏：统计面板 ══ -->
+        <div class="pfm-stats-col">
+            <!-- 今日统计 -->
+            <div class="pfm-stat-card">
+                <div class="pfm-stat-title">🍅 今日统计</div>
+                <div class="pfm-stat-row">
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-today-count">0</div>
+                        <div class="pfm-stat-label">完成番茄</div>
+                    </div>
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-today-mins">0</div>
+                        <div class="pfm-stat-label">专注分钟</div>
+                    </div>
+                </div>
+            </div>
+            <!-- 总体统计 -->
+            <div class="pfm-stat-card">
+                <div class="pfm-stat-title">📊 总体统计</div>
+                <div class="pfm-stat-row">
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-total-count">0</div>
+                        <div class="pfm-stat-label">总番茄数</div>
+                    </div>
+                    <div class="pfm-stat-item">
+                        <div class="pfm-stat-num" id="pfm-week-count">0</div>
+                        <div class="pfm-stat-label">本周番茄</div>
+                    </div>
+                </div>
+            </div>
+            <!-- 历史记录 -->
+            <div class="pfm-stat-card pfm-history-card">
+                <div class="pfm-history-header">
+                    <div class="pfm-stat-title">📋 历史记录</div>
+                    <div class="pfm-history-filters">
+                        <select id="pfm-history-period" class="pfm-filter-select">
+                            <option value="">全部时间</option>
+                            <option value="today">今天</option>
+                            <option value="week">本周</option>
+                            <option value="month">本月</option>
+                        </select>
+                        <select id="pfm-history-task" class="pfm-filter-select">
+                            <option value="">全部任务</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pfm-history-list" id="pfm-history-list">
+                    <div class="pfm-history-empty">暂无历史记录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/calendar.js?v=2"></script>
+</body>
+</html>

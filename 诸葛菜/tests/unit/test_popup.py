@@ -11,6 +11,12 @@ def test_get_today_popup_tasks(client, auth_headers):
     yesterday = (date.today() - timedelta(days=1)).isoformat()
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
 
+    # 0. 先获取默认任务的 popup 基线（注册时默认任务也有 task_date=today）
+    baseline = client.get("/api/tasks/today-popup", headers=auth_headers).json()
+    baseline_pending = baseline["pending_count"]
+    baseline_completed = baseline["completed_count"]
+    baseline_total = len(baseline["tasks"])
+
     # 1. 创建几条任务
     # 任务1：仅今天有效（未完成）
     t1 = client.post("/api/tasks", json={
@@ -72,13 +78,13 @@ def test_get_today_popup_tasks(client, auth_headers):
     assert resp.status_code == 200
     data = resp.json()
 
-    # 3. 验证返回数据
-    # 今日内涵盖的应该是 t1(今天), t2(含今天), t5(今天已完成)
-    assert data["pending_count"] == 2
-    assert data["completed_count"] == 1
+    # 3. 验证返回数据（使用增量断言，兼容默认任务）
+    # 新增了 t1(今天待办), t2(含今天待办), t5(今天已完成) 共 3 个今日任务
+    assert data["pending_count"] == baseline_pending + 2
+    assert data["completed_count"] == baseline_completed + 1
     
     task_ids = [t["id"] for t in data["tasks"]]
-    assert len(task_ids) == 3
+    assert len(task_ids) == baseline_total + 3
     assert t1["id"] in task_ids
     assert t2["id"] in task_ids
     assert t5["id"] in task_ids
@@ -89,10 +95,10 @@ def test_get_today_popup_tasks(client, auth_headers):
     assert t6["id"] not in task_ids
 
     # 验证排序，未完成在前，已完成在后
-    first_completed_idx = -1
-    for i, t in enumerate(data["tasks"]):
-        if t["status"] == "已完成":
-            first_completed_idx = i
-            break
-    # 既然共有 3 个任务且有 2 个未完成 1 个已完成，已完成的一定在 index=2 的位置
-    assert first_completed_idx == 2
+    statuses = [t["status"] for t in data["tasks"]]
+    first_completed_idx = statuses.index("已完成") if "已完成" in statuses else -1
+    # 所有已完成任务应排在未完成任务后面
+    for i, s in enumerate(statuses):
+        if s != "已完成":
+            assert i < first_completed_idx or first_completed_idx == -1
+

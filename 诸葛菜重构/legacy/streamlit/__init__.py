@@ -1,0 +1,1 @@
+"""Legacy Streamlit application package."""

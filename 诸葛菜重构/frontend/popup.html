@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0; url=pages/popup.html">
+    <title>Redirecting...</title>
+    <script>
+        const target = new URL('pages/popup.html', window.location.href);
+        if (window.location.search) {
+            target.search = window.location.search;
+        }
+        window.location.replace(target.toString());
+    </script>
+</head>
+<body></body>
+</html>

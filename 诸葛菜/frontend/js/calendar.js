@@ -1,4 +1,7 @@
-// calendar.js - 日历视图组件（月视图 + 周视图）
+// calendar.js — 日历视图组件（月视图 + 周视图）(ES Module)
+
+import { toast } from './utils/dom.js';
+import api from './api.js';
 
 class CalendarView {
     constructor() {
@@ -725,7 +728,7 @@ class CalendarView {
             const titleInput = document.getElementById('new-title');
             if (titleInput) titleInput.focus();
         }, 100);
-        if (window.toast) window.toast.info(`已预填任务日期：${dateStr}，请填写任务信息后提交`);
+        if (toast) toast.info(`已预填任务日期：${dateStr}，请填写任务信息后提交`);
     }
 
     // 给外部app.js调用的钩子
@@ -736,3 +739,5 @@ class CalendarView {
 
 // 挂载到全局
 window.calendarApp = new CalendarView();
+
+export default window.calendarApp;

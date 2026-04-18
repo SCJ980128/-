@@ -1,51 +1,13 @@
 // ═══════════════════════════════════════════════════════════════════
-//  app.js — 主应用逻辑
+//  app.js — 主应用逻辑 (ES Module)
 // ═══════════════════════════════════════════════════════════════════
 
-/* 常量 */
-const QUADRANT_LABELS = {
-    1: '🔴 重要且紧急', 2: '🟡 重要不紧急',
-    3: '🟢 紧急不重要', 4: '⚪ 不重要不紧急',
-};
-const QUADRANT_COLORS = { 1: '#ff4b4b', 2: '#ffa500', 3: '#21c354', 4: '#aaaaaa' };
-const STATUS_OPTIONS = ['待办', '进行中', '已完成'];
-const STATUS_COLORS = { '待办': '#9ca3af', '进行中': '#ffa500', '已完成': '#21c354' };
-const PRESET_COLORS = [
-    '#667eea', '#f7971e', '#21c354', '#ff4b4b',
-    '#764ba2', '#00b4d8', '#e91e63', '#ff9800',
-    '#4caf50', '#9c27b0', '#00bcd4', '#795548',
-];
-
-/* Toast 工具 */
-const toast = {
-    _container: null,
-    _getContainer() {
-        if (!this._container) {
-            this._container = document.createElement('div');
-            this._container.className = 'toast-container';
-            document.body.appendChild(this._container);
-        }
-        return this._container;
-    },
-    show(msg, type = 'info') {
-        const el = document.createElement('div');
-        el.className = `toast toast-${type}`;
-        el.textContent = msg;
-        this._getContainer().appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-    },
-    success(msg) { this.show(msg, 'success'); },
-    error(msg)   { this.show(msg, 'error'); },
-    warning(msg) { this.show(msg, 'warning'); },
-    info(msg)    { this.show(msg, 'info'); },
-};
-
-/* 转义 HTML */
-function esc(str) {
-    const d = document.createElement('div');
-    d.textContent = str || '';
-    return d.innerHTML;
-}
+import { toast, esc } from './utils/dom.js';
+import {
+    QUADRANT_LABELS, QUADRANT_COLORS,
+    STATUS_OPTIONS, STATUS_COLORS, PRESET_COLORS,
+} from './utils/constants.js';
+import api from './api.js';
 
 /* ═══════════════════════════════════════════════════════════════════
    主应用对象
@@ -2273,6 +2235,14 @@ window.app = {
             this._wrOffset = 0;
             this.loadWeeklyReport();
         });
+
+        // AI 点评按钮
+        document.getElementById('wr-ai-generate-btn')?.addEventListener('click', () => {
+            this._loadAiReview(false);
+        });
+        document.getElementById('wr-ai-refresh-btn')?.addEventListener('click', () => {
+            this._loadAiReview(true);
+        });
     },
 
     async loadWeeklyReport() {
@@ -2353,6 +2323,9 @@ window.app = {
         if (catEl) {
             catEl.textContent = hl.top_category || '暂无数据';
         }
+
+        // 切换周次时重置 AI 点评区域
+        this._resetAiReview();
     },
 
     _setWrValue(id, val) {
@@ -2519,8 +2492,192 @@ window.app = {
             },
         });
     },
+
+    // ── AI 周报点评 ─────────────────────────────────────────────────
+
+    /** 重置 AI 点评区域为初始空状态 */
+    _resetAiReview() {
+        const empty = document.getElementById('wr-ai-empty');
+        const loading = document.getElementById('wr-ai-loading');
+        const error = document.getElementById('wr-ai-error');
+        const content = document.getElementById('wr-ai-content');
+        const footer = document.getElementById('wr-ai-footer');
+        const genBtn = document.getElementById('wr-ai-generate-btn');
+        const refreshBtn = document.getElementById('wr-ai-refresh-btn');
+
+        if (empty) empty.style.display = '';
+        if (loading) loading.style.display = 'none';
+        if (error) error.style.display = 'none';
+        if (content) content.style.display = 'none';
+        if (footer) footer.style.display = 'none';
+        if (genBtn) genBtn.style.display = '';
+        if (refreshBtn) refreshBtn.style.display = 'none';
+    },
+
+    /** 调用 AI 点评接口并渲染结果 */
+    async _loadAiReview(forceRefresh = false) {
+        const empty = document.getElementById('wr-ai-empty');
+        const loading = document.getElementById('wr-ai-loading');
+        const error = document.getElementById('wr-ai-error');
+        const content = document.getElementById('wr-ai-content');
+        const footer = document.getElementById('wr-ai-footer');
+        const genBtn = document.getElementById('wr-ai-generate-btn');
+        const refreshBtn = document.getElementById('wr-ai-refresh-btn');
+
+        // 切换到加载状态
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.style.display = 'flex';
+        if (error) error.style.display = 'none';
+        if (content) content.style.display = 'none';
+        if (footer) footer.style.display = 'none';
+        if (genBtn) genBtn.style.display = 'none';
+        if (refreshBtn) refreshBtn.style.display = 'none';
+
+        try {
+            const data = await api.getAiReview(this._wrOffset, forceRefresh);
+
+            // 检查错误响应
+            if (data.error) {
+                if (loading) loading.style.display = 'none';
+                if (error) {
+                    error.style.display = 'block';
+                    error.innerHTML = `
+                        <div class="wr-ai-error-card">
+                            <span class="wr-ai-error-icon">⚠️</span>
+                            <span>${esc(data.error)}</span>
+                        </div>`;
+                }
+                if (genBtn) genBtn.style.display = '';
+                return;
+            }
+
+            // 成功 — 渲染内容
+            if (loading) loading.style.display = 'none';
+            this._renderAiReview(data);
+
+        } catch (err) {
+            if (loading) loading.style.display = 'none';
+            if (error) {
+                error.style.display = 'block';
+                error.innerHTML = `
+                    <div class="wr-ai-error-card">
+                        <span class="wr-ai-error-icon">❌</span>
+                        <span>加载 AI 点评失败：${esc(err.message)}</span>
+                    </div>`;
+            }
+            if (genBtn) genBtn.style.display = '';
+        }
+    },
+
+    /** 将 AI 结构化点评渲染成卡片 */
+    _renderAiReview(data) {
+        const content = document.getElementById('wr-ai-content');
+        const footer = document.getElementById('wr-ai-footer');
+        const genBtn = document.getElementById('wr-ai-generate-btn');
+        const refreshBtn = document.getElementById('wr-ai-refresh-btn');
+
+        if (!content || !data.review) return;
+
+        const r = data.review;
+        const score = r.overall_score || 0;
+
+        // 评分颜色
+        let scoreColor = '#21c354';
+        if (score < 40) scoreColor = '#ff4b4b';
+        else if (score < 60) scoreColor = '#ffa500';
+        else if (score < 80) scoreColor = '#667eea';
+
+        // 构建列表 HTML
+        const listHtml = (items, colorClass) => {
+            if (!items || items.length === 0) return '<div class="wr-ai-list-empty">暂无</div>';
+            return items.map(item => `
+                <div class="wr-ai-list-item ${colorClass}">
+                    <span class="wr-ai-list-dot"></span>
+                    <span>${esc(item)}</span>
+                </div>
+            `).join('');
+        };
+
+        content.innerHTML = `
+            <!-- 评分 + 总结 -->
+            <div class="wr-ai-score-row">
+                <div class="wr-ai-score-ring">
+                    <svg viewBox="0 0 120 120" class="wr-ai-ring-svg">
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                        <circle cx="60" cy="60" r="52" fill="none"
+                            stroke="${scoreColor}" stroke-width="8"
+                            stroke-dasharray="${2 * Math.PI * 52}"
+                            stroke-dashoffset="${2 * Math.PI * 52 * (1 - score / 100)}"
+                            stroke-linecap="round"
+                            transform="rotate(-90 60 60)"
+                            class="wr-ai-ring-progress"/>
+                    </svg>
+                    <div class="wr-ai-score-value" style="color:${scoreColor}">${score}</div>
+                    <div class="wr-ai-score-label">综合评分</div>
+                </div>
+                <div class="wr-ai-summary-text">
+                    <div class="wr-ai-summary-title">📋 本周总结</div>
+                    <p>${esc(r.summary || '暂无总结')}</p>
+                </div>
+            </div>
+
+            <!-- 三栏：优势 / 风险 / 建议 -->
+            <div class="wr-ai-columns">
+                <div class="wr-ai-column">
+                    <div class="wr-ai-column-header wr-ai-col-green">
+                        <span>💪</span> 做得好
+                    </div>
+                    ${listHtml(r.strengths, 'item-green')}
+                </div>
+                <div class="wr-ai-column">
+                    <div class="wr-ai-column-header wr-ai-col-orange">
+                        <span>⚠️</span> 需关注
+                    </div>
+                    ${listHtml(r.risks, 'item-orange')}
+                </div>
+                <div class="wr-ai-column">
+                    <div class="wr-ai-column-header wr-ai-col-blue">
+                        <span>💡</span> 建议
+                    </div>
+                    ${listHtml(r.suggestions, 'item-blue')}
+                </div>
+            </div>
+
+            <!-- 下周重点 + 鼓励 -->
+            <div class="wr-ai-bottom-row">
+                <div class="wr-ai-focus-card">
+                    <div class="wr-ai-focus-label">🎯 下周核心关注</div>
+                    <div class="wr-ai-focus-text">${esc(r.next_week_focus || '保持当前节奏')}</div>
+                </div>
+                <div class="wr-ai-encourage-card">
+                    <div class="wr-ai-encourage-text">${esc(r.encouragement || '加油！💪')}</div>
+                </div>
+            </div>
+        `;
+
+        content.style.display = 'block';
+
+        // 底部信息
+        if (footer) {
+            const cachedLabel = data.cached
+                ? '<span class="wr-ai-badge wr-ai-badge-cache">📦 缓存</span>'
+                : '<span class="wr-ai-badge wr-ai-badge-fresh">✨ 新生成</span>';
+            footer.innerHTML = `
+                ${cachedLabel}
+                <span class="wr-ai-meta">模型: ${esc(data.model_name || '-')}</span>
+                <span class="wr-ai-meta">生成时间: ${esc(data.generated_at || '-')}</span>
+            `;
+            footer.style.display = 'flex';
+        }
+
+        // 按钮状态
+        if (genBtn) genBtn.style.display = 'none';
+        if (refreshBtn) refreshBtn.style.display = '';
+    },
 };
 
 /* ── 启动 ────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => window.app.init());
+
+export default window.app;
 

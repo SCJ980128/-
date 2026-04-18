@@ -1,0 +1,555 @@
+/* ═══════════════════════════════════════════════════════════════════
+   popup.css — 桌面小组件风格（今日任务面板）
+   设计方向：Windows 11 Widget / 磨砂卡片 / 桌面挂件
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+:root {
+    /* ── 基础色系 ── */
+    --pw-primary: #7c8cf5;
+    --pw-primary-soft: rgba(124, 140, 245, 0.15);
+    --pw-accent: #a78bfa;
+
+    /* ── 象限颜色 ── */
+    --pw-q1: #f87171;
+    --pw-q2: #fbbf24;
+    --pw-q3: #34d399;
+    --pw-q4: #9ca3af;
+
+    /* ── 深色组件底 ── */
+    --pw-bg-body: #1a1b2e;
+    --pw-bg-container: rgba(30, 32, 54, 0.92);
+    --pw-bg-card: rgba(255, 255, 255, 0.06);
+    --pw-bg-card-hover: rgba(255, 255, 255, 0.10);
+    --pw-bg-done-card: rgba(255, 255, 255, 0.03);
+
+    /* ── 文字 ── */
+    --pw-text: rgba(255, 255, 255, 0.92);
+    --pw-text-secondary: rgba(255, 255, 255, 0.55);
+    --pw-text-muted: rgba(255, 255, 255, 0.32);
+    --pw-text-done: rgba(255, 255, 255, 0.28);
+
+    /* ── 边框 / 阴影 ── */
+    --pw-border: rgba(255, 255, 255, 0.08);
+    --pw-border-strong: rgba(255, 255, 255, 0.12);
+    --pw-shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --pw-shadow-glow: 0 0 20px rgba(124, 140, 245, 0.08);
+
+    /* ── 尺寸 ── */
+    --pw-radius: 18px;
+    --pw-radius-md: 12px;
+    --pw-radius-sm: 8px;
+    --pw-radius-pill: 50px;
+    --pw-transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --pw-status-done: #34d399;
+}
+
+/* ── 重置 ── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--pw-bg-body);
+    color: var(--pw-text);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   主容器 — 模拟桌面小组件面板
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-container {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--pw-bg-container);
+    backdrop-filter: blur(24px) saturate(1.3);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    border: 1px solid var(--pw-border-strong);
+    box-shadow: var(--pw-shadow-soft), var(--pw-shadow-glow);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   顶部栏 — 极度紧凑的组件头部
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-header {
+    background: transparent;
+    padding: 14px 16px 12px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--pw-border);
+}
+
+.popup-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.popup-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--pw-text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.01em;
+}
+
+/* 日期 — 在 JS 中动态插入 */
+.popup-date {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--pw-text-secondary);
+    margin-left: 2px;
+}
+
+.popup-refresh-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--pw-border-strong);
+    color: var(--pw-text-secondary);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--pw-transition);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.popup-refresh-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--pw-text);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.popup-refresh-btn:active {
+    transform: scale(0.92);
+}
+
+.popup-refresh-btn.spinning {
+    animation: pw-refresh-spin 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+/* ── 统计胶囊 ── */
+.popup-stats {
+    display: flex;
+    gap: 8px;
+}
+
+.popup-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--pw-radius-sm);
+    padding: 6px 12px;
+    border: 1px solid var(--pw-border);
+    flex: 1;
+    transition: var(--pw-transition);
+}
+
+.popup-stat-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.popup-stat-num {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.popup-stat-label {
+    font-size: 0.65rem;
+    color: var(--pw-text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.popup-stat-pending .popup-stat-num {
+    color: var(--pw-primary);
+}
+
+.popup-stat-done .popup-stat-num {
+    color: var(--pw-status-done);
+    opacity: 0.7;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   任务列表区域 — 组件主体
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-task-list-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 14px;
+    scroll-behavior: smooth;
+}
+
+/* ── 细滚动条 ── */
+.popup-task-list-wrap::-webkit-scrollbar {
+    width: 3px;
+}
+
+.popup-task-list-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.popup-task-list-wrap::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.popup-task-list-wrap::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Firefox 滚动条 */
+.popup-task-list-wrap {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+/* ── 分区标题 ── */
+.popup-section-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--pw-text-muted);
+    margin-bottom: 6px;
+    margin-top: 2px;
+    padding-left: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ── 已完成分区标题 ── */
+.popup-section-title-done {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--pw-text-muted);
+    margin-bottom: 4px;
+    margin-top: 14px;
+    padding: 6px 8px 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-top: 1px solid var(--pw-border);
+    opacity: 0.7;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   任务条目 — 桌面提醒条风格
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-task-item {
+    position: relative;
+    background: var(--pw-bg-card);
+    border-radius: var(--pw-radius-sm);
+    padding: 9px 10px 9px 14px;
+    margin-bottom: 5px;
+    border: 1px solid var(--pw-border);
+    transition: var(--pw-transition);
+    animation: pw-fadeIn 0.3s ease both;
+    overflow: hidden;
+}
+
+/* 左侧颜色指示条 — 发光竖线 */
+.popup-task-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--pw-border-strong);
+    transition: var(--pw-transition);
+}
+
+.popup-task-item:hover {
+    background: var(--pw-bg-card-hover);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ── 象限颜色映射 ── */
+.popup-task-item.q1::before { background: var(--pw-q1); box-shadow: 0 0 8px rgba(248, 113, 113, 0.4); }
+.popup-task-item.q2::before { background: var(--pw-q2); box-shadow: 0 0 8px rgba(251, 191, 36, 0.3); }
+.popup-task-item.q3::before { background: var(--pw-q3); box-shadow: 0 0 8px rgba(52, 211, 153, 0.3); }
+.popup-task-item.q4::before { background: var(--pw-q4); }
+
+/* ── 已完成任务 — 深度弱化 ── */
+.popup-task-item.completed {
+    background: var(--pw-bg-done-card);
+    border-color: rgba(255, 255, 255, 0.04);
+    opacity: 0.5;
+}
+
+.popup-task-item.completed::before {
+    background: var(--pw-text-muted) !important;
+    box-shadow: none !important;
+}
+
+.popup-task-item.completed:hover {
+    opacity: 0.65;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.popup-task-item.completed .popup-task-title {
+    text-decoration: line-through;
+    color: var(--pw-text-muted);
+}
+
+.popup-task-item.completed .popup-task-meta {
+    opacity: 0.6;
+}
+
+/* ── 任务内容布局 ── */
+.popup-task-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.popup-task-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.popup-task-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--pw-text);
+    margin-bottom: 3px;
+    word-break: break-word;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+}
+
+.popup-task-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+/* ── 标签 ── */
+.popup-tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--pw-radius-pill);
+    padding: 1px 7px;
+    font-size: 0.6rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.popup-tag-cat {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: var(--pw-text-secondary) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    font-weight: 500;
+}
+
+.popup-tag-quad {
+    font-size: 0.58rem;
+    color: var(--pw-text-muted);
+}
+
+.popup-tag-due {
+    font-size: 0.6rem;
+    color: var(--pw-text-secondary);
+}
+
+.popup-tag-due.overdue {
+    color: #fb7185;
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(251, 113, 133, 0.3);
+}
+
+.popup-tag-time-period {
+    font-size: 0.6rem;
+    color: var(--pw-accent);
+    background: rgba(167, 139, 250, 0.12);
+    padding: 1px 7px;
+    border-radius: var(--pw-radius-pill);
+    border: 1px solid rgba(167, 139, 250, 0.15);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   完成按钮 — 精致小巧
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-complete-btn {
+    flex-shrink: 0;
+    background: rgba(124, 140, 245, 0.15);
+    color: var(--pw-primary);
+    border: 1px solid rgba(124, 140, 245, 0.2);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--pw-transition);
+    font-family: inherit;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+}
+
+.popup-complete-btn:hover {
+    background: rgba(124, 140, 245, 0.25);
+    border-color: rgba(124, 140, 245, 0.4);
+    box-shadow: 0 0 12px rgba(124, 140, 245, 0.2);
+    transform: translateY(-1px);
+}
+
+.popup-complete-btn:active {
+    transform: scale(0.95) translateY(0);
+}
+
+.popup-complete-btn.completing {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.popup-done-label {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    color: var(--pw-text-muted);
+    font-weight: 500;
+    padding: 4px 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   空状态
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--pw-text-muted);
+}
+
+.popup-empty-icon {
+    font-size: 2rem;
+    margin-bottom: 6px;
+    opacity: 0.8;
+}
+
+.popup-empty-text {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--pw-text-secondary);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   加载状态
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-loading {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--pw-text-muted);
+    font-size: 0.78rem;
+}
+
+.popup-spinner {
+    width: 22px;
+    height: 22px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--pw-primary);
+    border-radius: 50%;
+    animation: pw-spin 0.7s linear infinite;
+    margin: 0 auto 10px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Toast 通知
+   ═══════════════════════════════════════════════════════════════════ */
+.popup-toast-container {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.popup-toast {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    max-width: 260px;
+    backdrop-filter: blur(12px);
+    animation: pw-slideIn 0.3s ease, pw-fadeOut 0.3s ease 2.7s;
+}
+
+.popup-toast-success {
+    background: rgba(52, 211, 153, 0.15);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.2);
+}
+
+.popup-toast-error {
+    background: rgba(248, 113, 113, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   动画
+   ═══════════════════════════════════════════════════════════════════ */
+@keyframes pw-fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pw-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pw-refresh-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes pw-slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pw-fadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+/* ── 交错动画延迟 ── */
+.popup-task-item:nth-child(1) { animation-delay: 0s; }
+.popup-task-item:nth-child(2) { animation-delay: 0.04s; }
+.popup-task-item:nth-child(3) { animation-delay: 0.08s; }
+.popup-task-item:nth-child(4) { animation-delay: 0.12s; }
+.popup-task-item:nth-child(5) { animation-delay: 0.16s; }
+.popup-task-item:nth-child(6) { animation-delay: 0.20s; }
+.popup-task-item:nth-child(7) { animation-delay: 0.24s; }
+.popup-task-item:nth-child(8) { animation-delay: 0.28s; }

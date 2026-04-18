@@ -329,6 +329,7 @@
 .wv-scroll-wrap {
     max-height: 600px;
     overflow-y: auto;
+    overflow-x: hidden;
     border: 1px solid var(--border);
     border-top: none;
     border-radius: 0 0 var(--radius-sm) var(--radius-sm);
@@ -337,7 +338,7 @@
 
 .wv-grid-body {
     display: grid;
-    grid-template-columns: 60px repeat(7, 1fr);
+    grid-template-columns: 60px repeat(7, minmax(0, 1fr));
     position: relative;
 }
 
@@ -366,6 +367,7 @@
 .wv-day-col {
     position: relative;
     border-right: 1px solid rgba(0,0,0,0.04);
+    min-width: 0;
 }
 
 .wv-day-col:last-child {

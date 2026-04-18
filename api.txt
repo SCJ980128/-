@@ -1,0 +1,2 @@
+API_KEY : sk-91df049feddd48dc8d13c7a21170b598
+base_url="https://api.deepseek.com"

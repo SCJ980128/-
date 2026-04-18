@@ -10,7 +10,7 @@ test_recurrence.py — 定时与重复生成活动的单元测试
 
 import pytest
 from datetime import date, datetime, timedelta
-from backend.tasks import _get_next_date
+from backend.utils import get_next_date
 
 
 # ── 辅助函数 ─────────────────────────────────────────────────────
@@ -40,44 +40,44 @@ def _create_task(client, headers, **kwargs):
     return resp.json()["id"]
 
 
-# ── 测试 _get_next_date ─────────────────────────────────────────────────
+# ── 测试 get_next_date ─────────────────────────────────────────────────
 
-def test_get_next_date_daily():
+def testget_next_date_daily():
     d = date(2023, 1, 1)
-    d2 = _get_next_date(d, 'daily')
+    d2 = get_next_date(d, 'daily')
     assert d2 == date(2023, 1, 2)
 
-def test_get_next_date_weekly():
+def testget_next_date_weekly():
     d = date(2023, 1, 1)
-    d2 = _get_next_date(d, 'weekly')
+    d2 = get_next_date(d, 'weekly')
     assert d2 == date(2023, 1, 8)
 
-def test_get_next_date_monthly_standard():
+def testget_next_date_monthly_standard():
     d = date(2023, 1, 15)
-    d2 = _get_next_date(d, 'monthly', original_day=15)
+    d2 = get_next_date(d, 'monthly', original_day=15)
     assert d2 == date(2023, 2, 15)
-    d3 = _get_next_date(d2, 'monthly', original_day=15)
+    d3 = get_next_date(d2, 'monthly', original_day=15)
     assert d3 == date(2023, 3, 15)
 
-def test_get_next_date_monthly_edge_cases():
+def testget_next_date_monthly_edge_cases():
     # 润年2月29日处理（2024是润年，2023平年）
     # 假设 original_day = 31
     d = date(2023, 1, 31)
-    d2 = _get_next_date(d, 'monthly', original_day=31)
+    d2 = get_next_date(d, 'monthly', original_day=31)
     # 2023年2月只有28天
     assert d2 == date(2023, 2, 28)
     
     # 接下来进入3月，应恢复到31日
-    d3 = _get_next_date(d2, 'monthly', original_day=31)
+    d3 = get_next_date(d2, 'monthly', original_day=31)
     assert d3 == date(2023, 3, 31)
     
     # 4月有30天
-    d4 = _get_next_date(d3, 'monthly', original_day=31)
+    d4 = get_next_date(d3, 'monthly', original_day=31)
     assert d4 == date(2023, 4, 30)
 
     # 润年测试
     d_leap = date(2024, 1, 31)
-    d2_leap = _get_next_date(d_leap, 'monthly', original_day=31)
+    d2_leap = get_next_date(d_leap, 'monthly', original_day=31)
     assert d2_leap == date(2024, 2, 29)
 
 

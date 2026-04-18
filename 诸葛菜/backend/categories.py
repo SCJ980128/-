@@ -102,6 +102,17 @@ def update_category(
                 logger.warning("分类名称冲突: name='%s'", fields["name"])
                 raise HTTPException(400, f"分类「{fields['name']}」已存在")
 
+        # 改名时先记录旧名称，用于同步 tasks 表
+        old_name = None
+        if "name" in fields:
+            cursor.execute(
+                "SELECT name FROM categories WHERE id = ? AND user_id = ?",
+                (cat_id, user_id),
+            )
+            row = cursor.fetchone()
+            if row:
+                old_name = row["name"]
+
         set_clause = ", ".join(f"{k} = ?" for k in fields)
         values = list(fields.values()) + [cat_id, user_id]
         cursor.execute(
@@ -111,18 +122,17 @@ def update_category(
         if cursor.rowcount == 0:
             logger.warning("分类不存在: cat_id=%d, user_id=%d", cat_id, user_id)
             raise HTTPException(404, "分类不存在")
-        conn.commit()
 
-        # 若修改了名称，同步更新关联任务的 category 字段
-        if "name" in fields:
+        # 同步更新 tasks 表中的 category 字段
+        if old_name and old_name != fields["name"]:
             cursor.execute(
-                "SELECT name FROM categories WHERE id = ?", (cat_id,)
+                "UPDATE tasks SET category = ? WHERE user_id = ? AND category = ?",
+                (fields["name"], user_id, old_name),
             )
-            # 拿旧名称更新——但此时表已更新，需要在更新之前做
-            # 简化：通过 tasks 表的 category 字段关联（它存的是名称文本）
-            # 我们在更新 category 名称之前先查旧名称，然后同步更新
-            pass  # 名称同步在前面已经执行完 SQL，需重构
+            synced = cursor.rowcount
+            logger.info("分类改名同步: '%s' -> '%s', 更新 %d 条任务", old_name, fields["name"], synced)
 
+        conn.commit()
         logger.info("分类更新成功: cat_id=%d, fields=%s", cat_id, list(fields.keys()))
     return {"message": "分类已更新"}
 

@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest-tmp/
+pytest-debug-root*/
+pytesttmp/
+.coverage
+coverage_html/
+runtime/logs/*.log

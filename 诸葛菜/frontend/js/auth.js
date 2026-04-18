@@ -1,10 +1,10 @@
-// ═══════════════════════════════════════════════════════════════════
-//  auth.js — 登录/注册逻辑
-// ═══════════════════════════════════════════════════════════════════
+// auth.js — 登录/注册逻辑 (ES Module)
+
+import api from './api.js';
+import { toast } from './utils/dom.js';
 
 const auth = {
     init() {
-        // Tab 切换
         document.querySelectorAll('.auth-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
@@ -15,7 +15,6 @@ const auth = {
             });
         });
 
-        // 登录
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('login-username').value.trim();
@@ -33,7 +32,6 @@ const auth = {
             }
         });
 
-        // 注册
         document.getElementById('register-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const data = {
@@ -49,7 +47,6 @@ const auth = {
             try {
                 await api.register(data);
                 toast.success('注册成功，请登录');
-                // 切换到登录 tab
                 document.querySelector('[data-tab="login"]').click();
             } catch (err) {
                 toast.error(err.message);
@@ -57,3 +54,6 @@ const auth = {
         });
     },
 };
+
+export default auth;
+window.auth = auth;

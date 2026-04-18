@@ -6,8 +6,9 @@
     <meta name="description" content="诸葛菜 — 个人能效管理工具，基于艾森豪威尔四象限法管理任务优先级">
     <title>诸葛菜 · 个人能效管理</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
     <link rel="stylesheet" href="css/calendar.css?v=2">
+    <link rel="stylesheet" href="css/responsive.css?v=1">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -94,8 +95,8 @@
             <button class="btn btn-secondary btn-sm" id="btn-profile">👤 个人设置</button>
             <button class="btn btn-secondary btn-sm" id="btn-logout">🚪 退出登录</button>
         </div>
-        <div class="sidebar-actions" style="padding-top:0">
-            <button class="btn btn-secondary btn-sm" id="btn-desktop-popup" style="flex:1;background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.08));color:var(--primary);border:1px solid rgba(102,126,234,0.2);font-weight:700">📌 今日任务弹窗</button>
+        <div class="sidebar-actions pt-0">
+            <button class="btn btn-secondary btn-sm popup-trigger-btn" id="btn-desktop-popup">📌 今日任务弹窗</button>
         </div>
 
         <!-- 搜索 -->
@@ -122,8 +123,8 @@
 
         <!-- 侧边栏统计 -->
         <div class="sidebar-stats">
-            <div style="font-size:.82rem;font-weight:600;margin-bottom:6px" id="sidebar-total">共 0 条任务</div>
-            <div style="font-size:.8rem;font-weight:600;margin-bottom:4px">分类概览</div>
+            <div class="font-sm fw-600 mb-sm" id="sidebar-total">共 0 条任务</div>
+            <div class="font-xs fw-600 mb-sm">分类概览</div>
             <div id="sidebar-cat-stats"></div>
         </div>
     </aside>
@@ -191,7 +192,7 @@
             <!-- 日历视图（从原 tab-calendar 迁移到首页） -->
             <div class="home-calendar-section">
                 <div class="calendar-section-header">
-                    <h2 style="font-size:1.2rem;font-weight:700;margin:0">📅 日历视图</h2>
+                    <h2 class="section-title">📅 日历视图</h2>
                     <button class="cal-view-toggle-btn" id="cal-view-toggle-btn">🗓️ 切换到周视图</button>
                 </div>
                 <div class="calendar-controls">
@@ -420,7 +421,7 @@
 
         <!-- Tab: 四象限视图 -->
         <div id="tab-quadrant" class="tab-content">
-            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">📋 本周任务矩阵（四象限）</h2>
+            <h2 class="section-title">📋 本周任务矩阵（四象限）</h2>
             <div class="quadrant-wrapper">
                 <!-- 上方轴标签 -->
                 <div class="axis-label axis-top">↑ 重要</div>
@@ -473,7 +474,7 @@
 
         <!-- Tab: 番茄钟和统计（原日历视图页改造） -->
         <div id="tab-stats" class="tab-content">
-            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">🍅 番茄钟和统计</h2>
+            <h2 class="section-title">🍅 番茄钟和统计</h2>
 
             <!-- 番茄钟 -->
             <div class="dashboard-pomodoro" id="pomodoro-card">
@@ -619,7 +620,7 @@
             <div class="export-card">
                 <div class="export-info">
                     <div>
-                        <h3 style="margin-bottom:8px">📥 导出任务数据</h3>
+                        <h3 class="mb-sm">📥 导出任务数据</h3>
                         <p style="font-size:.82rem;color:var(--text-secondary)">导出范围与当前筛选条件联动，可按需筛选后再导出。</p>
                     </div>
                     <button class="btn btn-primary" id="btn-export-csv" style="width:auto;white-space:nowrap">⬇️ 下载 CSV</button>
@@ -734,6 +735,36 @@
                         <div class="wr-hl-desc" id="wr-hl-category-text">暂无数据</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- AI 周报点评区域 -->
+            <div class="wr-ai-section" id="wr-ai-section">
+                <div class="wr-ai-header">
+                    <div class="wr-ai-title-row">
+                        <span class="wr-ai-icon">🤖</span>
+                        <h3 class="wr-ai-title">AI 周报点评</h3>
+                    </div>
+                    <div class="wr-ai-actions">
+                        <button class="btn btn-primary btn-sm" id="wr-ai-generate-btn">✨ 生成 AI 点评</button>
+                        <button class="btn btn-secondary btn-sm" id="wr-ai-refresh-btn" style="display:none">🔄 重新生成</button>
+                    </div>
+                </div>
+                <!-- 空状态 -->
+                <div class="wr-ai-empty" id="wr-ai-empty">
+                    <div class="wr-ai-empty-icon">🤖</div>
+                    <p>点击「生成 AI 点评」按钮，获取本周的个性化效率分析</p>
+                </div>
+                <!-- 加载状态 -->
+                <div class="wr-ai-loading" id="wr-ai-loading" style="display:none">
+                    <div class="wr-ai-spinner"></div>
+                    <p>AI 正在分析您的周报数据，请稍候…</p>
+                </div>
+                <!-- 错误状态 -->
+                <div class="wr-ai-error" id="wr-ai-error" style="display:none"></div>
+                <!-- 点评内容 -->
+                <div class="wr-ai-content" id="wr-ai-content" style="display:none"></div>
+                <!-- 底部信息 -->
+                <div class="wr-ai-footer" id="wr-ai-footer" style="display:none"></div>
             </div>
 
             <!-- 周报空状态 -->
@@ -862,9 +893,6 @@
     </div>
 </div>
 
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/app.js?v=2"></script>
-<script src="js/calendar.js?v=2"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -42,6 +42,10 @@ coverage_html/
 # Local runtime data
 productivity_manager.db
 
+# Environment secrets
+.env
+*.env.local
+
 # Local backups / temp files
 .quality-backups/
 .push-tmp/

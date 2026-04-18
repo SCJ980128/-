@@ -1,0 +1,61 @@
+/* responsive.css — 统一响应式断点 */
+
+/* 平板 (≤ 1024px) */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 200px;
+    }
+    .main-content {
+        margin-left: 200px;
+    }
+    .wr-overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* 大手机 / 小平板 (≤ 768px) */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -260px;
+        z-index: 1000;
+        transition: left 0.3s ease;
+    }
+    .sidebar.open {
+        left: 0;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: var(--spacing-md);
+    }
+    .task-list-header {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+    .filter-bar {
+        flex-wrap: wrap;
+    }
+    .wr-overview-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .wr-charts-grid {
+        grid-template-columns: 1fr;
+    }
+    .ai-review-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 手机 (≤ 480px) */
+@media (max-width: 480px) {
+    .main-content {
+        padding: var(--spacing-sm);
+    }
+    .wr-overview-grid {
+        grid-template-columns: 1fr;
+    }
+    .modal-content {
+        width: 95%;
+        margin: var(--spacing-sm);
+    }
+}
