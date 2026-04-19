@@ -56,3 +56,12 @@ productivity_manager.db
 # Local packaging outputs
 build_exe/build/
 build_exe/dist/
+
+# Cursor IDE config
+.cursor/
+
+# Excluded per project policy
+诸葛菜重构/
+build_exe.zip
+api.txt
+诸葛菜/.env
